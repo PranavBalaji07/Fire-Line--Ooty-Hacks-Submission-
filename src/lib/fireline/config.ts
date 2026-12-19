@@ -55,10 +55,12 @@ export interface PhysicsParams {
   spotMin: number;
   spotMax: number;
   spotIgnite: number; // probability an ember landing on unburned fuel ignites it
+  riskPrior?: { gamma: number }; // hybrid ML/heuristic risk prior exponent (0 = off / bit-identical)
 }
 export const DEFAULT_PHYSICS: PhysicsParams = {
   pBase: 0.13, kWind: 0.09, kSlope: 2.2, tanClamp: 0.8, moistExt: 0.35,
   burnMin: 2, burnPerLoad: 5, spotting: false, pSpot: 0.01, spotMin: 3, spotMax: 7, spotIgnite: 0.35,
+  riskPrior: { gamma: 0 },
 };
 
 export interface UnitType {

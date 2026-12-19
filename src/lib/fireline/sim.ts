@@ -23,9 +23,26 @@ const memo = new WeakMap<World, Map<string, Precomp>>();
 function precompute(world: World, p: PhysicsParams): Precomp {
   let m = memo.get(world);
   if (!m) { m = new Map(); memo.set(world, m); }
-  const key = JSON.stringify([p.pBase, p.kSlope, p.tanClamp, p.burnMin, p.burnPerLoad]);
+  const gamma = p.riskPrior?.gamma ?? 0;
+  const key = JSON.stringify([p.pBase, p.kSlope, p.tanClamp, p.burnMin, p.burnPerLoad, gamma]);
   const hit = m.get(key);
   if (hit) return hit;
+
+  let rp: Float32Array | null = null;
+  if (gamma !== 0) {
+    const vals: number[] = [];
+    for (let i = 0; i < N; i++) {
+      if (world.flam[i] > 0 && world.risk[i] > 0) vals.push(world.risk[i]);
+    }
+    vals.sort((a, b) => a - b);
+    const med = vals.length ? Math.max(1e-4, vals[vals.length >> 1]) : 1;
+    rp = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const ratio = Math.max(1e-4, world.risk[i]) / med;
+      rp[i] = Math.min(2.0, Math.max(0.5, Math.pow(ratio, gamma)));
+    }
+  }
+
   const spread = new Float32Array(N * 8);
   const dur = new Uint8Array(N);
   for (let y = 0; y < GRID; y++)
@@ -35,8 +52,10 @@ function precompute(world: World, p: PhysicsParams): Precomp {
       for (let k = 0; k < 8; k++) {
         const ny = y + DIRS[k][0], nx = x + DIRS[k][1];
         if (ny < 0 || nx < 0 || ny >= GRID || nx >= GRID) continue;
+        const j = ny * GRID + nx;
         const t = Math.max(-p.tanClamp, Math.min(p.tanClamp, world.tan[i * 8 + k]));
-        spread[i * 8 + k] = p.pBase * world.flam[ny * GRID + nx] * Math.exp(p.kSlope * t);
+        const base = p.pBase * world.flam[j] * Math.exp(p.kSlope * t);
+        spread[i * 8 + k] = rp ? base * rp[j] : base;
       }
     }
   const out = { spread, dur };

@@ -224,6 +224,21 @@ test("exported world contract loads and validates in TypeScript", () => {
   const wx = loadWeatherSeries();
   assert.ok(wx.length >= 1 && wx[0].steps.length >= 1);
 });
+test("riskPrior gamma=0 matches golden burned-cell counts (seeds 101..105, procedural terrain 7)", () => {
+  const w = buildWorld(7);
+  const seeds = [101, 102, 103, 104, 105];
+  assert.deepEqual(seeds.map((seed) => runEpisode({ scenario: SCENARIOS[0], strategy: "none", seed, world: w }).metrics.burnedCells), [2488, 2072, 2072, 2943, 1831]);
+  assert.deepEqual(seeds.map((seed) => runEpisode({ scenario: SCENARIOS[0], strategy: "greedy", seed, world: w }).metrics.burnedCells), [25, 104, 182, 115, 164]);
+  assert.deepEqual(seeds.map((seed) => runEpisode({ scenario: SCENARIOS[0], strategy: "mpc", seed, world: w }).metrics.burnedCells), [42, 78, 106, 72, 116]);
+});
+test("riskPrior gamma>0 recomputes memoised tables and alters spread", () => {
+  const w = buildWorld(7);
+  const s0 = new Simulator(w, { ...DEFAULT_PHYSICS, riskPrior: { gamma: 0 } }, 101, wx(6, 90));
+  const s1 = new Simulator(w, { ...DEFAULT_PHYSICS, riskPrior: { gamma: 0.8 } }, 101, wx(6, 90));
+  s0.ignite(C); s1.ignite(C);
+  for (let i = 0; i < 30; i++) { s0.step(); s1.step(); }
+  assert.notEqual(s0.burned, s1.burned);
+});
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
