@@ -1,0 +1,47 @@
+# ---- EDIT THIS FILE when the real dataset arrives (column names only; no code changes) ----
+seed: 42
+
+grid:
+  size: 64                 # 64 x 64 cells
+
+data:
+  path: data/processed/training_table.parquet   # .csv or .parquet, one row per (cell, timestep)
+  target: ignition         # binary label column (1 = ignition / burned, 0 = not)
+  x_col: x                 # integer grid column index 0..63
+  y_col: y                 # integer grid row index 0..63
+  time_col: date           # set to null if the table has no time dimension
+  feature_cols: null       # null = every numeric column except target/coords/time/drop_cols
+  drop_cols: []            # ids, leakage columns, *_imputed flags you do not want, etc.
+  use_coords_as_features: false   # keep false: coordinates let the model memorise locations
+
+cv:
+  n_blocks: 4              # spatial blocks per axis (4 -> 16 blocks)
+  n_splits: 5              # GroupKFold splits over blocks (inside the training part)
+  holdout: auto            # auto | temporal | spatial   (auto = temporal if time_col else spatial)
+  holdout_frac: 0.2
+
+model:
+  auto_class_weight: true  # scale_pos_weight = neg/pos; probabilities are re-calibrated afterwards
+  params:
+    n_estimators: 200
+    learning_rate: 0.05
+    num_leaves: 31
+    min_child_samples: 40
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_lambda: 1.0
+    n_jobs: -1
+    verbose: -1
+
+calibration: isotonic     # isotonic | none
+
+tune:
+  n_trials: 0              # set e.g. 40 to run Optuna (spatial-CV PR-AUC objective)
+
+shap:
+  sample_size: 2000
+
+output:
+  model_path: models/ignition_model.joblib
+  report_dir: reports

@@ -1,0 +1,17 @@
+{
+  "source": "synthetic",
+  "generated_at": "2024-02-09T00:00:00Z",
+  "datasets": [
+    {
+      "name": "training_table.parquet",
+      "rows_before": 163840,
+      "rows_after": 163840,
+      "missing_before": 3281,
+      "missing_after": 3281,
+      "duplicates_removed": 0,
+      "outliers_flagged": 0,
+      "values_imputed": 0,
+      "note": "Synthetic dry-run table (2% NaN injected in rh; imputed inside pipeline baseline/cube)."
+    }
+  ]
+}
