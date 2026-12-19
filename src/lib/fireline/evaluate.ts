@@ -2,21 +2,22 @@ import { getScenario } from "./scenarios";
 import { runEpisode, type RunMetrics } from "./runner";
 import { bootstrapCI, mean, std, wilcoxon } from "./stats";
 import type { MPCConfig } from "./strategies";
+import type { World } from "./world";
 
 export const EVAL_STRATEGIES = ["none", "random", "greedy", "risk", "mpc", "mpc_fb", "mpc_noens", "mpc_noreplan"];
 /** Evaluation seeds start at 101: disjoint from the seeds 1-10 used while tuning defaults. */
 export const SEED_START = 101;
 
-export interface RunRow extends RunMetrics { scenario: string; strategy: string; seed: number }
+export interface RunRow extends RunMetrics { scenario: string; strategy: string; seed: number; terrainSeed?: number }
 
-export function evaluateScenario(scenarioId: string, nSeeds: number, opts: { strategies?: string[]; mpc?: Partial<MPCConfig>; onRun?: (r: RunRow) => void } = {}): RunRow[] {
+export function evaluateScenario(scenarioId: string, nSeeds: number, opts: { strategies?: string[]; mpc?: Partial<MPCConfig>; world?: World; onRun?: (r: RunRow) => void } = {}): RunRow[] {
   const scn = getScenario(scenarioId);
   const rows: RunRow[] = [];
   for (let s = 0; s < nSeeds; s++) {
     const seed = SEED_START + s;
     for (const strategy of opts.strategies ?? EVAL_STRATEGIES) {
       // identical seed => identical ignition points, weather and per-cell dice for every strategy
-      const { metrics } = runEpisode({ scenario: scn, strategy, seed, mpc: opts.mpc });
+      const { metrics } = runEpisode({ scenario: scn, strategy, seed, mpc: opts.mpc, world: opts.world });
       const row = { scenario: scenarioId, strategy, seed, ...metrics };
       rows.push(row);
       opts.onRun?.(row);

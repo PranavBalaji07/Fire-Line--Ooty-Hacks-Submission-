@@ -1,9 +1,35 @@
 import { angDiff, CELL_M, DEFAULT_PHYSICS, DIRS, DIST, GRID, N, PhysicsParams } from "./config";
 import { mulberry32 } from "./rng";
 
+export interface WorldMeta {
+  schema_version: number;
+  source: "real" | "synthetic";
+  risk_source: "model" | "heuristic";
+  grid: number;
+  cell_m: number;
+  dt_min: number;
+  region: string | null;
+  bbox_wgs84?: [number, number, number, number];
+  generated_at: string;
+  inputs: Array<{ name: string; sha256: string }>;
+  units?: Record<string, string>;
+}
+
+export interface DatasetQuality {
+  name: string;
+  rows_before: number;
+  rows_after: number;
+  missing_before: number;
+  missing_after: number;
+  duplicates_removed: number;
+  outliers_flagged: number;
+  values_imputed: number;
+  note?: string;
+}
+
 /**
- * Static layers, flat [y*GRID+x]. The world is PROCEDURALLY GENERATED (seeded fractal noise):
- * no real datasets were supplied to this build. See docs/DATA_AUDIT.md.
+ * Static layers, flat [y*GRID+x]. Either loaded from data/export/world.json (world contract v1)
+ * or procedurally generated with seeded fractal value noise. See docs/WORLD_CONTRACT.md.
  */
 export interface World {
   seed: number;
@@ -14,17 +40,36 @@ export interface World {
   load: Float32Array;        // fuel load, 0..1
   flam: Float32Array;        // flammability index, 0..1 (0 = cannot burn)
   value: Float32Array;       // value at risk per cell
-  risk: Float32Array;        // static susceptibility index 0..1 (heuristic; NOT an ML model)
+  risk: Float32Array;        // ignition probability (model) or heuristic susceptibility index, 0..1
   tan: Float32Array;         // tan(slope) from cell i toward neighbour k: tan[i*8+k]
   bases: Array<[number, number]>;
   settlements: Array<[number, number, number]>; // y, x, radius
   quality: WorldQuality;
+  meta?: WorldMeta;
 }
 export interface WorldQuality {
   layers: Array<{ name: string; unit: string; min: number; max: number; nan: number }>;
   nonBurnableFrac: number;
   fuelCounts: number[];
   checks: Array<{ name: string; ok: boolean }>;
+  datasets?: DatasetQuality[];
+}
+
+export interface WorldContractDoc {
+  meta: WorldMeta;
+  layers: {
+    elevation: number[];
+    fuel_type: number[];
+    fuel_load: number[];
+    flammability: number[];
+    value: number[];
+    risk: number[];
+    non_burnable: number[];
+  };
+  fuel_names: string[];
+  bases: Array<[number, number]>;
+  settlements: Array<[number, number, number]>;
+  quality: { datasets: DatasetQuality[] };
 }
 
 function valueNoise(rng: () => number, cells: number): Float32Array {
@@ -57,6 +102,31 @@ function fbm(seed: number): Float32Array {
   for (let i = 0; i < N; i++) { lo = Math.min(lo, out[i]); hi = Math.max(hi, out[i]); }
   for (let i = 0; i < N; i++) out[i] = (out[i] - lo) / (hi - lo);
   return out;
+}
+
+export function computeTerrainDerivatives(elevation: Float32Array): {
+  slope: Float32Array;
+  aspect: Float32Array;
+  tan: Float32Array;
+} {
+  const slope = new Float32Array(N), aspect = new Float32Array(N);
+  const tan = new Float32Array(N * 8);
+  for (let y = 0; y < GRID; y++)
+    for (let x = 0; x < GRID; x++) {
+      const i = y * GRID + x;
+      const yl = Math.max(0, y - 1), yh = Math.min(GRID - 1, y + 1);
+      const xl = Math.max(0, x - 1), xh = Math.min(GRID - 1, x + 1);
+      const gy = (elevation[yh * GRID + x] - elevation[yl * GRID + x]) / ((yh - yl) * CELL_M);
+      const gx = (elevation[y * GRID + xh] - elevation[y * GRID + xl]) / ((xh - xl) * CELL_M);
+      slope[i] = (Math.atan(Math.hypot(gx, gy)) * 180) / Math.PI;
+      aspect[i] = ((Math.atan2(-gx, gy) * 180) / Math.PI + 360) % 360;
+      for (let k = 0; k < 8; k++) {
+        const ny = y + DIRS[k][0], nx = x + DIRS[k][1];
+        if (ny < 0 || nx < 0 || ny >= GRID || nx >= GRID) continue;
+        tan[i * 8 + k] = (elevation[ny * GRID + nx] - elevation[i]) / (DIST[k] * CELL_M);
+      }
+    }
+  return { slope, aspect, tan };
 }
 
 const FUEL_FLAM = [0, 1.0, 0.85, 0.65, 0.5];
@@ -107,23 +177,7 @@ export function buildWorld(seed = 7, physics: PhysicsParams = DEFAULT_PHYSICS): 
         fuel[i] = 1; load[i] = 0.2; value[i] = 0.1;
       }
 
-  const slope = new Float32Array(N), aspect = new Float32Array(N);
-  const tan = new Float32Array(N * 8);
-  for (let y = 0; y < GRID; y++)
-    for (let x = 0; x < GRID; x++) {
-      const i = y * GRID + x;
-      const yl = Math.max(0, y - 1), yh = Math.min(GRID - 1, y + 1);
-      const xl = Math.max(0, x - 1), xh = Math.min(GRID - 1, x + 1);
-      const gy = (elevation[yh * GRID + x] - elevation[yl * GRID + x]) / ((yh - yl) * CELL_M);
-      const gx = (elevation[y * GRID + xh] - elevation[y * GRID + xl]) / ((xh - xl) * CELL_M);
-      slope[i] = (Math.atan(Math.hypot(gx, gy)) * 180) / Math.PI;
-      aspect[i] = ((Math.atan2(-gx, gy) * 180) / Math.PI + 360) % 360;
-      for (let k = 0; k < 8; k++) {
-        const ny = y + DIRS[k][0], nx = x + DIRS[k][1];
-        if (ny < 0 || nx < 0 || ny >= GRID || nx >= GRID) continue;
-        tan[i * 8 + k] = (elevation[ny * GRID + nx] - elevation[i]) / (DIST[k] * CELL_M);
-      }
-    }
+  const { slope, aspect, tan } = computeTerrainDerivatives(elevation);
 
   const flam = new Float32Array(N);
   const risk = new Float32Array(N);
@@ -138,6 +192,18 @@ export function buildWorld(seed = 7, physics: PhysicsParams = DEFAULT_PHYSICS): 
   const world: World = {
     seed, elevation, slope, aspect, fuel, load, flam, value, risk, tan,
     bases: BASES, settlements, quality: { layers: [], nonBurnableFrac: 0, fuelCounts: [], checks: [] },
+    meta: {
+      schema_version: 1,
+      source: "synthetic",
+      risk_source: "heuristic",
+      grid: GRID,
+      cell_m: CELL_M,
+      dt_min: 10,
+      region: `Procedural terrain (seed ${seed})`,
+      generated_at: "procedural",
+      inputs: [],
+      units: { elevation: "m", slope: "deg", wind: "m/s" },
+    },
   };
   world.quality = assessQuality(world);
   void physics;
@@ -145,7 +211,61 @@ export function buildWorld(seed = 7, physics: PhysicsParams = DEFAULT_PHYSICS): 
   return world;
 }
 
-function assessQuality(w: World): WorldQuality {
+/** Validate and convert a parsed world.json contract object into a World instance. */
+export function buildWorldFromContract(doc: WorldContractDoc, seed = 0): World {
+  if (!doc || typeof doc !== "object") throw new Error("world contract must be an object");
+  const m = doc.meta;
+  if (!m || m.schema_version !== 1) throw new Error(`Unsupported schema_version: ${m?.schema_version}`);
+  if (m.grid !== GRID) throw new Error(`Expected grid=${GRID}, got ${m.grid}`);
+  if (m.source !== "real" && m.source !== "synthetic") throw new Error(`Invalid meta.source: ${m.source}`);
+  if (m.risk_source !== "model" && m.risk_source !== "heuristic") throw new Error(`Invalid meta.risk_source: ${m.risk_source}`);
+  if (!Array.isArray(doc.bases) || doc.bases.length < 1) throw new Error("world.bases must have at least one base");
+
+  const L = doc.layers;
+  const checkArr = (name: string, arr: unknown): number[] => {
+    if (!Array.isArray(arr) || arr.length !== N) throw new Error(`layers.${name} must have length ${N}`);
+    for (let i = 0; i < N; i++) {
+      if (typeof arr[i] !== "number" || !Number.isFinite(arr[i])) throw new Error(`layers.${name}[${i}] is not finite`);
+    }
+    return arr as number[];
+  };
+  const elevArr = checkArr("elevation", L.elevation);
+  const fuelArr = checkArr("fuel_type", L.fuel_type);
+  const loadArr = checkArr("fuel_load", L.fuel_load);
+  const flamArr = checkArr("flammability", L.flammability);
+  const valArr = checkArr("value", L.value);
+  const riskArr = checkArr("risk", L.risk);
+  checkArr("non_burnable", L.non_burnable);
+
+  for (let i = 0; i < N; i++) {
+    const ft = fuelArr[i];
+    if (!Number.isInteger(ft) || ft < 0 || ft > 4) throw new Error(`layers.fuel_type[${i}]=${ft} must be int in 0..4`);
+    if (loadArr[i] < 0 || loadArr[i] > 1) throw new Error(`layers.fuel_load[${i}]=${loadArr[i]} out of [0,1]`);
+    if (flamArr[i] < 0 || flamArr[i] > 1) throw new Error(`layers.flammability[${i}]=${flamArr[i]} out of [0,1]`);
+    if (riskArr[i] < 0 || riskArr[i] > 1) throw new Error(`layers.risk[${i}]=${riskArr[i]} out of [0,1]`);
+  }
+
+  const elevation = Float32Array.from(elevArr);
+  const fuel = Uint8Array.from(fuelArr);
+  const load = Float32Array.from(loadArr);
+  const flam = Float32Array.from(flamArr);
+  const value = Float32Array.from(valArr);
+  const risk = Float32Array.from(riskArr);
+  const { slope, aspect, tan } = computeTerrainDerivatives(elevation);
+
+  const world: World = {
+    seed,
+    elevation, slope, aspect, fuel, load, flam, value, risk, tan,
+    bases: doc.bases.map(([y, x]) => [y, x]),
+    settlements: (doc.settlements ?? []).map(([y, x, r]) => [y, x, r]),
+    quality: { layers: [], nonBurnableFrac: 0, fuelCounts: [], checks: [], datasets: doc.quality?.datasets ?? [] },
+    meta: { ...m },
+  };
+  world.quality = assessQuality(world, doc.quality?.datasets ?? []);
+  return world;
+}
+
+export function assessQuality(w: World, datasets?: DatasetQuality[]): WorldQuality {
   const L: Array<[string, string, ArrayLike<number>]> = [
     ["elevation", "m", w.elevation], ["slope", "deg", w.slope], ["aspect", "deg", w.aspect],
     ["fuel_load", "0-1", w.load], ["flammability", "0-1", w.flam], ["value_at_risk", "rel.", w.value],
@@ -172,7 +292,7 @@ function assessQuality(w: World): WorldQuality {
     { name: "bases on burnable ground", ok: w.bases.every(([y, x]) => w.fuel[y * GRID + x] !== 0) },
     { name: "tan(slope) antisymmetric (i->j = -(j->i))", ok: Math.abs(w.tan[(10 * GRID + 10) * 8 + 2] + w.tan[(10 * GRID + 11) * 8 + 6]) < 1e-4 },
   ];
-  return { layers, nonBurnableFrac: fuelCounts[0] / N, fuelCounts, checks };
+  return { layers, nonBurnableFrac: fuelCounts[0] / N, fuelCounts, checks, datasets };
 }
 
 /** Nearest burnable cell (spiral search) to (y, x). */

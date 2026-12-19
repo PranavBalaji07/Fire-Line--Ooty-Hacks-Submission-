@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { bearingDeg, bearingVec, DEFAULT_PHYSICS, GRID, N, STATE } from "../src/lib/fireline/config";
 import { Simulator } from "../src/lib/fireline/sim";
 import { buildWorld, type World } from "../src/lib/fireline/world";
+import { hasExportedWorld, loadWeatherSeries, loadWorld } from "../src/lib/fireline/worldLoader";
 import { weatherAt, type Weather } from "../src/lib/fireline/weather";
 import { hungarian } from "../src/lib/fireline/hungarian";
 import { makeFleet, setTarget, stepUnits } from "../src/lib/fireline/units";
@@ -213,6 +214,15 @@ test("Wilcoxon / bootstrap sanity", () => {
 });
 test("world layers: no NaN, ranges valid", () => {
   const q = buildWorld(7).quality; assert.ok(q.checks.every((c) => c.ok), JSON.stringify(q.checks));
+});
+test("exported world contract loads and validates in TypeScript", () => {
+  if (!hasExportedWorld()) return;
+  const w = loadWorld();
+  assert.ok(w.meta && (w.meta.source === "real" || w.meta.source === "synthetic"));
+  assert.ok(w.quality.checks.every((c) => c.ok), JSON.stringify(w.quality.checks));
+  assert.ok(w.bases.length >= 1);
+  const wx = loadWeatherSeries();
+  assert.ok(wx.length >= 1 && wx[0].steps.length >= 1);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -12,6 +12,8 @@ export interface Scenario {
   maxSteps: number;
   responseDelay: number;                // steps between ignition and the first possible dispatch (detection + mobilisation)
   physics: PhysicsParams;
+  worldSource?: "export" | "procedural";
+  weatherSeriesId?: string;
 }
 
 const base = (o: Partial<Scenario> & Pick<Scenario, "id" | "name" | "description">): Scenario => ({

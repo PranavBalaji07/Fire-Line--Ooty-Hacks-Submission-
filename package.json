@@ -6,7 +6,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "selftest": "tsx scripts/selftest.ts",
+    "evaluate": "tsx scripts/evaluate.ts",
+    "calibrate": "tsx scripts/calibrate.ts",
+    "all": "npm run selftest && npm run evaluate -- 50 && npm run build"
   },
   "dependencies": {
     "dotenv": "17.3.1",

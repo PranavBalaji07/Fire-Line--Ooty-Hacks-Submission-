@@ -1,17 +1,25 @@
 import { DEFAULT_PHYSICS, UNIT_TYPES, FUEL_NAMES, STATE_NAMES } from "@/lib/fireline/config";
 import { SCENARIOS, getScenario } from "@/lib/fireline/scenarios";
 import { STRATEGY_LABELS } from "@/lib/fireline/strategies";
-import { buildWorld } from "@/lib/fireline/world";
+import { resolveWorld } from "@/lib/fireline/worldLoader";
 
 export const dynamic = "force-dynamic";
 
 const round = (a: ArrayLike<number>, d = 2) => Array.from(a, (v) => Math.round(v * 10 ** d) / 10 ** d);
 
 export async function GET(req: Request) {
-  const id = new URL(req.url).searchParams.get("scenario") ?? "default";
-  const scn = getScenario(id);
-  const w = buildWorld(scn.terrainSeed);
+  const url = new URL(req.url);
+  const id = url.searchParams.get("scenario") ?? "default";
+  const srcParam = url.searchParams.get("worldSource");
+  const baseScn = getScenario(id);
+  const scn = srcParam === "procedural" || srcParam === "export"
+    ? { ...baseScn, worldSource: srcParam as "export" | "procedural" }
+    : baseScn;
+  const w = resolveWorld(scn);
   return Response.json({
+    meta: w.meta,
+    source: w.meta?.source ?? "synthetic",
+    riskSource: w.meta?.risk_source ?? "heuristic",
     scenario: scn,
     scenarios: SCENARIOS.map((s) => ({ id: s.id, name: s.name, description: s.description })),
     strategies: STRATEGY_LABELS,

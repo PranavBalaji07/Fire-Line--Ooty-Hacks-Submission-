@@ -1,9 +1,12 @@
 import type { PhysicsParams, UnitType } from "@/lib/fireline/config";
 import type { RunMetrics, Recording } from "@/lib/fireline/runner";
 import type { Scenario } from "@/lib/fireline/scenarios";
-import type { WorldQuality } from "@/lib/fireline/world";
+import type { WorldMeta, WorldQuality } from "@/lib/fireline/world";
 
 export interface WorldData {
+  meta?: WorldMeta;
+  source?: "real" | "synthetic";
+  riskSource?: "model" | "heuristic";
   scenario: Scenario;
   scenarios: Array<{ id: string; name: string; description: string }>;
   strategies: Record<string, string>;
@@ -18,7 +21,9 @@ export interface WorldData {
 }
 
 export interface SimResponse {
-  meta: { scenario: string; strategy: string; seed: number; steps: number; fleet: Record<string, number>; computeMs: number; responseDelay: number };
+  source?: "real" | "synthetic";
+  riskSource?: "model" | "heuristic";
+  meta: { scenario: string; strategy: string; seed: number; steps: number; fleet: Record<string, number>; computeMs: number; responseDelay: number; source?: "real" | "synthetic"; riskSource?: "model" | "heuristic" };
   metrics: RunMetrics;
   recording: Recording;
 }

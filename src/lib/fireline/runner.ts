@@ -5,7 +5,7 @@ import { Simulator } from "./sim";
 import { makeStrategy, type Decision, type MPCConfig } from "./strategies";
 import { makeFleet, setTarget, stepUnits } from "./units";
 import { weatherSeries, type ShiftEvent, type Weather } from "./weather";
-import { buildWorld, nearestBurnable } from "./world";
+import { buildWorld, nearestBurnable, type World } from "./world";
 
 export interface RunMetrics {
   burnedCells: number;
@@ -39,14 +39,23 @@ export interface RunOptions {
   ignitions?: Array<[number, number]>;// user-picked ignitions (no jitter)
   record?: boolean;
   mpc?: Partial<MPCConfig>;
+  world?: World;
+  weatherOverride?: Weather[];
+  weatherForecast?: "persistence" | "known";
 }
-export interface RunResult { metrics: RunMetrics; recording?: Recording; steps: number }
+export interface RunResult {
+  metrics: RunMetrics;
+  recording?: Recording;
+  steps: number;
+  dataSource: "real" | "synthetic";
+  riskSource: "model" | "heuristic";
+}
 
 const STATUS_CODE = { idle: 0, moving: 1, suppressing: 2, cooldown: 3 } as const;
 
 /** Seed-determined initial conditions: identical for every strategy. */
-export function initialIgnitions(scn: Scenario, seed: number, user?: Array<[number, number]>): number[] {
-  const world = buildWorld(scn.terrainSeed);
+export function initialIgnitions(scn: Scenario, seed: number, user?: Array<[number, number]>, worldArg?: World): number[] {
+  const world = worldArg ?? buildWorld(scn.terrainSeed);
   const rng = mulberry32(seed * 7919 + 13);
   const pts = user ?? scn.ignitions;
   return pts.map(([y, x]) => {
@@ -58,11 +67,11 @@ export function initialIgnitions(scn: Scenario, seed: number, user?: Array<[numb
 
 export function runEpisode(opt: RunOptions): RunResult {
   const { scenario: scn, seed } = opt;
-  const world = buildWorld(scn.terrainSeed);
+  const world = opt.world ?? buildWorld(scn.terrainSeed);
   const spec = { ...scn.weather, shifts: [...scn.weather.shifts, ...(opt.shifts ?? [])] };
-  const wx = weatherSeries(spec, scn.maxSteps + 1);
+  const wx = opt.weatherOverride ?? weatherSeries(spec, scn.maxSteps + 1);
   const sim = new Simulator(world, scn.physics, seed, wx[0]);
-  const ign = initialIgnitions(scn, seed, opt.ignitions);
+  const ign = initialIgnitions(scn, seed, opt.ignitions, world);
   for (const c of ign) sim.ignite(c);
 
   const strategy = makeStrategy(opt.strategy, opt.mpc);
@@ -120,5 +129,7 @@ export function runEpisode(opt: RunOptions): RunResult {
     firebreakCells,
   };
   void DT_MIN;
-  return { metrics, recording: rec ?? undefined, steps };
+  const dataSource = world.meta?.source ?? "synthetic";
+  const riskSource = world.meta?.risk_source ?? "heuristic";
+  return { metrics, recording: rec ?? undefined, steps, dataSource, riskSource };
 }
