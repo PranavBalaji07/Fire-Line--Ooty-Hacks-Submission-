@@ -24,5 +24,9 @@ Per the brief ("Never fabricate data … do not invent data for anything beyond 
 
 Automatic checks (run in `scripts/selftest.ts` and shown in the dashboard "Data, method & limits" tab): no NaN/Inf in any layer, slope/aspect/flammability/risk ranges valid, bases on burnable ground, slope table antisymmetry.
 
-## What a real-data audit would need (not done)
-Per dataset: format, CRS, resolution, units, time span, missing rate, duplicates, outliers; mapping to the 64×64 / 100 m / 10-min grid (area-weighted means for continuous layers, mode for categorical, linear time interpolation + flagged forward fill for weather); imputation flags; manifest with checksums. These stages (`ingest/`, `grid/`, `features/`, `models/`) of the brief were therefore **not implemented**, and `reports/data_quality.json` / `docs/DATA_QUALITY.md` do not exist because there is nothing to report before/after counts on.
+## Current status after Phase A–B (synthetic dry-run wired end-to-end)
+
+The Python pipeline (`python/fireline_data/` + verbatim PART 2 training kit) and deterministic world-contract exporter (`data/export/{world,weather}.json`) are now implemented and tested on a **synthetic 40-day × 64×64 dry-run table** (`meta.source = "synthetic"`, `meta.risk_source = "model"`). `data/raw/` is still absent, so **Phase C (real-data audit and ingestion) remains pending**. No synthetic numbers are presented as real.
+
+## What a real-data audit will need (Phase C, pending)
+Per dataset: format, CRS, resolution, units, time span, missing rate, duplicates, outliers; mapping to the 64×64 / 100 m / 10-min grid (area-weighted means for continuous layers, mode for categorical, linear/circular time interpolation + flagged forward fill for weather); imputation flags; manifest with checksums; and before/after counts written to `reports/data_quality.json` and `docs/DATA_QUALITY.md`.

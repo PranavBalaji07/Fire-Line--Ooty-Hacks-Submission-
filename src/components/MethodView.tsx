@@ -2,52 +2,208 @@
 import { useEffect, useState } from "react";
 import type { WorldData } from "./types";
 
+interface IgnitionMetrics {
+  holdout_mode: string;
+  n_features: number;
+  features: string[];
+  spatial_cv_oof: { roc_auc: number; pr_auc: number; base_rate: number };
+  holdout_raw: { roc_auc: number; pr_auc: number; brier: number; base_rate: number };
+  holdout_calibrated: { roc_auc: number; pr_auc: number; brier: number; base_rate: number } | null;
+  baseline_logreg_holdout: { roc_auc: number; pr_auc: number; brier: number; base_rate: number };
+}
+
+interface DataQualityReport {
+  source: string;
+  generated_at: string;
+  datasets: Array<{
+    name: string;
+    rows_before: number;
+    rows_after: number;
+    missing_before: number;
+    missing_after: number;
+    duplicates_removed: number;
+    outliers_flagged: number;
+    values_imputed: number;
+    note?: string;
+  }>;
+}
+
 const Sec = ({ t, children }: { t: string; children: React.ReactNode }) => (
-  <section className="rounded-xl border border-slate-700 bg-slate-900 p-4"><h3 className="mb-2 font-semibold text-orange-300">{t}</h3><div className="space-y-2 text-sm text-slate-300">{children}</div></section>
+  <section className="rounded-xl border border-slate-700 bg-slate-900 p-4">
+    <h3 className="mb-2 font-semibold text-orange-300">{t}</h3>
+    <div className="space-y-2 text-sm text-slate-300">{children}</div>
+  </section>
 );
+
+const FIGURES = [
+  { key: "calibration.png", label: "Calibration / reliability (holdout)" },
+  { key: "pr_curve.png", label: "Precision-recall curve (holdout)" },
+  { key: "feature_importance.png", label: "LightGBM feature importance (gain)" },
+  { key: "shap_summary.png", label: "SHAP summary (holdout sample)" },
+];
 
 export default function MethodView() {
   const [w, setW] = useState<WorldData | null>(null);
-  useEffect(() => { fetch("/api/world?scenario=default").then((r) => r.json()).then(setW); }, []);
+  const [metrics, setMetrics] = useState<IgnitionMetrics | null>(null);
+  const [dq, setDq] = useState<DataQualityReport | null>(null);
+
+  useEffect(() => {
+    fetch("/api/world?scenario=default").then((r) => r.json()).then(setW).catch(() => {});
+    fetch("/api/reports/ignition_metrics.json").then((r) => (r.ok ? r.json() : null)).then(setMetrics).catch(() => {});
+    fetch("/api/reports/data_quality.json").then((r) => (r.ok ? r.json() : null)).then(setDq).catch(() => {});
+  }, []);
+
+  const isSynthetic = (w?.source ?? "synthetic") === "synthetic";
+
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
-      <Sec t="⚠ Data provenance (read first)">
-        <p>No core datasets were supplied with this build (<code>data/raw/</code> was empty), so there was nothing to ingest, clean or train on. The terrain, fuel, value-at-risk and weather in this app are <b>procedurally generated and seeded</b> (fractal value noise, fixed settlements and bases). All results are therefore results on a synthetic landscape. They show the decision-support machinery works and is statistically compared, not that it predicts any real fire.</p>
-        <p>Consequently: <b>no ML ignition model, no SHAP, no real-fire calibration</b> exist here. The “risk index” layer is a transparent heuristic (flammability × fuel load × slope), and the cell explanation panel is an exact multiplicative factor breakdown of the physics rule, not SHAP. Physics constants are hand-set defaults, not fitted.</p>
-      </Sec>
-      <Sec t="Layer sanity checks (synthetic world, run on every build)">
-        {w ? (
-          <>
-            <table className="w-full text-xs"><thead className="text-slate-400"><tr><th className="text-left">layer</th><th className="text-left">unit</th><th className="text-left">min</th><th className="text-left">max</th><th className="text-left">NaN</th></tr></thead>
-              <tbody>{w.quality.layers.map((l) => <tr key={l.name} className="border-t border-slate-800"><td>{l.name}</td><td>{l.unit}</td><td>{l.min.toFixed(2)}</td><td>{l.max.toFixed(2)}</td><td>{l.nan}</td></tr>)}</tbody></table>
-            <ul className="text-xs">{w.quality.checks.map((c) => <li key={c.name}>{c.ok ? "✔" : "✘"} {c.name}</li>)}</ul>
-            <p className="text-xs">Fuel classes: {w.fuelNames.map((n, i) => `${n} ${w.quality.fuelCounts[i]}`).join(", ")} cells. Non-burnable fraction {(100 * w.quality.nonBurnableFrac).toFixed(1)} %.</p>
-          </>
-        ) : "loading…"}
-      </Sec>
-      <Sec t="Simulation model">
-        <p>64×64 grid, 100 m cells (1 ha), 10-min step, Moore neighbourhood. Per step, unburned cell c ignites from each burning neighbour n with p = clip(p_base · f_fuel · f_moist · f_wind · f_slope), combined as 1 − Π(1 − p). f_wind = exp(k_w · v · cosθ) (θ = angle between spread direction and the direction the wind blows toward); f_slope = exp(k_s · tan(slope along direction)), tan clamped; f_moist = max(0, 1 − m/m_ext) with m from humidity and temperature. Burn duration = 2 + 5·fuel load steps. Optional rare downwind ember spotting (dry_extreme only).</p>
-        <p>Randomness is counter-based: u = hash(seed, step, cell), so every strategy rolls identical dice for the same cell and step (common random numbers), which makes paired comparisons much tighter. Fixed seed ⇒ bit-identical run.</p>
-      </Sec>
-      <Sec t="Units and constraints">
-        <p>Two unit types (engine: 5 cells/step, 4 cells/action, reach 2, cooldown 1; crew: 2.5 cells/step, 6 cells/action, reach 1, cooldown 2). Movement uses A* with an uphill penalty, burning cells blocked, a per-step movement budget (no teleporting), capacity per action and cooldown after every action, all enforced in one function. Units change the fire only through <code>applyActions()</code>: suppression turns a burning cell into state 3 (cannot reburn); firebreak construction turns an unburned cell into state 4 at half-ish capacity. Dispatch starts after a 2 h detection + mobilisation delay.</p>
-      </Sec>
-      <Sec t="Optimised MPC">
-        <p>Every R=3 steps: (1) a K=48 member stochastic ensemble over H=12 steps from the current fire state with the latest observed wind held constant (persistence forecast) gives burn-probability and expected arrival-time maps; (2) each burning front cell gets a threat score = Σ over unburned neighbours of spread-probability × burn_prob × value weight × fuel load ÷ (1 + arrival/6); (3) the Hungarian algorithm assigns units to the top spatially separated front cells minimising travel time − λ·threat, with a switching bonus against thrashing; (4) when ensemble coefficient of variation exceeds a threshold, a fraction of units is held in reserve. Between replans, units whose target went out locally retarget. Every decision stores a plain-language reason. Optional firebreak planner: min vertex cut (Dinic max-flow) between the front and threatened settlement cells.</p>
-      </Sec>
-      <Sec t="Statistics">
-        <p>Same seeds, same ignitions and same weather for every strategy; 95 % percentile bootstrap CIs; paired Wilcoxon signed-rank tests; ablations without ensemble, without replanning, with firebreaks. Seeds 1–10 were used to set defaults; evaluation uses seeds 101+.</p>
-      </Sec>
-      <Sec t="Limitations">
-        <ul className="list-disc pl-5">
-          <li>Synthetic terrain/weather; no real calibration or validation (no data provided).</li>
-          <li>Weather is domain-wide (no spatial wind field) and piecewise-constant with ramped shifts.</li>
-          <li>CA is a simplification: no crown fire, no fire-induced wind, spotting is crude.</li>
-          <li>Unit speeds are effective off-road budgets, not road routing; units cannot be burned over.</li>
-          <li>Forecast ignores future unit actions; the firebreak planner rarely triggers in these scenarios and showed no measurable gain.</li>
-          <li>p-values are not multiplicity-corrected; the scenarios are partly tuned (defaults chosen on seeds 1–10) so absolute gaps depend on the chosen unit parameters.</li>
-        </ul>
-      </Sec>
+    <div className="space-y-4">
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Sec t={isSynthetic ? "⚠ Data provenance (SYNTHETIC DRY-RUN)" : "Data provenance (REAL DATA)"}>
+          {isSynthetic ? (
+            <>
+              <p>No core datasets were supplied in <code>data/raw/</code> yet (Phase C pending). The active world contract (<code>data/export/world.json</code>) was generated by the <b>Python synthetic dry-run pipeline</b> and trained with LightGBM + isotonic calibration to verify the end-to-end architecture.</p>
+              <p><b>Important:</b> synthetic ML metrics below only prove the pipeline works (on synthetic logistic labels, the logistic-regression baseline legitimately beats LightGBM). Never present synthetic metrics as real-world fire prediction performance.</p>
+            </>
+          ) : (
+            <p>Active world loaded from <code>data/export/world.json</code> with <code>source = &quot;real&quot;</code> and <code>risk_source = &quot;{w?.riskSource}&quot;</code>. Region: <b>{w?.meta?.region ?? "unspecified"}</b>.</p>
+          )}
+        </Sec>
+
+        <Sec t="Layer sanity checks (world contract validation)">
+          {w ? (
+            <>
+              <table className="w-full text-xs">
+                <thead className="text-slate-400"><tr><th className="text-left">layer</th><th className="text-left">unit</th><th className="text-left">min</th><th className="text-left">max</th><th className="text-left">NaN</th></tr></thead>
+                <tbody>{w.quality.layers.map((l) => <tr key={l.name} className="border-t border-slate-800"><td>{l.name}</td><td>{l.unit}</td><td>{l.min.toFixed(2)}</td><td>{l.max.toFixed(2)}</td><td>{l.nan}</td></tr>)}</tbody>
+              </table>
+              <ul className="text-xs">{w.quality.checks.map((c) => <li key={c.name}>{c.ok ? "✔" : "✘"} {c.name}</li>)}</ul>
+              <p className="text-xs">Fuel classes: {w.fuelNames.map((n, i) => `${n} ${w.quality.fuelCounts[i]}`).join(", ")} cells. Non-burnable fraction {(100 * w.quality.nonBurnableFrac).toFixed(1)}%.</p>
+            </>
+          ) : "loading…"}
+        </Sec>
+      </div>
+
+      {dq && (
+        <Sec t={`Data quality report (${dq.source.toUpperCase()})`}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="text-slate-400">
+                <tr>
+                  <th className="px-2 py-1 text-left">Dataset</th>
+                  <th className="px-2 py-1 text-right">Rows before</th>
+                  <th className="px-2 py-1 text-right">Rows after</th>
+                  <th className="px-2 py-1 text-right">Missing before</th>
+                  <th className="px-2 py-1 text-right">Missing after</th>
+                  <th className="px-2 py-1 text-right">Dupes removed</th>
+                  <th className="px-2 py-1 text-right">Outliers flagged</th>
+                  <th className="px-2 py-1 text-right">Imputed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dq.datasets.map((d) => (
+                  <tr key={d.name} className="border-t border-slate-800 tabular-nums">
+                    <td className="px-2 py-1 font-medium">{d.name}</td>
+                    <td className="px-2 py-1 text-right">{d.rows_before.toLocaleString()}</td>
+                    <td className="px-2 py-1 text-right">{d.rows_after.toLocaleString()}</td>
+                    <td className="px-2 py-1 text-right">{d.missing_before.toLocaleString()}</td>
+                    <td className="px-2 py-1 text-right">{d.missing_after.toLocaleString()}</td>
+                    <td className="px-2 py-1 text-right">{d.duplicates_removed.toLocaleString()}</td>
+                    <td className="px-2 py-1 text-right">{d.outliers_flagged.toLocaleString()}</td>
+                    <td className="px-2 py-1 text-right">{d.values_imputed.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {dq.datasets.some((d) => d.note) && (
+            <p className="text-xs text-slate-400">{dq.datasets.map((d) => d.note).filter(Boolean).join(" ")}</p>
+          )}
+        </Sec>
+      )}
+
+      {metrics && (
+        <Sec t={`Model report — LightGBM ignition model (${isSynthetic ? "SYNTHETIC DRY-RUN" : "REAL DATA"})`}>
+          <p className="text-xs text-slate-400">
+            Holdout mode: <b>{metrics.holdout_mode}</b> · {metrics.n_features} features (coords excluded to avoid spatial memorisation) · spatial-block <code>GroupKFold</code> CV + isotonic probability calibration.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="text-slate-400">
+                <tr>
+                  <th className="px-2 py-1 text-left">Evaluation split</th>
+                  <th className="px-2 py-1 text-right">ROC-AUC</th>
+                  <th className="px-2 py-1 text-right">PR-AUC</th>
+                  <th className="px-2 py-1 text-right">Brier</th>
+                  <th className="px-2 py-1 text-right">Base rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-slate-800 tabular-nums">
+                  <td className="px-2 py-1">Spatial-block CV (OOF, raw)</td>
+                  <td className="px-2 py-1 text-right">{metrics.spatial_cv_oof.roc_auc.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">{metrics.spatial_cv_oof.pr_auc.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">—</td>
+                  <td className="px-2 py-1 text-right">{(100 * metrics.spatial_cv_oof.base_rate).toFixed(2)}%</td>
+                </tr>
+                <tr className="border-t border-slate-800 tabular-nums">
+                  <td className="px-2 py-1">Holdout (LightGBM raw)</td>
+                  <td className="px-2 py-1 text-right">{metrics.holdout_raw.roc_auc.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">{metrics.holdout_raw.pr_auc.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">{metrics.holdout_raw.brier.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">{(100 * metrics.holdout_raw.base_rate).toFixed(2)}%</td>
+                </tr>
+                {metrics.holdout_calibrated && (
+                  <tr className="border-t border-slate-800 bg-orange-950/30 tabular-nums font-semibold">
+                    <td className="px-2 py-1">Holdout (LightGBM calibrated)</td>
+                    <td className="px-2 py-1 text-right">{metrics.holdout_calibrated.roc_auc.toFixed(4)}</td>
+                    <td className="px-2 py-1 text-right">{metrics.holdout_calibrated.pr_auc.toFixed(4)}</td>
+                    <td className="px-2 py-1 text-right">{metrics.holdout_calibrated.brier.toFixed(4)}</td>
+                    <td className="px-2 py-1 text-right">{(100 * metrics.holdout_calibrated.base_rate).toFixed(2)}%</td>
+                  </tr>
+                )}
+                <tr className="border-t border-slate-800 tabular-nums">
+                  <td className="px-2 py-1">Holdout (Logistic baseline)</td>
+                  <td className="px-2 py-1 text-right">{metrics.baseline_logreg_holdout.roc_auc.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">{metrics.baseline_logreg_holdout.pr_auc.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">{metrics.baseline_logreg_holdout.brier.toFixed(4)}</td>
+                  <td className="px-2 py-1 text-right">{(100 * metrics.baseline_logreg_holdout.base_rate).toFixed(2)}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            {FIGURES.map((fig) => (
+              <figure key={fig.key} className="rounded-lg border border-slate-700 bg-slate-950 p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/reports/figures/${fig.key}`} alt={fig.label} className="w-full rounded bg-white" />
+                <figcaption className="mt-1 text-center text-xs text-slate-400">{fig.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Sec>
+      )}
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Sec t="Simulation & hybrid physics">
+          <p>64×64 grid, 100 m cells (1 ha), 10-min step, Moore neighbourhood. Per step, unburned cell <i>c</i> ignites from burning neighbour <i>n</i> with <code>p = clip(p_base · f_fuel · f_moist · f_wind · f_slope · rp, 0, 1)</code>, combined as <code>1 − Π(1 − p)</code>. The optional hybrid risk prior <code>rp = clamp((risk[c]/median(risk))^γ, 0.5, 2.0)</code> defaults to <code>γ = 0</code> (bit-identical to pure physics).</p>
+          <p>Randomness is counter-based (<code>hashU(seed, t, cell)</code>): common random numbers ensure every strategy rolls identical dice per cell and step.</p>
+        </Sec>
+        <Sec t="Dispatch algorithms (MPC & counterfactual CRN)">
+          <p><b>Optimised MPC:</b> Every R=3 steps runs a 48-member, 12-step stochastic ensemble, scores front cells by threat × burn probability × value ÷ (1 + arrival/6), and solves optimal unit-to-target matching with the Hungarian algorithm, switching bonus and high-uncertainty reserve.</p>
+          <p><b>Counterfactual dispatch (<code>cf</code>):</b> Evaluates each (unit, candidate) pair using common random numbers (CRN) to estimate expected damage saved <code>MB = D0 − Da − λ·C</code> (with unit-capacity cluster suppression), allocating sequentially so diminishing returns and unit interactions are captured.</p>
+        </Sec>
+        <Sec t="Evaluation & statistical rigor">
+          <p>Paired seeds (101+), 95% percentile-bootstrap CIs (2000 resamples), two-sided Wilcoxon signed-rank tests, and <b>Holm-Bonferroni</b> step-down multiplicity correction across headline tests. Includes stronger baseline (<code>front</code>), fair local-priority variants (<code>greedy_prio</code>, <code>front_prio</code>), stale vs live-threat plan-once ablations, and multi-terrain evaluation across <code>[7, 11, 21, 42, 99]</code>.</p>
+        </Sec>
+        <Sec t="Honest limitations">
+          <ul className="list-disc pl-5 text-xs space-y-1">
+            <li>No real core dataset in <code>data/raw/</code> yet; calibration and ML metrics are synthetic dry-runs pending Phase C.</li>
+            <li>Firebreak min-cut planner rarely activates because active suppression contains the fire before settlements hit <code>burnProb ≥ 0.03</code>; kept behind a flag.</li>
+            <li>Domain-wide weather (no spatial wind field); off-road movement budgets rather than road-network routing; units cannot be burned over.</li>
+            <li>Ensemble ablation results (persistence vs known weather) are reported candidly in <code>reports/ablations.md</code>.</li>
+          </ul>
+        </Sec>
+      </div>
     </div>
   );
 }

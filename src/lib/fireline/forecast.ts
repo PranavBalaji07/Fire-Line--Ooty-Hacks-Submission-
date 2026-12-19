@@ -18,7 +18,7 @@ export interface Forecast {
  * the latest observation (persistence forecast), over H steps. Existing suppression/firebreak cells are respected;
  * future unit actions are not modelled. Member seeds never equal the real run's seed (no oracle).
  */
-export function ensembleForecast(sim: Simulator, weather: Weather, K: number, H: number, salt: number): Forecast {
+export function ensembleForecast(sim: Simulator, weather: Weather, K: number, H: number, salt: number, futureWeather?: Weather[]): Forecast {
   const cnt = new Float32Array(N);
   const arr = new Float32Array(N);
   const t0 = sim.t;
@@ -26,7 +26,12 @@ export function ensembleForecast(sim: Simulator, weather: Weather, K: number, H:
   for (let k = 0; k < K; k++) {
     const m = sim.clone(hash32(sim.seed ^ 0xa5a5a5a5, salt, k + 1));
     m.setWeather(weather);
-    for (let h = 0; h < H && m.burning > 0; h++) m.step();
+    for (let h = 0; h < H && m.burning > 0; h++) {
+      if (futureWeather && futureWeather.length > 0) {
+        m.setWeather(futureWeather[Math.min(h, futureWeather.length - 1)]);
+      }
+      m.step();
+    }
     let nn = 0;
     for (let i = 0; i < N; i++) {
       const ia = m.ignitedAt[i];

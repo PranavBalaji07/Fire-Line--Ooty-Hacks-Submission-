@@ -18,16 +18,16 @@ const fileWorldCache = new Map<string, { mtimeMs: number; world: World }>();
 const fileWeatherCache = new Map<string, { mtimeMs: number; entries: WeatherSeriesEntry[] }>();
 
 export function hasExportedWorld(worldPath = DEFAULT_WORLD_EXPORT): boolean {
-  return fs.existsSync(worldPath);
+  return fs.existsSync(/*turbopackIgnore: true*/ worldPath);
 }
 
 /** Server-side world contract loader with strict validation and mtime-aware caching. */
 export function loadWorld(worldPath = DEFAULT_WORLD_EXPORT): World {
-  const abs = path.resolve(worldPath);
-  const stat = fs.statSync(abs);
+  const abs = path.resolve(/*turbopackIgnore: true*/ worldPath);
+  const stat = fs.statSync(/*turbopackIgnore: true*/ abs);
   const hit = fileWorldCache.get(abs);
   if (hit && hit.mtimeMs === stat.mtimeMs) return hit.world;
-  const raw = fs.readFileSync(abs, "utf-8");
+  const raw = fs.readFileSync(/*turbopackIgnore: true*/ abs, "utf-8");
   const doc = JSON.parse(raw) as WorldContractDoc;
   const world = buildWorldFromContract(doc, 0);
   fileWorldCache.set(abs, { mtimeMs: stat.mtimeMs, world });
@@ -36,12 +36,12 @@ export function loadWorld(worldPath = DEFAULT_WORLD_EXPORT): World {
 
 /** Load validated 10-minute weather series entries from data/export/weather.json. */
 export function loadWeatherSeries(weatherPath = DEFAULT_WEATHER_EXPORT): WeatherSeriesEntry[] {
-  const abs = path.resolve(weatherPath);
-  if (!fs.existsSync(abs)) return [];
-  const stat = fs.statSync(abs);
+  const abs = path.resolve(/*turbopackIgnore: true*/ weatherPath);
+  if (!fs.existsSync(/*turbopackIgnore: true*/ abs)) return [];
+  const stat = fs.statSync(/*turbopackIgnore: true*/ abs);
   const hit = fileWeatherCache.get(abs);
   if (hit && hit.mtimeMs === stat.mtimeMs) return hit.entries;
-  const entries = JSON.parse(fs.readFileSync(abs, "utf-8")) as WeatherSeriesEntry[];
+  const entries = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ abs, "utf-8")) as WeatherSeriesEntry[];
   if (!Array.isArray(entries)) throw new Error("weather.json must be an array");
   for (const e of entries) {
     if (!e.id || !Array.isArray(e.steps) || e.steps.length === 0) {

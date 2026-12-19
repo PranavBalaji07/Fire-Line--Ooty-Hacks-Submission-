@@ -41,7 +41,7 @@ export default function SimView() {
   const [wiRes, setWiRes] = useState<null | { base: SimResponse; mod: SimResponse }>(null);
   const [wiLoading, setWiLoading] = useState(false);
   const frameRef = useRef(0);
-  frameRef.current = frame;
+  useEffect(() => { frameRef.current = frame; }, [frame]);
 
   useEffect(() => {
     let alive = true;
@@ -197,7 +197,7 @@ export default function SimView() {
           <div className="mb-1 text-xs font-semibold text-slate-300">Layers</div>
           <div className="grid grid-cols-2 gap-1 text-xs">
             {(Object.keys(layers) as Array<keyof Layers>).map((k) => (
-              <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} />{k === "risk" ? "risk index" : k === "forecast" ? "forecast burn-prob" : k}</label>
+              <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} />{k === "risk" ? (world.riskSource === "model" ? "ML risk map" : "heuristic risk") : k === "forecast" ? "forecast burn-prob" : k}</label>
             ))}
           </div>
         </div>
@@ -220,6 +220,32 @@ export default function SimView() {
           {panel("B · candidate", stratB, setStratB, pbB)}
         </div>
 
+        {(pbA || pbB) && (() => {
+          const active = pbB ?? pbA!;
+          const f = Math.min(frame, active.frames.length - 1);
+          const decs = active.res.recording.decisions.filter((d) => d.t <= f).slice(-6).reverse();
+          if (!decs.length) return null;
+          return (
+            <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="font-semibold">Decision explanation ({pbB ? "B · " + active.res.meta.strategy : "A · " + active.res.meta.strategy})</span>
+                <span className="text-xs text-slate-400">latest dispatch reasons up to t={f}</span>
+              </div>
+              <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+                {decs.map((d, i) => (
+                  <div key={i} className="rounded border border-slate-700 bg-slate-950 p-2 text-xs">
+                    <div className="mb-1 flex items-center justify-between text-slate-400">
+                      <span className="font-semibold text-orange-300">Unit {d.unitId} → ({d.y},{d.x})</span>
+                      <span>t={d.t} · {d.kind}</span>
+                    </div>
+                    <div className="text-slate-200">{d.reason}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {cellInfo && (
           <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm">
             <div className="mb-1 font-semibold">Cell ({(cellInfo.c / 64) | 0}, {cellInfo.c % 64}) – why it would ignite</div>
@@ -228,14 +254,14 @@ export default function SimView() {
               <span>elevation: <b>{world.layers.elevation[cellInfo.c]} m</b></span>
               <span>slope: <b>{world.layers.slope[cellInfo.c]}°</b></span>
               <span>value at risk: <b>{world.layers.value[cellInfo.c]}</b></span>
-              <span>static risk index: <b>{world.layers.risk[cellInfo.c]}</b></span>
+              <span>{world.riskSource === "model" ? "ML ignition prob" : "heuristic risk"}: <b>{world.layers.risk[cellInfo.c]}</b></span>
               {pbB && (() => { let q: Uint8Array | null = null; for (const x of pbB.forecasts) if (x.t <= Math.min(frame, pbB.frames.length - 1)) q = x.data; return <span>ensemble burn_prob (B): <b>{q ? (q[cellInfo.c] / 255).toFixed(2) : "n/a"}</b></span>; })()}
               {pbA && <span>state A: <b>{world.stateNames[pbA.frames[Math.min(frame, pbA.frames.length - 1)][cellInfo.c]]}</b></span>}
               {pbB && <span>state B: <b>{world.stateNames[pbB.frames[Math.min(frame, pbB.frames.length - 1)][cellInfo.c]]}</b></span>}
             </div>
             {cellInfo.ex ? (
               <div>
-                <div className="mb-1 text-xs text-slate-400">Per-step ignition probability from the most dangerous burning neighbour (from the {cellInfo.ex.fromDir}): <b className="text-orange-300">{(cellInfo.ex.p * 100).toFixed(1)} %</b>. Exact multiplicative factors of the physics rule (not SHAP – no ML model is trained in this build).</div>
+                <div className="mb-1 text-xs text-slate-400">Per-step ignition probability from the most dangerous burning neighbour (from the {cellInfo.ex.fromDir}): <b className="text-orange-300">{(cellInfo.ex.p * 100).toFixed(1)} %</b>. Exact multiplicative factors of the physics CA rule ({world.riskSource === "model" ? "global ML SHAP summary is on the Data, method & limits tab" : "no ML model loaded — heuristic risk only"}).</div>
                 {cellInfo.ex.factors.map((f) => (
                   <div key={f.name} className="mb-0.5 flex items-center gap-2 text-xs">
                     <span className="w-20 text-slate-300">{f.name}</span>

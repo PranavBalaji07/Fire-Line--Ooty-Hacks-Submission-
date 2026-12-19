@@ -1,0 +1,103 @@
+{
+  "ensemble": {
+    "source": "synthetic",
+    "results": [
+      {
+        "scenario": "wind_shift",
+        "mode": "persistence",
+        "mpcMean": 356.94,
+        "noensMean": 293.4,
+        "meanDiff": -63.54,
+        "ci": [
+          -155.24,
+          17.14
+        ],
+        "winRate": 0.44,
+        "p": 0.5300634603899232
+      },
+      {
+        "scenario": "wind_shift",
+        "mode": "known",
+        "mpcMean": 448.04,
+        "noensMean": 293.4,
+        "meanDiff": -154.64,
+        "ci": [
+          -261.06,
+          -55.86
+        ],
+        "winRate": 0.42,
+        "p": 0.1504405213213258
+      },
+      {
+        "scenario": "dry_extreme",
+        "mode": "persistence",
+        "mpcMean": 1926.04,
+        "noensMean": 1925.78,
+        "meanDiff": -0.26,
+        "ci": [
+          -265.12,
+          279.46
+        ],
+        "winRate": 0.48,
+        "p": 0.9877251096494806
+      },
+      {
+        "scenario": "dry_extreme",
+        "mode": "known",
+        "mpcMean": 1926.04,
+        "noensMean": 1925.78,
+        "meanDiff": -0.26,
+        "ci": [
+          -265.12,
+          279.46
+        ],
+        "winRate": 0.48,
+        "p": 0.9877251096494806
+      }
+    ]
+  },
+  "firebreak": [
+    {
+      "scenario": "default",
+      "noProt": 200,
+      "cutTooBig": 0,
+      "activated": 1,
+      "maxBurnProbAtSettlement": 0.1041666641831398,
+      "totalChecks": 201
+    },
+    {
+      "scenario": "wind_shift",
+      "noProt": 200,
+      "cutTooBig": 0,
+      "activated": 1,
+      "maxBurnProbAtSettlement": 0.2916666567325592,
+      "totalChecks": 201
+    },
+    {
+      "scenario": "reduced_fleet",
+      "noProt": 200,
+      "cutTooBig": 0,
+      "activated": 1,
+      "maxBurnProbAtSettlement": 0.1041666641831398,
+      "totalChecks": 201
+    },
+    {
+      "scenario": "dry_extreme",
+      "noProt": 146,
+      "cutTooBig": 30,
+      "activated": 54,
+      "maxBurnProbAtSettlement": 1,
+      "totalChecks": 230
+    },
+    {
+      "scenario": "multi_ignition",
+      "noProt": 161,
+      "cutTooBig": 7,
+      "activated": 82,
+      "maxBurnProbAtSettlement": 0.8541666865348816,
+      "totalChecks": 250
+    }
+  ],
+  "defaultMpcFbNonzero": 0,
+  "nSeeds": 50
+}

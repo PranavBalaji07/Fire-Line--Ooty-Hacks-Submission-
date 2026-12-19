@@ -54,3 +54,22 @@ export function wilcoxon(diffs: number[]): { n: number; W: number; z: number; p:
   const z = (W - mu - 0.5 * Math.sign(W - mu)) / sd;
   return { n, W, z, p: Math.min(1, 2 * (1 - normCdf(Math.abs(z)))) };
 }
+
+/**
+ * Holm-Bonferroni step-down multiple-comparison adjustment.
+ * Returns adjusted p-values in the original order:
+ *   p_(i) = max_{j <= i} min(1, (m - j + 1) * p_(j)).
+ */
+export function holmBonferroni(ps: number[]): number[] {
+  const m = ps.length;
+  if (m === 0) return [];
+  const order = ps.map((p, idx) => ({ p, idx })).sort((a, b) => a.p - b.p);
+  const out = new Array<number>(m).fill(1);
+  let runMax = 0;
+  for (let i = 0; i < m; i++) {
+    const adj = Math.min(1, (m - i) * order[i].p);
+    runMax = Math.max(runMax, adj);
+    out[order[i].idx] = runMax;
+  }
+  return out;
+}

@@ -8,11 +8,12 @@ import { weatherAt, type Weather } from "../src/lib/fireline/weather";
 import { hungarian } from "../src/lib/fireline/hungarian";
 import { makeFleet, setTarget, stepUnits } from "../src/lib/fireline/units";
 import { findPath } from "../src/lib/fireline/pathfinding";
-import { OptimisedMPC } from "../src/lib/fireline/strategies";
+import { OptimisedMPC, makeStrategy } from "../src/lib/fireline/strategies";
+import { CounterfactualDispatch, measureCrnVarianceReduction } from "../src/lib/fireline/counterfactual";
 import { planFirebreak } from "../src/lib/fireline/firebreak";
 import { initialIgnitions, runEpisode } from "../src/lib/fireline/runner";
 import { SCENARIOS } from "../src/lib/fireline/scenarios";
-import { wilcoxon, bootstrapCI } from "../src/lib/fireline/stats";
+import { wilcoxon, bootstrapCI, holmBonferroni } from "../src/lib/fireline/stats";
 import { hashU } from "../src/lib/fireline/rng";
 
 let passed = 0, failed = 0;
@@ -238,6 +239,54 @@ test("riskPrior gamma>0 recomputes memoised tables and alters spread", () => {
   s0.ignite(C); s1.ignite(C);
   for (let i = 0; i < 30; i++) { s0.step(); s1.step(); }
   assert.notEqual(s0.burned, s1.burned);
+});
+test("Holm-Bonferroni step-down adjustment matches reference formula", () => {
+  const adj = holmBonferroni([0.01, 0.04, 0.03, 0.005]);
+  // sorted: 0.005 (x4=0.02), 0.01 (x3=0.03), 0.03 (x2=0.06), 0.04 (x1=0.06 max)
+  assert.ok(Math.abs(adj[3] - 0.02) < 1e-12);
+  assert.ok(Math.abs(adj[0] - 0.03) < 1e-12);
+  assert.ok(Math.abs(adj[2] - 0.06) < 1e-12);
+  assert.ok(Math.abs(adj[1] - 0.06) < 1e-12);
+});
+test("new strategies (front, greedy_prio, front_prio, mpc_noreplan_live) run cleanly", () => {
+  const w = buildWorld(7);
+  for (const id of ["front", "greedy_prio", "front_prio", "mpc_noreplan_live"]) {
+    const s = makeStrategy(id);
+    assert.equal(s.id, id);
+    const r = runEpisode({ scenario: SCENARIOS[0], strategy: id, seed: 101, world: w });
+    assert.ok(r.metrics.burnedCells > 0);
+  }
+});
+test("counterfactual dispatch (cf): feasible, no double-assignment, deterministic, MB >= 0", () => {
+  const w = buildWorld(7);
+  const s = new Simulator(w, DEFAULT_PHYSICS, 101, wx(6, 90));
+  s.ignite(32 * GRID + 14); s.ignite(34 * GRID + 16); s.ignite(20 * GRID + 14);
+  for (let i = 0; i < 8; i++) s.step();
+  const units = makeFleet({ engine: 3, crew: 2 }, w.bases);
+  const cf1 = new CounterfactualDispatch({ Kc: 8, Ke: 12, H: 8 });
+  const cf2 = new CounterfactualDispatch({ Kc: 8, Ke: 12, H: 8 });
+  cf1.reset(101); cf2.reset(101);
+  const d1 = cf1.decide({ t: 8, sim: s, world: w, units, weather: wx(6, 90), seed: 101 });
+  const d2 = cf2.decide({ t: 8, sim: s, world: w, units, weather: wx(6, 90), seed: 101 });
+  assert.deepEqual(d1, d2);
+  const sup = d1.filter((d) => d.kind === "suppress");
+  assert.equal(new Set(sup.map((d) => d.unitId)).size, sup.length);
+  assert.equal(new Set(sup.map((d) => `${d.y},${d.x}`)).size, sup.length);
+  assert.ok(cf1.lastExplanations.every((ex) => ex.mb >= 0));
+  assert.ok(d1.every((d) => d.reason.includes("MB=")));
+});
+test("CRN variance reduction: shared dice reduce var(D0 - Da) vs independent dice", () => {
+  const w = buildWorld(7);
+  const s = new Simulator(w, DEFAULT_PHYSICS, 101, wx(8, 90));
+  const ign = 32 * GRID + 16;
+  s.ignite(ign);
+  for (let i = 0; i < 6; i++) s.step();
+  // Pick an active burning front cell
+  let target = -1;
+  for (let i = 0; i < N; i++) if (s.state[i] === STATE.BURNING) { target = i; break; }
+  assert.ok(target >= 0);
+  const res = measureCrnVarianceReduction(s, wx(8, 90), target, 32, 10, 101);
+  assert.ok(res.varCRN < res.varIndep, JSON.stringify(res));
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

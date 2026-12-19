@@ -74,7 +74,7 @@ export function runEpisode(opt: RunOptions): RunResult {
   const ign = initialIgnitions(scn, seed, opt.ignitions, world);
   for (const c of ign) sim.ignite(c);
 
-  const strategy = makeStrategy(opt.strategy, opt.mpc);
+  const strategy = makeStrategy(opt.strategy, opt.weatherForecast ? { weatherForecast: opt.weatherForecast, ...opt.mpc } : opt.mpc);
   strategy.reset(seed);
   const fleetCounts = opt.strategy === "none" ? {} : (opt.fleet ?? scn.fleet);
   const units = makeFleet(fleetCounts, world.bases);
@@ -88,7 +88,10 @@ export function runEpisode(opt: RunOptions): RunResult {
   let peak = sim.burning, containment = scn.maxSteps, contained = false, lastVersion = 0, steps = 0;
   for (let t = 0; t < scn.maxSteps; t++) {
     sim.setWeather(wx[t]);
-    const decisions: Decision[] = t < scn.responseDelay ? [] : strategy.decide({ t, sim, world, units, weather: wx[t], seed });
+    const decisions: Decision[] = t < scn.responseDelay ? [] : strategy.decide({
+      t, sim, world, units, weather: wx[t], seed,
+      weatherHorizon: opt.weatherForecast === "known" ? wx.slice(t) : undefined,
+    });
     for (const d of decisions) {
       const u = units[d.unitId];
       if (d.kind === "hold") setTarget(u, null, d.reason);

@@ -2,13 +2,23 @@ import { angDiff, cheb, DIR_BEARING, DIRS, GRID, N, octile, STATE } from "./conf
 import { ensembleForecast, staticForecast, type Forecast } from "./forecast";
 import { planFirebreak } from "./firebreak";
 import { hungarian } from "./hungarian";
+import { CounterfactualDispatch } from "./counterfactual";
 import { mulberry32 } from "./rng";
 import type { Simulator } from "./sim";
 import { validTarget, type Unit } from "./units";
 import type { Weather } from "./weather";
 import type { World } from "./world";
 
-export interface Ctx { t: number; sim: Simulator; world: World; units: Unit[]; weather: Weather; seed: number }
+export interface Ctx {
+  t: number;
+  sim: Simulator;
+  world: World;
+  units: Unit[];
+  weather: Weather;
+  seed: number;
+  /** Optional future weather slice starting at t (used only when weatherForecast = "known"). */
+  weatherHorizon?: Weather[];
+}
 export interface Decision {
   unitId: number;
   kind: "suppress" | "break" | "hold";
@@ -95,6 +105,67 @@ export class NearestFireGreedy extends Base {
   }
 }
 
+function unburnedNeighbourPriority(sim: Simulator): Float32Array {
+  const prio = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    if (sim.state[i] !== STATE.BURNING) continue;
+    const [y, x] = yx(i);
+    let cnt = 0;
+    for (const [dy, dx] of DIRS) {
+      const yy = y + dy, xx = x + dx;
+      if (yy >= 0 && xx >= 0 && yy < GRID && xx < GRID && sim.state[yy * GRID + xx] === STATE.UNBURNED) cnt++;
+    }
+    prio[i] = cnt;
+  }
+  return prio;
+}
+
+export class NearestFrontGreedy extends Base {
+  constructor(private usePrio = false, id = "front", label = "Nearest-front greedy (stronger baseline)") {
+    super(id, label);
+  }
+  decide(ctx: Ctx): Decision[] {
+    this.priority = this.usePrio ? unburnedNeighbourPriority(ctx.sim) : null;
+    const front = burningCells(ctx.sim).filter((c) => {
+      const [y, x] = yx(c);
+      return DIRS.some(([dy, dx]) => {
+        const yy = y + dy, xx = x + dx;
+        return yy >= 0 && xx >= 0 && yy < GRID && xx < GRID && ctx.sim.state[yy * GRID + xx] === STATE.UNBURNED;
+      });
+    });
+    if (!front.length) return [];
+    const out: Decision[] = [];
+    const claimed = targetCells(ctx.units);
+    for (const u of ctx.units) {
+      if (validTarget(u, ctx.sim)) continue;
+      let best = -1, bd = Infinity;
+      for (const c of front) {
+        if (claimed.has(c)) continue;
+        const [y, x] = yx(c);
+        const d = octile(u.y, u.x, y, x);
+        if (d < bd) { bd = d; best = c; }
+      }
+      if (best < 0) continue;
+      claimed.add(best);
+      const [y, x] = yx(best);
+      out.push({ unitId: u.id, kind: "suppress", y, x, reason: `Unit ${u.id} -> (${y},${x}): nearest front cell (${bd.toFixed(1)} cells away)` });
+    }
+    return out;
+  }
+}
+
+export class NearestFireGreedyPrio extends NearestFireGreedy {
+  constructor() {
+    super();
+    this.id = "greedy_prio";
+    this.label = "Nearest-fire greedy + local priority";
+  }
+  decide(ctx: Ctx): Decision[] {
+    this.priority = unburnedNeighbourPriority(ctx.sim);
+    return super.decide(ctx);
+  }
+}
+
 export class RiskPrioritised extends Base {
   constructor() { super("risk", "Risk-prioritised (static map)"); }
   decide(ctx: Ctx): Decision[] {
@@ -141,12 +212,15 @@ export interface MPCConfig {
   valueWeight: number;
   useEnsemble: boolean;
   replan: boolean;
+  liveThreat?: boolean;    // when replan=false, recompute threat from live fire state instead of expired forecast
+  weatherForecast?: "persistence" | "known";
   useFirebreaks: boolean;
   breakFraction: number;
 }
 export const DEFAULT_MPC: MPCConfig = {
   K: 48, H: 12, R: 3, lambda: 8, switchBonus: 3, reserveFrac: 0.2, uncertaintyThresh: 0.8,
-  valueWeight: 2, useEnsemble: true, replan: true, useFirebreaks: false, breakFraction: 0.3,
+  valueWeight: 2, useEnsemble: true, replan: true, liveThreat: false, weatherForecast: "persistence",
+  useFirebreaks: false, breakFraction: 0.3,
 };
 
 export class OptimisedMPC extends Base {
@@ -170,7 +244,7 @@ export class OptimisedMPC extends Base {
     return out;
   }
 
-  private computeThreat(ctx: Ctx, fc: Forecast): Float32Array {
+  private computeThreat(ctx: Ctx, fc: Forecast, useLiveOnly = false): Float32Array {
     const { sim, world, weather } = ctx;
     const wf = sim.windFactors(weather), mf = sim.moistureFactor(weather);
     const threat = new Float32Array(N);
@@ -185,10 +259,11 @@ export class OptimisedMPC extends Base {
         const j = yy * GRID + xx;
         if (sim.state[j] !== STATE.UNBURNED) continue;
         const p = sim.spreadProb(i, k, wf, mf);
-        const pb = fc.burnProb[j];
+        const pb = useLiveOnly ? 1 : fc.burnProb[j];
         if (p <= 0 || pb <= 0) continue;
         const val = 1 + this.cfg.valueWeight * Math.min(1, world.value[j] / 10);
-        const contrib = (p * pb * val * (1 + world.load[j])) / (1 + fc.arrival[j] / 6);
+        const arrDenom = useLiveOnly ? 1 : (1 + fc.arrival[j] / 6);
+        const contrib = (p * pb * val * (1 + world.load[j])) / arrDenom;
         threat[i] += contrib;
         if (contrib > best) { best = contrib; this.dom[i] = j; }
       }
@@ -220,7 +295,8 @@ export class OptimisedMPC extends Base {
   private plan(ctx: Ctx, out: Decision[]): void {
     const { sim, world, units, t, weather } = ctx;
     const c = this.cfg;
-    const fc = c.useEnsemble ? ensembleForecast(sim, weather, c.K, c.H, t) : staticForecast(world, c.H);
+    const wxForecast = c.weatherForecast === "known" ? ctx.weatherHorizon : undefined;
+    const fc = c.useEnsemble ? ensembleForecast(sim, weather, c.K, c.H, t, wxForecast) : staticForecast(world, c.H);
     this.forecast = fc; this.forecastVersion++; this.lastPlanT = t; this.reserved.clear();
     const threat = this.computeThreat(ctx, fc);
     this.priority = threat;
@@ -307,7 +383,7 @@ export class OptimisedMPC extends Base {
   private retarget(ctx: Ctx, out: Decision[]): void {
     const { sim, units } = ctx;
     const fc = this.forecast!;
-    const threat = this.computeThreat(ctx, fc);
+    const threat = this.computeThreat(ctx, fc, Boolean(this.cfg.liveThreat));
     this.priority = threat;
     const stale = units.filter((u) => !this.reserved.has(u.id) && !validTarget(u, sim));
     if (!stale.length) return;
@@ -329,7 +405,10 @@ export class OptimisedMPC extends Base {
   }
 }
 
-export const STRATEGY_IDS = ["none", "random", "greedy", "risk", "mpc", "mpc_fb", "mpc_noens", "mpc_noreplan"] as const;
+export const STRATEGY_IDS = [
+  "none", "random", "greedy", "front", "greedy_prio", "front_prio",
+  "risk", "mpc", "mpc_fb", "mpc_noens", "mpc_noreplan", "mpc_noreplan_live", "cf",
+] as const;
 export type StrategyId = (typeof STRATEGY_IDS)[number];
 
 export function makeStrategy(id: string, mpc: Partial<MPCConfig> = {}): Strategy {
@@ -337,15 +416,31 @@ export function makeStrategy(id: string, mpc: Partial<MPCConfig> = {}): Strategy
     case "none": return new NoIntervention();
     case "random": return new RandomStatic();
     case "greedy": return new NearestFireGreedy();
+    case "front": return new NearestFrontGreedy(false);
+    case "greedy_prio": return new NearestFireGreedyPrio();
+    case "front_prio": return new NearestFrontGreedy(true, "front_prio", "Nearest-front greedy + local priority");
     case "risk": return new RiskPrioritised();
     case "mpc": return new OptimisedMPC("mpc", "Optimised MPC", mpc);
     case "mpc_fb": return new OptimisedMPC("mpc_fb", "MPC + firebreak min-cut", { useFirebreaks: true, ...mpc });
     case "mpc_noens": return new OptimisedMPC("mpc_noens", "MPC without ensemble (static risk)", { useEnsemble: false, ...mpc });
-    case "mpc_noreplan": return new OptimisedMPC("mpc_noreplan", "MPC plan-once (no replanning)", { replan: false, ...mpc });
+    case "mpc_noreplan": return new OptimisedMPC("mpc_noreplan", "MPC plan-once (stale forecast)", { replan: false, liveThreat: false, ...mpc });
+    case "mpc_noreplan_live": return new OptimisedMPC("mpc_noreplan_live", "MPC plan-once (live threat)", { replan: false, liveThreat: true, ...mpc });
+    case "cf": return new CounterfactualDispatch();
     default: throw new Error(`unknown strategy ${id}`);
   }
 }
 export const STRATEGY_LABELS: Record<string, string> = {
-  none: "No intervention", random: "Random static placement", greedy: "Nearest-fire greedy", risk: "Risk-prioritised (static map)",
-  mpc: "Optimised MPC", mpc_fb: "MPC + firebreak min-cut", mpc_noens: "MPC without ensemble", mpc_noreplan: "MPC plan-once",
+  none: "No intervention",
+  random: "Random static placement",
+  greedy: "Nearest-fire greedy",
+  front: "Nearest-front greedy",
+  greedy_prio: "Nearest-fire greedy + prio",
+  front_prio: "Nearest-front greedy + prio",
+  risk: "Risk-prioritised (static map)",
+  mpc: "Optimised MPC",
+  mpc_fb: "MPC + firebreak min-cut",
+  mpc_noens: "MPC without ensemble",
+  mpc_noreplan: "MPC plan-once (stale forecast)",
+  mpc_noreplan_live: "MPC plan-once (live threat)",
+  cf: "Counterfactual dispatch (CRN)",
 };
