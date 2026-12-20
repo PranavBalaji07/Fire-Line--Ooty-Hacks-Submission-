@@ -15,6 +15,8 @@ import { initialIgnitions, runEpisode } from "../src/lib/fireline/runner";
 import { SCENARIOS } from "../src/lib/fireline/scenarios";
 import { wilcoxon, bootstrapCI, holmBonferroni } from "../src/lib/fireline/stats";
 import { hashU } from "../src/lib/fireline/rng";
+import { validateEvaluateBody, validateSimulateBody } from "../src/lib/api/validate";
+import { ByteLruCache, ConcurrencyGate, TokenBucketLimiter } from "../src/lib/api/guard";
 
 let passed = 0, failed = 0;
 function test(name: string, fn: () => void) {
@@ -289,5 +291,66 @@ test("CRN variance reduction: shared dice reduce var(D0 - Da) vs independent dic
   assert.ok(res.varCRN < res.varIndep, JSON.stringify(res));
 });
 
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+console.log("api hardening");
+test("validator accepts valid simulate & evaluate bodies and rejects bad inputs", () => {
+  const ok = validateSimulateBody({ scenario: "default", strategy: "mpc", seed: 42, fleet: { engine: 4, crew: 3 }, shifts: [{ t: 10, speed: 8, dir: 180 }], ignitions: [[32, 14]] });
+  assert.equal(ok.ok, true);
+  assert.equal(validateSimulateBody({ scenario: "nope" }).ok, false);
+  assert.equal(validateSimulateBody({ strategy: "hack" }).ok, false);
+  assert.equal(validateSimulateBody({ seed: 2_000_000 }).ok, false);
+  assert.equal(validateSimulateBody({ seed: 1.5 }).ok, false);
+  assert.equal(validateSimulateBody({ fleet: { engine: 99 } }).ok, false);
+  assert.equal(validateSimulateBody({ fleet: { dragon: 1 } }).ok, false);
+  assert.equal(validateSimulateBody({ ignitions: [[64, 1]] }).ok, false);
+  assert.equal(validateSimulateBody({ shifts: Array.from({ length: 6 }, () => ({ t: 1, speed: 1, dir: 0 })) }).ok, false);
+  assert.equal(validateEvaluateBody({ scenario: "default", nSeeds: 20 }).ok, true);
+  assert.equal(validateEvaluateBody({ scenario: "default", nSeeds: 21 }).ok, false);
+  assert.equal(validateEvaluateBody({ scenario: "default", nSeeds: 4 }).ok, false);
+});
+test("TokenBucketLimiter enforces requests/min and refills over time", () => {
+  const lim = new TokenBucketLimiter(3);
+  assert.equal(lim.consume("ip1", 0).allowed, true);
+  assert.equal(lim.consume("ip1", 0).allowed, true);
+  assert.equal(lim.consume("ip1", 0).allowed, true);
+  const blocked = lim.consume("ip1", 0);
+  assert.equal(blocked.allowed, false);
+  if (!blocked.allowed) assert.ok(blocked.retryAfterSec >= 1);
+  // Different IP is independent
+  assert.equal(lim.consume("ip2", 0).allowed, true);
+  // After 25s, 1 token refilled (3/60s = 1/20s)
+  assert.equal(lim.consume("ip1", 25_000).allowed, true);
+});
+test("ByteLruCache evicts LRU and enforces byte cap", () => {
+  const cache = new ByteLruCache(2, 100);
+  cache.set("k1", "aaaa");
+  cache.set("k2", "bbbb");
+  assert.equal(cache.get("k1"), "aaaa"); // refresh k1
+  cache.set("k3", "cccc"); // should evict k2
+  assert.equal(cache.get("k2"), null);
+  assert.equal(cache.get("k1"), "aaaa");
+  assert.equal(cache.get("k3"), "cccc");
+  cache.set("huge", "x".repeat(200)); // exceeds byte cap -> ignored
+  assert.equal(cache.get("huge"), null);
+});
+
+(async () => {
+  try {
+    const gate = new ConcurrencyGate(1, 1, 50);
+    const a = await gate.acquire();
+    assert.equal(a.ok, true);
+    const bPromise = gate.acquire();
+    const c = await gate.acquire();
+    assert.equal(c.ok, false); // queue full
+    if (a.ok) a.release();
+    const b = await bPromise;
+    assert.equal(b.ok, true);
+    if (b.ok) b.release();
+    passed++;
+    console.log("  ok   ConcurrencyGate limits active slots and queues up to maxQueue");
+  } catch (e) {
+    failed++;
+    console.log("  FAIL ConcurrencyGate limits active slots and queues up to maxQueue\n      ", (e as Error).message);
+  }
+  console.log(`\n${passed} passed, ${failed} failed`);
+  process.exit(failed ? 1 : 0);
+})();

@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "selftest": "tsx scripts/selftest.ts",
+    "api-smoke": "tsx scripts/api_smoke.ts",
     "evaluate": "tsx scripts/evaluate.ts",
     "calibrate": "tsx scripts/calibrate.ts",
     "all": "npm run selftest && npm run evaluate -- 50 && npm run build"
