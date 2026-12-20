@@ -1,7 +1,63 @@
 import type { PhysicsParams, UnitType } from "@/lib/fireline/config";
 import type { RunMetrics, Recording } from "@/lib/fireline/runner";
 import type { Scenario } from "@/lib/fireline/scenarios";
+import type { StoredSummary } from "@/lib/fireline/store";
 import type { WorldMeta, WorldQuality } from "@/lib/fireline/world";
+
+export type TabId = "overview" | "sim" | "results" | "method";
+export type RunStatus = "idle" | "running" | "done" | "error";
+
+export interface ForecastFrame {
+  t: number;
+  data: Uint8Array;
+  arrival?: Uint8Array;
+  horizon?: number;
+  meanNew?: number;
+  uncertainty: number;
+}
+
+export interface LastRunSnapshot {
+  scenarioId: string;
+  scenarioName: string;
+  seed: number;
+  stratA: string;
+  stratB: string;
+  metricsA: RunMetrics;
+  metricsB: RunMetrics;
+  burnedA: number[];
+  burnedB: number[];
+  source: "real" | "synthetic";
+  riskSource: "model" | "heuristic";
+  responseDelay: number;
+  maxSteps: number;
+  completedAt: string;
+}
+
+export interface MultiTerrainScenario {
+  perTerrain: Array<{
+    terrainSeed: number;
+    greedyHa: number;
+    frontHa: number;
+    mpcHa: number;
+    cfHa: number;
+  }>;
+  pooledMpcVsFrontPct: number;
+  pooledMpcVsFrontPAdj: number;
+}
+
+export interface ResultsApiResponse {
+  source?: "real" | "synthetic";
+  riskSource?: "model" | "heuristic";
+  storage?: "postgres" | "file";
+  nSeeds?: number;
+  seedStart?: number;
+  runtimeSec?: number;
+  terrainSeeds?: number[];
+  mpcConfig?: Record<string, unknown>;
+  cfConfig?: Record<string, unknown>;
+  multiTerrain?: Record<string, MultiTerrainScenario>;
+  summaries: StoredSummary[];
+}
 
 export interface WorldData {
   meta?: WorldMeta;
@@ -33,7 +89,7 @@ export interface Playback {
   frames: Uint8Array[];
   burned: number[];
   burning: number[];
-  forecasts: Array<{ t: number; data: Uint8Array; uncertainty: number }>;
+  forecasts: ForecastFrame[];
 }
 
 export function buildPlayback(res: SimResponse): Playback {
@@ -50,6 +106,19 @@ export function buildPlayback(res: SimResponse): Playback {
     }
     frames.push(cur); burned.push(b); burning.push(a);
   });
-  const forecasts = rec.forecasts.map((f) => ({ t: f.t, uncertainty: f.uncertainty, data: Uint8Array.from(atob(f.b64), (ch) => ch.charCodeAt(0)) }));
+  const forecasts: ForecastFrame[] = rec.forecasts.map((f) => {
+    const rawF = f as { t: number; b64: string; uncertainty: number; arrivalB64?: string; horizon?: number; meanNew?: number };
+    const arrival = rawF.arrivalB64
+      ? Uint8Array.from(atob(rawF.arrivalB64), (ch) => ch.charCodeAt(0))
+      : undefined;
+    return {
+      t: rawF.t,
+      uncertainty: rawF.uncertainty,
+      data: Uint8Array.from(atob(rawF.b64), (ch) => ch.charCodeAt(0)),
+      arrival,
+      horizon: rawF.horizon,
+      meanNew: rawF.meanNew,
+    };
+  });
   return { res, frames, burned, burning, forecasts };
 }

@@ -1,1 +1,181 @@
 @import "tailwindcss";
+
+@theme {
+  /* Base surfaces (slate mission-control dark) */
+  --color-fl-bg: #070b14;
+  --color-fl-surface: #0f172a;
+  --color-fl-surface-elev: #162033;
+  --color-fl-border: #263248;
+  --color-fl-border-strong: #3b4b68;
+
+  /* Text */
+  --color-fl-text: #f1f5f9;
+  --color-fl-text-muted: #94a3b8;
+  --color-fl-text-dim: #64748b;
+
+  /* Fire accent (restrained orange/amber) */
+  --color-fl-fire: #f97316;
+  --color-fl-fire-bright: #fb923c;
+  --color-fl-amber: #f59e0b;
+
+  /* Colour-blind-safe strategy & semantic palette (blue / orange / purple / teal) */
+  --color-fl-strat-a: #38bdf8;
+  --color-fl-strat-b: #f97316;
+  --color-fl-strat-base: #94a3b8;
+  --color-fl-good: #2dd4bf;
+  --color-fl-warn: #fbbf24;
+  --color-fl-bad: #f472b6;
+  --color-fl-purple: #a78bfa;
+
+  /* Radii & shadows */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.72);
+
+  /* Spacing grid (8-pt anchored) */
+  --spacing-grid-1: 4px;
+  --spacing-grid-2: 8px;
+  --spacing-grid-3: 12px;
+  --spacing-grid-4: 16px;
+  --spacing-grid-6: 24px;
+  --spacing-grid-8: 32px;
+
+  /* Type scale: 12 / 13 / 14 / 16 / 20 / 28 px */
+  --text-fl-xs: 0.75rem;      /* 12px */
+  --text-fl-sm: 0.8125rem;    /* 13px */
+  --text-fl-base: 0.875rem;   /* 14px */
+  --text-fl-md: 1rem;         /* 16px */
+  --text-fl-lg: 1.25rem;      /* 20px */
+  --text-fl-xl: 1.75rem;      /* 28px */
+}
+
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+body {
+  background-color: var(--color-fl-bg);
+  background-image:
+    radial-gradient(ellipse 100% 60% at 15% 0%, rgba(249, 115, 22, 0.08), transparent 55%),
+    radial-gradient(ellipse 80% 50% at 85% 0%, rgba(56, 189, 248, 0.06), transparent 50%);
+  color: var(--color-fl-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+code, kbd, pre, .font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Consistent mission-control card style */
+.fl-card {
+  border-radius: 12px;
+  border: 1px solid var(--color-fl-border);
+  background: linear-gradient(180deg, rgba(22, 32, 51, 0.92) 0%, rgba(12, 19, 34, 0.95) 100%);
+  box-shadow: var(--shadow-card);
+}
+
+.fl-card-subtle {
+  border-radius: 10px;
+  border: 1px solid rgba(38, 50, 72, 0.85);
+  background: rgba(11, 17, 30, 0.85);
+}
+
+/* Crisp WCAG-visible focus rings */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Tabular numbers helper */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.7);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.9);
+}
+
+/* Presenter mode enlarges text and hides editing controls */
+.presenter-mode {
+  font-size: 16px;
+}
+.presenter-mode .presenter-hide {
+  display: none !important;
+}
+.presenter-mode h1 {
+  font-size: 1.5rem;
+}
+.presenter-mode h2 {
+  font-size: 1.5rem;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print styles for saving Results as PDF */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 11px !important;
+  }
+  header nav,
+  .no-print,
+  .presenter-hide,
+  button.no-print-btn {
+    display: none !important;
+  }
+  header {
+    background: #ffffff !important;
+    border-bottom: 2px solid #0f172a !important;
+    color: #0f172a !important;
+    padding: 8px 0 !important;
+  }
+  .fl-card,
+  .fl-card-subtle {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .text-slate-100,
+  .text-slate-200,
+  .text-slate-300 {
+    color: #0f172a !important;
+  }
+  .text-slate-400,
+  .text-slate-500 {
+    color: #475569 !important;
+  }
+  svg text {
+    fill: #0f172a !important;
+  }
+}

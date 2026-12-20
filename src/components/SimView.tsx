@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { explainCell } from "@/lib/fireline/explain";
 import MapCanvas, { type Layers } from "./MapCanvas";
-import { buildPlayback, type Playback, type SimResponse, type WorldData } from "./types";
+import { buildPlayback, type LastRunSnapshot, type Playback, type RunStatus, type SimResponse, type WorldData } from "./types";
 
 type Shift = { t: number; speed: number; dir: number };
 const hhmm = (steps: number) => `${Math.floor((steps * 10) / 60)}h${String((steps * 10) % 60).padStart(2, "0")}`;
@@ -17,7 +17,14 @@ async function simulate(body: object): Promise<SimResponse> {
   return r.json();
 }
 
-export default function SimView() {
+export interface SimViewProps {
+  onStatusChange?: (status: RunStatus) => void;
+  onScenarioChange?: (id: string, name: string) => void;
+  onRunComplete?: (snapshot: LastRunSnapshot) => void;
+  demoTrigger?: number;
+}
+
+export default function SimView({ onStatusChange, onScenarioChange, onRunComplete, demoTrigger = 0 }: SimViewProps = {}) {
   const [world, setWorld] = useState<WorldData | null>(null);
   const [scenarioId, setScenarioId] = useState("default");
   const [seed, setSeed] = useState(101);
@@ -48,19 +55,48 @@ export default function SimView() {
     fetch(`/api/world?scenario=${scenarioId}`).then((r) => r.json()).then((w: WorldData) => {
       if (!alive) return;
       setWorld(w); setFleet({ ...w.scenario.fleet }); setPbA(null); setPbB(null); setShifts([]); setIgnitions([]); setFrame(0); setPlaying(false); setWiRes(null);
-    }).catch((e) => setErr(String(e)));
+      onScenarioChange?.(w.scenario.id, w.scenario.name);
+      onStatusChange?.("idle");
+    }).catch((e) => { setErr(String(e)); onStatusChange?.("error"); });
     return () => { alive = false; };
-  }, [scenarioId]);
+  }, [scenarioId, onScenarioChange, onStatusChange]);
 
   const run = useCallback(async (sh: Shift[], keepFrame = false) => {
-    setLoading(true); setErr(null);
+    setLoading(true); setErr(null); onStatusChange?.("running");
     try {
       const body = (strategy: string) => ({ scenario: scenarioId, strategy, seed, fleet, shifts: sh, ignitions });
       const [a, b] = await Promise.all([simulate(body(stratA)), simulate(body(stratB))]);
-      setPbA(buildPlayback(a)); setPbB(buildPlayback(b));
+      const builtA = buildPlayback(a);
+      const builtB = buildPlayback(b);
+      setPbA(builtA); setPbB(builtB);
       if (!keepFrame) setFrame(0);
-    } catch (e) { setErr(String(e)); } finally { setLoading(false); }
-  }, [scenarioId, seed, fleet, stratA, stratB, ignitions]);
+      onStatusChange?.("done");
+      onRunComplete?.({
+        scenarioId,
+        scenarioName: world?.scenarios.find((s) => s.id === scenarioId)?.name ?? scenarioId,
+        seed,
+        stratA,
+        stratB,
+        metricsA: a.metrics,
+        metricsB: b.metrics,
+        burnedA: builtA.burned,
+        burnedB: builtB.burned,
+        source: b.source ?? a.source ?? world?.source ?? "synthetic",
+        riskSource: b.riskSource ?? a.riskSource ?? world?.riskSource ?? "heuristic",
+        responseDelay: b.meta.responseDelay,
+        maxSteps: Math.max(builtA.frames.length, builtB.frames.length) - 1,
+        completedAt: new Date().toISOString(),
+      });
+    } catch (e) { setErr(String(e)); onStatusChange?.("error"); } finally { setLoading(false); }
+  }, [scenarioId, seed, fleet, stratA, stratB, ignitions, onStatusChange, onRunComplete, world]);
+
+  const lastDemoRef = useRef(0);
+  useEffect(() => {
+    if (demoTrigger > 0 && demoTrigger !== lastDemoRef.current && world) {
+      lastDemoRef.current = demoTrigger;
+      void run([]);
+    }
+  }, [demoTrigger, world, run]);
 
   const maxFrame = Math.max(pbA?.frames.length ?? 1, pbB?.frames.length ?? 1) - 1;
   useEffect(() => {
