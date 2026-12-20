@@ -102,3 +102,23 @@ BASE_URL=http://127.0.0.1:3000 npm run api-smoke
    npm run replays
    ```
 3. Rebuild and redeploy. Replays embed the active world/input hashes in `public/replays/index.json` so stale replays are automatically detected and ignored by the UI.
+
+## One-Page Demo-Day Checklist
+
+- **URL to share:** `https://<your-deployed-host>/#overview` (confirm `SYNTHETIC DATA` or approved `REAL DATA` badge is visible in the header).
+- **2–3 min warm-up:**
+  1. Run `npx tsx scripts/prod_smoke.ts https://<your-deployed-host>` and confirm all checks pass (security headers, `X-Cache: HIT`, figures `200 image/png`, p50/p95 latency, zero 5xx).
+  2. Open `/#overview`, click **Tour**, step through **Simulation** (`default` seed `101` loads from instant replay), **Results**, and **Method & data** so browser assets and server caches are warm.
+- **Data-terms check:** Verify you are NOT exposing restricted organiser data publicly before sharing the link.
+- **Fallback plan (if live host slows or sleeps):**
+  1. Default scenarios (`default`, `wind_shift`, `reduced_fleet`, `dry_extreme`, `multi_ignition`) for `greedy`, `front`, `mpc`, `cf` on seed `101` load instantly from `/replays/*.json` with an **instant replay** chip.
+  2. If the host itself is down, run `npm start` locally (works offline with zero internet) and share via `scripts/share-demo.ps1` (Windows) or `scripts/share-demo.sh` (macOS/Linux).
+- **Rollback to previous deploy:**
+  - **Render:** Dashboard → Service → **Events** → select previous green deploy → **Rollback**.
+  - **Fly.io:** `fly releases` → `fly deploy --image <previous-image-ref>`.
+  - **Vercel:** Dashboard → **Deployments** → previous deploy → **Promote to Production**.
+- **Where to read logs:**
+  - **Render:** Dashboard → Service → **Logs** (look for `[api/simulate]` or `[api/evaluate]`).
+  - **Fly.io:** `fly logs -a <your-app-name>`.
+  - **Vercel:** Dashboard → **Logs** (filter by `/api/simulate`).
+  - **Local Docker:** `docker logs -f <container-id>`.

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "selftest": "tsx scripts/selftest.ts",
     "api-smoke": "tsx scripts/api_smoke.ts",
+    "prod-smoke": "tsx scripts/prod_smoke.ts",
     "replays": "tsx scripts/make_replays.ts",
     "evaluate": "tsx scripts/evaluate.ts",
     "calibrate": "tsx scripts/calibrate.ts",
