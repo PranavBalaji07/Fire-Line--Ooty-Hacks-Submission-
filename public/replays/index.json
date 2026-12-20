@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-20T17:31:48.150Z",
+  "gitCommit": "65219da",
+  "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+  "source": "synthetic",
+  "riskSource": "model",
+  "inputs": [
+    {
+      "name": "training_table.parquet",
+      "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+    },
+    {
+      "name": "ignition_model.joblib",
+      "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+    }
+  ],
+  "totalBytes": 1928845,
+  "replays": [
+    {
+      "scenario": "default",
+      "strategy": "greedy",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "default__greedy__101.json",
+      "bytes": 16475,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "default",
+      "strategy": "front",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "default__front__101.json",
+      "bytes": 16434,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "default",
+      "strategy": "mpc",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "default__mpc__101.json",
+      "bytes": 51073,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "default",
+      "strategy": "cf",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "default__cf__101.json",
+      "bytes": 49165,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "wind_shift",
+      "strategy": "greedy",
+      "seed": 101,
+      "fleet": {
+        "engine": 3,
+        "crew": 2
+      },
+      "file": "wind_shift__greedy__101.json",
+      "bytes": 15906,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "wind_shift",
+      "strategy": "front",
+      "seed": 101,
+      "fleet": {
+        "engine": 3,
+        "crew": 2
+      },
+      "file": "wind_shift__front__101.json",
+      "bytes": 15748,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "wind_shift",
+      "strategy": "mpc",
+      "seed": 101,
+      "fleet": {
+        "engine": 3,
+        "crew": 2
+      },
+      "file": "wind_shift__mpc__101.json",
+      "bytes": 62632,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "wind_shift",
+      "strategy": "cf",
+      "seed": 101,
+      "fleet": {
+        "engine": 3,
+        "crew": 2
+      },
+      "file": "wind_shift__cf__101.json",
+      "bytes": 48543,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "reduced_fleet",
+      "strategy": "greedy",
+      "seed": 101,
+      "fleet": {
+        "engine": 2,
+        "crew": 1
+      },
+      "file": "reduced_fleet__greedy__101.json",
+      "bytes": 15735,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "reduced_fleet",
+      "strategy": "front",
+      "seed": 101,
+      "fleet": {
+        "engine": 2,
+        "crew": 1
+      },
+      "file": "reduced_fleet__front__101.json",
+      "bytes": 15416,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "reduced_fleet",
+      "strategy": "mpc",
+      "seed": 101,
+      "fleet": {
+        "engine": 2,
+        "crew": 1
+      },
+      "file": "reduced_fleet__mpc__101.json",
+      "bytes": 60023,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "reduced_fleet",
+      "strategy": "cf",
+      "seed": 101,
+      "fleet": {
+        "engine": 2,
+        "crew": 1
+      },
+      "file": "reduced_fleet__cf__101.json",
+      "bytes": 47674,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "dry_extreme",
+      "strategy": "greedy",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "dry_extreme__greedy__101.json",
+      "bytes": 98438,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "dry_extreme",
+      "strategy": "front",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "dry_extreme__front__101.json",
+      "bytes": 84309,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "dry_extreme",
+      "strategy": "mpc",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "dry_extreme__mpc__101.json",
+      "bytes": 581089,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "dry_extreme",
+      "strategy": "cf",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "dry_extreme__cf__101.json",
+      "bytes": 296252,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "multi_ignition",
+      "strategy": "greedy",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "multi_ignition__greedy__101.json",
+      "bytes": 51358,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "multi_ignition",
+      "strategy": "front",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "multi_ignition__front__101.json",
+      "bytes": 49359,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "multi_ignition",
+      "strategy": "mpc",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "multi_ignition__mpc__101.json",
+      "bytes": 119335,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    },
+    {
+      "scenario": "multi_ignition",
+      "strategy": "cf",
+      "seed": 101,
+      "fleet": {
+        "engine": 4,
+        "crew": 3
+      },
+      "file": "multi_ignition__cf__101.json",
+      "bytes": 233881,
+      "source": "synthetic",
+      "riskSource": "model",
+      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "inputs": [
+        {
+          "name": "training_table.parquet",
+          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+        },
+        {
+          "name": "ignition_model.joblib",
+          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+        }
+      ],
+      "generatedAt": "2026-12-20T17:31:48.150Z",
+      "gitCommit": "65219da"
+    }
+  ]
+}

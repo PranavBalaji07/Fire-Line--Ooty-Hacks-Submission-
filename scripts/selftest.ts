@@ -1,9 +1,11 @@
 /* FIRELINE self-tests. Run: npx tsx scripts/selftest.ts  (exit code 1 on any failure) */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { bearingDeg, bearingVec, DEFAULT_PHYSICS, GRID, N, STATE } from "../src/lib/fireline/config";
 import { Simulator } from "../src/lib/fireline/sim";
 import { buildWorld, type World } from "../src/lib/fireline/world";
-import { hasExportedWorld, loadWeatherSeries, loadWorld } from "../src/lib/fireline/worldLoader";
+import { hasExportedWorld, loadWeatherSeries, loadWorld, resolveWorld } from "../src/lib/fireline/worldLoader";
 import { weatherAt, type Weather } from "../src/lib/fireline/weather";
 import { hungarian } from "../src/lib/fireline/hungarian";
 import { makeFleet, setTarget, stepUnits } from "../src/lib/fireline/units";
@@ -331,6 +333,22 @@ test("ByteLruCache evicts LRU and enforces byte cap", () => {
   assert.equal(cache.get("k3"), "cccc");
   cache.set("huge", "x".repeat(200)); // exceeds byte cap -> ignored
   assert.equal(cache.get("huge"), null);
+});
+test("precomputed replay metrics equal a fresh episode run", () => {
+  const idxPath = path.resolve("public", "replays", "index.json");
+  if (!fs.existsSync(idxPath)) return;
+  const idx = JSON.parse(fs.readFileSync(idxPath, "utf-8")) as {
+    replays: Array<{ scenario: string; strategy: string; seed: number; file: string; fleet: Record<string, number> }>;
+  };
+  const sample = idx.replays.find((r) => r.scenario === "default" && r.strategy === "mpc");
+  assert.ok(sample, "default mpc replay must exist");
+  const replay = JSON.parse(fs.readFileSync(path.resolve("public", "replays", sample.file), "utf-8")) as {
+    metrics: Record<string, unknown>;
+  };
+  const scn = SCENARIOS.find((s) => s.id === sample.scenario)!;
+  const w = resolveWorld(scn);
+  const freshW = runEpisode({ scenario: scn, strategy: sample.strategy, seed: sample.seed, fleet: sample.fleet, world: w });
+  assert.deepEqual(replay.metrics, freshW.metrics);
 });
 
 (async () => {

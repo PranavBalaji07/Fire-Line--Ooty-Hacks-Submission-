@@ -76,12 +76,48 @@ export interface WorldData {
   quality: WorldQuality;
 }
 
+export interface ReplayMeta {
+  isReplay: true;
+  generatedAt: string;
+  gitCommit: string;
+  worldHash: string;
+  inputs: Array<{ name: string; sha256: string }>;
+}
+
+export interface ReplayIndexEntry {
+  scenario: string;
+  strategy: string;
+  seed: number;
+  fleet: Record<string, number>;
+  file: string;
+  bytes: number;
+  source: "real" | "synthetic";
+  riskSource: "model" | "heuristic";
+  worldHash: string;
+  inputs: Array<{ name: string; sha256: string }>;
+  generatedAt: string;
+  gitCommit: string;
+}
+
+export interface ReplayIndex {
+  schemaVersion: number;
+  generatedAt: string;
+  gitCommit: string;
+  worldHash: string;
+  source: "real" | "synthetic";
+  riskSource: "model" | "heuristic";
+  inputs: Array<{ name: string; sha256: string }>;
+  totalBytes: number;
+  replays: ReplayIndexEntry[];
+}
+
 export interface SimResponse {
   source?: "real" | "synthetic";
   riskSource?: "model" | "heuristic";
   meta: { scenario: string; strategy: string; seed: number; steps: number; fleet: Record<string, number>; computeMs: number; responseDelay: number; source?: "real" | "synthetic"; riskSource?: "model" | "heuristic" };
   metrics: RunMetrics;
   recording: Recording;
+  replayMeta?: ReplayMeta;
 }
 
 export interface Playback {

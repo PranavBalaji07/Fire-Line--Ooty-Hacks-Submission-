@@ -19,6 +19,8 @@ import {
   buildPlayback,
   type LastRunSnapshot,
   type Playback,
+  type ReplayIndex,
+  type ReplayIndexEntry,
   type RunStatus,
   type SimResponse,
   type WorldData,
@@ -53,6 +55,48 @@ async function simulate(body: object): Promise<SimResponse> {
   });
   if (!r.ok) throw new Error(`simulate failed: ${r.status}`);
   return r.json();
+}
+
+function inputsMatch(
+  a: Array<{ name: string; sha256: string }> | undefined,
+  b: Array<{ name: string; sha256: string }> | undefined,
+): boolean {
+  const norm = (arr: Array<{ name: string; sha256: string }> = []) =>
+    [...arr]
+      .sort((x, y) => x.name.localeCompare(y.name))
+      .map((x) => `${x.name}:${x.sha256}`)
+      .join("|");
+  return norm(a) === norm(b);
+}
+
+function findReplay(
+  index: ReplayIndex | null,
+  world: WorldData | null,
+  scenario: string,
+  strategy: string,
+  seed: number,
+  fleet: Record<string, number>,
+  shifts: Shift[],
+  ignitions: Array<[number, number]>,
+): ReplayIndexEntry | null {
+  if (!index || !world || shifts.length > 0 || ignitions.length > 0) return null;
+  const hit = index.replays.find(
+    (e) =>
+      e.scenario === scenario &&
+      e.strategy === strategy &&
+      e.seed === seed &&
+      Object.keys({ ...e.fleet, ...fleet }).every((k) => (e.fleet[k] ?? 0) === (fleet[k] ?? 0)),
+  );
+  if (!hit) return null;
+  // Detect stale replays: verify source, riskSource & input SHA-256 hashes match active world
+  if (
+    hit.source !== (world.source ?? "synthetic") ||
+    hit.riskSource !== (world.riskSource ?? "heuristic") ||
+    !inputsMatch(hit.inputs, world.meta?.inputs)
+  ) {
+    return null;
+  }
+  return hit;
 }
 
 // LocalStorage-backed layer store compatible with React 19 useSyncExternalStore
@@ -102,6 +146,7 @@ export default function SimView({
   handleRef,
 }: SimViewProps = {}) {
   const [world, setWorld] = useState<WorldData | null>(null);
+  const [replayIndex, setReplayIndex] = useState<ReplayIndex | null>(null);
   const [scenarioId, setScenarioId] = useState("default");
   const [seed, setSeed] = useState(101);
   const [fleet, setFleet] = useState<Record<string, number>>({ engine: 4, crew: 3 });
@@ -200,6 +245,20 @@ export default function SimView({
     [pbA, pbB, shifts],
   );
 
+  // Load optional precomputed replay index once
+  useEffect(() => {
+    let alive = true;
+    fetch("/replays/index.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: ReplayIndex | null) => {
+        if (alive && j?.replays) setReplayIndex(j);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // Load world for scenarioId
   useEffect(() => {
     let alive = true;
@@ -252,15 +311,36 @@ export default function SimView({
       setErr(null);
       onStatusChange?.("running");
       try {
-        const body = (strategy: string) => ({
-          scenario: scenarioId,
-          strategy,
-          seed,
-          fleet,
-          shifts: sh,
-          ignitions,
-        });
-        const [a, b] = await Promise.all([simulate(body(stratA)), simulate(body(stratB))]);
+        const fetchOne = async (strategy: string): Promise<SimResponse> => {
+          const hit = findReplay(replayIndex, world, scenarioId, strategy, seed, fleet, sh, ignitions);
+          if (hit) {
+            const rr = await fetch(`/replays/${hit.file}`);
+            if (rr.ok) {
+              const doc = (await rr.json()) as SimResponse;
+              return {
+                ...doc,
+                source: doc.source ?? hit.source,
+                riskSource: doc.riskSource ?? hit.riskSource,
+                replayMeta: doc.replayMeta ?? {
+                  isReplay: true,
+                  generatedAt: hit.generatedAt,
+                  gitCommit: hit.gitCommit,
+                  worldHash: hit.worldHash,
+                  inputs: hit.inputs,
+                },
+              };
+            }
+          }
+          return simulate({
+            scenario: scenarioId,
+            strategy,
+            seed,
+            fleet,
+            shifts: sh,
+            ignitions,
+          });
+        };
+        const [a, b] = await Promise.all([fetchOne(stratA), fetchOne(stratB)]);
         const builtA = buildPlayback(a);
         const builtB = buildPlayback(b);
         setPbA(builtA);
@@ -296,7 +376,7 @@ export default function SimView({
         setLoading(false);
       }
     },
-    [scenarioId, seed, fleet, stratA, stratB, ignitions, onStatusChange, onRunComplete, onErrorToast, world, emitFrame],
+    [scenarioId, seed, fleet, stratA, stratB, ignitions, replayIndex, onStatusChange, onRunComplete, onErrorToast, world, emitFrame],
   );
 
   useEffect(() => {
@@ -587,6 +667,19 @@ export default function SimView({
               </option>
             ))}
           </select>
+          {effectivePb?.res.replayMeta?.isReplay && (
+            <Badge
+              tone="neutral"
+              title={`Loaded from precomputed /replays (generated ${effectivePb.res.replayMeta.generatedAt}, commit ${effectivePb.res.replayMeta.gitCommit})`}
+            >
+              ⚡ instant replay · {new Date(effectivePb.res.replayMeta.generatedAt).toLocaleDateString()}
+            </Badge>
+          )}
+          {effectivePb?.res.replayMeta?.isReplay && (
+            <Badge tone={effectivePb.res.source === "real" ? "real" : "synthetic"}>
+              {effectivePb.res.source === "real" ? "REAL" : "▲ SYNTHETIC"}
+            </Badge>
+          )}
           {key === "B" && wiGhostOn && wiRes && (
             <Badge tone="purple">What-if active</Badge>
           )}
