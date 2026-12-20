@@ -41,7 +41,8 @@ export async function saveBatch(scenario: string, rows: RunRow[], config: Record
 }
 
 function loadFileSummaries(): StoredSummary[] {
-  const abs = path.resolve(SUMMARY_PATH);
+  const root = process.env.APP_ROOT ? path.resolve(process.env.APP_ROOT) : process.cwd();
+  const abs = path.resolve(/*turbopackIgnore: true*/ root, SUMMARY_PATH);
   if (!fs.existsSync(abs)) return [];
   const raw = JSON.parse(fs.readFileSync(abs, "utf-8")) as {
     source?: "real" | "synthetic";

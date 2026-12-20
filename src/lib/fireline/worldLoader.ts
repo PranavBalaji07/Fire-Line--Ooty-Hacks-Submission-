@@ -4,8 +4,16 @@ import type { Scenario } from "./scenarios";
 import { fuelMoisture, type Weather } from "./weather";
 import { buildWorld, buildWorldFromContract, type World, type WorldContractDoc } from "./world";
 
+export function getAppRoot(): string {
+  return process.env.APP_ROOT ? path.resolve(process.env.APP_ROOT) : process.cwd();
+}
+
 export const DEFAULT_WORLD_EXPORT = path.join("data", "export", "world.json");
 export const DEFAULT_WEATHER_EXPORT = path.join("data", "export", "weather.json");
+
+function resolveFromRoot(p: string): string {
+  return path.isAbsolute(p) ? p : path.resolve(/*turbopackIgnore: true*/ getAppRoot(), p);
+}
 
 export interface WeatherSeriesEntry {
   id: string;
@@ -18,12 +26,12 @@ const fileWorldCache = new Map<string, { mtimeMs: number; world: World }>();
 const fileWeatherCache = new Map<string, { mtimeMs: number; entries: WeatherSeriesEntry[] }>();
 
 export function hasExportedWorld(worldPath = DEFAULT_WORLD_EXPORT): boolean {
-  return fs.existsSync(/*turbopackIgnore: true*/ worldPath);
+  return fs.existsSync(/*turbopackIgnore: true*/ resolveFromRoot(worldPath));
 }
 
 /** Server-side world contract loader with strict validation and mtime-aware caching. */
 export function loadWorld(worldPath = DEFAULT_WORLD_EXPORT): World {
-  const abs = path.resolve(/*turbopackIgnore: true*/ worldPath);
+  const abs = resolveFromRoot(worldPath);
   const stat = fs.statSync(/*turbopackIgnore: true*/ abs);
   const hit = fileWorldCache.get(abs);
   if (hit && hit.mtimeMs === stat.mtimeMs) return hit.world;
@@ -36,7 +44,7 @@ export function loadWorld(worldPath = DEFAULT_WORLD_EXPORT): World {
 
 /** Load validated 10-minute weather series entries from data/export/weather.json. */
 export function loadWeatherSeries(weatherPath = DEFAULT_WEATHER_EXPORT): WeatherSeriesEntry[] {
-  const abs = path.resolve(/*turbopackIgnore: true*/ weatherPath);
+  const abs = resolveFromRoot(weatherPath);
   if (!fs.existsSync(/*turbopackIgnore: true*/ abs)) return [];
   const stat = fs.statSync(/*turbopackIgnore: true*/ abs);
   const hit = fileWeatherCache.get(abs);

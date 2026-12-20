@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getAppRoot } from "@/lib/fireline/worldLoader";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string[]
   if (!entry) {
     return Response.json({ error: "not found" }, { status: 404 });
   }
-  const abs = path.resolve(/*turbopackIgnore: true*/ entry.file);
+  const abs = path.resolve(/*turbopackIgnore: true*/ getAppRoot(), entry.file);
   if (!fs.existsSync(/*turbopackIgnore: true*/ abs)) {
     return Response.json({ error: "artifact not generated" }, { status: 404 });
   }

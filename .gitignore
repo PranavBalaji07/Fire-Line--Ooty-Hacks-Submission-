@@ -1,14 +1,29 @@
+# Dependencies & build output
 node_modules/
 .next/
 out/
+build/
+tsconfig.tsbuildinfo
+
+# Environment & secrets
 .env
 .env*.local
+.env.*
+!.env.example
+
+# Python local venv, data, caches & models
 python/.venv/
+python/data/
+python/models/
 python/__pycache__/
 **/__pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
-python/models/
 *.joblib
+
+# Logs & OS files
 *.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

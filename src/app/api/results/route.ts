@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDbConfigured } from "@/db";
 import { loadSummaries } from "@/lib/fireline/store";
-import { getActiveWorldMeta } from "@/lib/fireline/worldLoader";
+import { getActiveWorldMeta, getAppRoot } from "@/lib/fireline/worldLoader";
 
 export const dynamic = "force-dynamic";
 
 function loadSummaryExtras() {
   try {
-    const abs = path.resolve(path.join("reports", "summary.json"));
+    const abs = path.resolve(/*turbopackIgnore: true*/ getAppRoot(), "reports", "summary.json");
     if (!fs.existsSync(abs)) return {};
     const raw = JSON.parse(fs.readFileSync(abs, "utf-8")) as Record<string, unknown>;
     return {

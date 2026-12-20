@@ -13,6 +13,7 @@ import { runEpisode } from "@/lib/fireline/runner";
 import { getScenario } from "@/lib/fireline/scenarios";
 import {
   DEFAULT_WORLD_EXPORT,
+  getAppRoot,
   resolveWorld,
   weatherFromExport,
 } from "@/lib/fireline/worldLoader";
@@ -22,7 +23,7 @@ export const maxDuration = 30;
 
 function getWorldMtimeMs(): number {
   try {
-    const abs = path.resolve(/*turbopackIgnore: true*/ DEFAULT_WORLD_EXPORT);
+    const abs = path.resolve(/*turbopackIgnore: true*/ getAppRoot(), DEFAULT_WORLD_EXPORT);
     return fs.existsSync(/*turbopackIgnore: true*/ abs)
       ? fs.statSync(/*turbopackIgnore: true*/ abs).mtimeMs
       : 0;
