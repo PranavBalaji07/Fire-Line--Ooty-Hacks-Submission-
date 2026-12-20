@@ -632,24 +632,21 @@ export default function ResultsView() {
               unit=" ha"
               invertColor
               formatCell={(v) => v.toFixed(0)}
+              controls={
+                <SegmentedControl
+                  ariaLabel="Multi-terrain heatmap strategy"
+                  size="xs"
+                  value={heatMethod}
+                  onChange={setHeatMethod}
+                  options={[
+                    { value: "mpc", label: "MPC", color: STRATEGY_COLORS.B },
+                    { value: "front", label: "Front", color: STRATEGY_COLORS.A },
+                    { value: "greedy", label: "Greedy" },
+                    { value: "cf", label: "CF", color: STRATEGY_COLORS.purple },
+                  ]}
+                />
+              }
             />
-          )}
-          {heatmapData && (
-            <div className="no-print -mt-3 flex flex-wrap items-center justify-end gap-2 px-1">
-              <span className="text-[12px] text-slate-400">Heatmap strategy:</span>
-              <SegmentedControl
-                ariaLabel="Multi-terrain heatmap strategy"
-                size="xs"
-                value={heatMethod}
-                onChange={setHeatMethod}
-                options={[
-                  { value: "mpc", label: "MPC", color: STRATEGY_COLORS.B },
-                  { value: "front", label: "Front", color: STRATEGY_COLORS.A },
-                  { value: "greedy", label: "Greedy" },
-                  { value: "cf", label: "CF", color: STRATEGY_COLORS.purple },
-                ]}
-              />
-            </div>
           )}
 
           {/* Collapsible detailed tables */}

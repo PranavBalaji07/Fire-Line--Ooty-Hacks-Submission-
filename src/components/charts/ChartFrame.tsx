@@ -40,6 +40,11 @@ export default function ChartFrame({
           {subtitle && <p className="text-[12px] text-slate-400">{subtitle}</p>}
         </div>
         <div className="no-print flex flex-wrap items-center gap-1.5">
+          {!isReal && (
+            <span className="rounded bg-amber-950/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase border border-amber-500/40">
+              ▲ SYNTHETIC
+            </span>
+          )}
           {controls}
           <button
             type="button"
@@ -66,14 +71,6 @@ export default function ChartFrame({
 
       <div className="relative min-w-0">
         {children(svgRef)}
-        {!isReal && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 right-2 rounded bg-amber-950/75 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300/80 uppercase"
-          >
-            SYNTHETIC
-          </div>
-        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-1.5 text-[11px] text-slate-400">

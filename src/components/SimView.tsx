@@ -77,18 +77,29 @@ function updateStoredLayers(next: LayerConfig) {
   layerListeners.forEach((cb) => cb());
 }
 
+export interface SimHandle {
+  run: () => void;
+  setScenario: (scenarioId: string) => void;
+  setStrategy: (side: "A" | "B", strategy: string) => void;
+  toggleLayer: (layer: keyof Omit<LayerConfig, "opacity">) => void;
+  seek: (step: number) => void;
+  ensureRunAndSeek: (step: number) => void;
+}
+
 export interface SimViewProps {
   onStatusChange?: (status: RunStatus) => void;
   onScenarioChange?: (id: string, name: string) => void;
   onRunComplete?: (snapshot: LastRunSnapshot) => void;
-  demoTrigger?: number;
+  onErrorToast?: (title: string, detail?: string, retry?: () => void) => void;
+  handleRef?: React.RefObject<SimHandle | null>;
 }
 
 export default function SimView({
   onStatusChange,
   onScenarioChange,
   onRunComplete,
-  demoTrigger = 0,
+  onErrorToast,
+  handleRef,
 }: SimViewProps = {}) {
   const [world, setWorld] = useState<WorldData | null>(null);
   const [scenarioId, setScenarioId] = useState("default");
@@ -233,6 +244,8 @@ export default function SimView({
     [emitFrame],
   );
 
+  const runRef = useRef<((sh: Shift[], keepFrame?: boolean) => Promise<void>) | null>(null);
+
   const run = useCallback(
     async (sh: Shift[], keepFrame = false) => {
       setLoading(true);
@@ -275,22 +288,52 @@ export default function SimView({
         });
         emitFrame();
       } catch (e) {
-        setErr(String(e));
+        const msg = String(e);
+        setErr(msg);
         onStatusChange?.("error");
+        onErrorToast?.("Simulation failed", msg, () => void runRef.current?.(sh, keepFrame));
       } finally {
         setLoading(false);
       }
     },
-    [scenarioId, seed, fleet, stratA, stratB, ignitions, onStatusChange, onRunComplete, world, emitFrame],
+    [scenarioId, seed, fleet, stratA, stratB, ignitions, onStatusChange, onRunComplete, onErrorToast, world, emitFrame],
   );
 
-  const lastDemoRef = useRef(0);
   useEffect(() => {
-    if (demoTrigger > 0 && demoTrigger !== lastDemoRef.current && world) {
-      lastDemoRef.current = demoTrigger;
-      void run([]);
-    }
-  }, [demoTrigger, world, run]);
+    runRef.current = run;
+  }, [run]);
+
+  // Expose imperative handle for Dashboard command palette / guided tour (no setState in effect!)
+  useEffect(() => {
+    if (!handleRef) return;
+    handleRef.current = {
+      run: () => void run(shifts),
+      setScenario: (id) => setScenarioId(id),
+      setStrategy: (side, st) => {
+        if (side === "A") setStratA(st);
+        else setStratB(st);
+      },
+      toggleLayer: (ly) => {
+        const cur = getLayersClient();
+        updateStoredLayers({ ...cur, [ly]: !cur[ly] });
+      },
+      seek: (step) => seekTo(step, true),
+      ensureRunAndSeek: (step) => {
+        if (!pbA && !pbB && world) {
+          void run([]).then(() => {
+            playheadRef.current = step;
+            setFrame(step);
+            emitFrame();
+          });
+        } else {
+          seekTo(step, true);
+        }
+      },
+    };
+    return () => {
+      handleRef.current = null;
+    };
+  }, [handleRef, run, shifts, seekTo, pbA, pbB, world, emitFrame]);
 
   // 60fps requestAnimationFrame playback loop (only updates React `frame` on integer step change!)
   useEffect(() => {
@@ -885,7 +928,7 @@ export default function SimView({
         )}
 
         {compareMode === "side" ? (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {renderPanel("A", "A · baseline", stratA, setStratA, pbA, derivedA)}
             {renderPanel("B", "B · candidate", stratB, setStratB, pbB, derivedB)}
           </div>

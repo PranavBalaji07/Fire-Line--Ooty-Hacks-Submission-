@@ -14,6 +14,7 @@ interface Props {
   invertColor?: boolean;
   formatCell?: (v: number) => string;
   rowNotes?: string[];
+  controls?: React.ReactNode;
 }
 
 function heatColor(norm: number): string {
@@ -44,6 +45,7 @@ export default function Heatmap({
   invertColor = false,
   formatCell = (v) => v.toFixed(0),
   rowNotes,
+  controls,
 }: Props) {
   const [active, setActive] = useState<{ r: number; c: number } | null>(null);
 
@@ -65,9 +67,9 @@ export default function Heatmap({
     [rowLabels, colLabels, values, rowNotes],
   );
 
-  const labelW = 148;
-  const noteW = rowNotes ? 120 : 8;
-  const cellW = Math.max(52, Math.min(82, Math.floor(380 / Math.max(1, colLabels.length))));
+  const labelW = 112;
+  const noteW = rowNotes ? 196 : 12;
+  const cellW = Math.max(58, Math.min(82, Math.floor(390 / Math.max(1, colLabels.length))));
   const cellH = 30;
   const padT = 26;
   const W = labelW + colLabels.length * cellW + noteW;
@@ -78,6 +80,7 @@ export default function Heatmap({
       title={title}
       subtitle={subtitle}
       source={source}
+      controls={controls}
       csv={{ headers: ["row", ...colLabels, ...(rowNotes ? ["summary"] : [])], rows: csvRows }}
     >
       {(svgRef) => (
@@ -110,7 +113,8 @@ export default function Heatmap({
                 {colLabels.map((_, c) => {
                   const val = values[r]?.[c] ?? 0;
                   const rawNorm = (val - vMin) / (vMax - vMin);
-                  const norm = invertColor ? 1 - rawNorm : rawNorm;
+                  // heatColor(0) = teal, heatColor(1) = orange; invertColor=true => lower is better (teal)
+                  const norm = invertColor ? rawNorm : 1 - rawNorm;
                   const isAct = active?.r === r && active?.c === c;
                   return (
                     <g
