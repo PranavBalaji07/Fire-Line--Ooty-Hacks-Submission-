@@ -4,6 +4,7 @@ import { explainCell } from "@/lib/fireline/explain";
 import MapCanvas, { type FrameBus, type HoverBus } from "./MapCanvas";
 import LayerPanel from "./map/LayerPanel";
 import PlayerBar from "./map/PlayerBar";
+import DecisionPanel from "./DecisionPanel";
 import TelemetryPanel from "./TelemetryPanel";
 import {
   buildTimelineEvents,
@@ -118,7 +119,8 @@ export default function SimView({
   const [selCell, setSelCell] = useState<number | null>(null);
   const [selUnit, setSelUnit] = useState<number | null>(null);
   const [wi, setWi] = useState({ addEngine: 2, addCrew: 0, shiftOn: false, t: 30, speed: 10, dir: 180 });
-  const [wiRes, setWiRes] = useState<null | { base: SimResponse; mod: SimResponse }>(null);
+  const [wiRes, setWiRes] = useState<null | { base: Playback; mod: Playback }>(null);
+  const [wiGhostOn, setWiGhostOn] = useState(false);
   const [wiLoading, setWiLoading] = useState(false);
 
   // Imperative frameBus & hoverBus: 60fps canvas animation without full React re-renders
@@ -179,6 +181,7 @@ export default function SimView({
   // Derived per-playback caches (ember trail age, cooldown arcs, travel km, actions)
   const derivedA = useMemo(() => (pbA && world ? derivePlayback(pbA, world) : null), [pbA, world]);
   const derivedB = useMemo(() => (pbB && world ? derivePlayback(pbB, world) : null), [pbB, world]);
+  const derivedMod = useMemo(() => (wiRes && world ? derivePlayback(wiRes.mod, world) : null), [wiRes, world]);
 
   // Timeline event markers
   const timelineEvents = useMemo(
@@ -399,7 +402,8 @@ export default function SimView({
       const modFleet = { engine: fleet.engine + wi.addEngine, crew: fleet.crew + wi.addCrew };
       const modShifts = wi.shiftOn ? [...shifts, { t: wi.t, speed: wi.speed, dir: wi.dir }] : shifts;
       const [base, mod] = await Promise.all([mk(fleet, shifts), mk(modFleet, modShifts)]);
-      setWiRes({ base, mod });
+      setWiRes({ base: buildPlayback(base), mod: buildPlayback(mod) });
+      setWiGhostOn(true);
     } catch (e) {
       setErr(String(e));
     } finally {
@@ -509,7 +513,13 @@ export default function SimView({
     const isFocused = focusPanel === key;
     const stMeta =
       uIdx >= 0 && tr ? UNIT_STATUS_META[tr[uIdx * 5 + 2]] ?? UNIT_STATUS_META[0] : null;
-    const fcNow = pb ? forecastAtFrame(pb, f) : null;
+    const effectivePb = key === "B" && wiGhostOn && wiRes ? wiRes.mod : pb;
+    const effectiveDerived = key === "B" && wiGhostOn && wiRes ? derivedMod : dv;
+    const ghostFrame =
+      key === "B" && wiGhostOn && wiRes
+        ? wiRes.base.frames[Math.min(f, wiRes.base.frames.length - 1)]
+        : null;
+    const fcNow = effectivePb ? forecastAtFrame(effectivePb, f) : null;
 
     return (
       <Card
@@ -534,6 +544,9 @@ export default function SimView({
               </option>
             ))}
           </select>
+          {key === "B" && wiGhostOn && wiRes && (
+            <Badge tone="purple">What-if active</Badge>
+          )}
           {fcNow && (
             <Badge tone="purple" title="Ensemble forecast coefficient of variation">
               CV {(fcNow.uncertainty * 100).toFixed(0)}%
@@ -543,8 +556,8 @@ export default function SimView({
 
         <MapCanvas
           world={world}
-          pb={pb}
-          derived={dv}
+          pb={effectivePb}
+          derived={effectiveDerived}
           frame={frame}
           frameBus={frameBus}
           hoverBus={hoverBus}
@@ -553,6 +566,8 @@ export default function SimView({
           selectedUnit={selUnit}
           pickMode={pick}
           ignitions={ignitions}
+          ghostFrame={ghostFrame}
+          ghostLabel={ghostFrame ? "baseline B perimeter" : undefined}
           accentColor={accent}
           badgeText={`${key} · ${STRATEGY_LABELS[strat] ?? strat}`}
           onCell={onCell}
@@ -958,37 +973,17 @@ export default function SimView({
           onSelectUnit={onUnit}
         />
 
-        {/* Decision explanation summary (upgraded further in UI-4) */}
-        {(pbA || pbB) &&
-          (() => {
-            const active = pbB ?? pbA!;
-            const f = Math.min(frame, active.frames.length - 1);
-            const decs = active.res.recording.decisions.filter((d) => d.t <= f).slice(-6).reverse();
-            if (!decs.length) return null;
-            return (
-              <Card className="space-y-2 text-[13px]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-slate-100">
-                    Decision explanation ({pbB ? "B · " + active.res.meta.strategy : "A · " + active.res.meta.strategy})
-                  </span>
-                  <span className="text-[12px] text-slate-400">latest dispatch reasons up to t={f}</span>
-                </div>
-                <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-                  {decs.map((d, i) => (
-                    <div key={i} className="fl-card-subtle p-2.5 text-[12px]">
-                      <div className="mb-1 flex items-center justify-between text-slate-400">
-                        <span className="font-semibold text-orange-300">
-                          Unit {d.unitId} → ({d.y},{d.x})
-                        </span>
-                        <span className="tnum">t={d.t} · {d.kind}</span>
-                      </div>
-                      <div className="text-slate-200">{d.reason}</div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            );
-          })()}
+        {/* Decision intelligence (UI-4) */}
+        <DecisionPanel
+          world={world}
+          pbA={pbA}
+          pbB={pbB}
+          stratA={stratA}
+          stratB={stratB}
+          frame={frame}
+          onSeek={(s) => seekTo(s, true)}
+          onSelectUnit={onUnit}
+        />
 
         {/* Pinned cell inspector card */}
         {cellInfo && (
@@ -1095,22 +1090,47 @@ export default function SimView({
             </button>
           </div>
           {wiRes && (
-            <table className="tnum mt-2 w-full max-w-xl text-left text-[12px]">
-              <thead className="text-slate-400">
-                <tr>
-                  <th className="py-1">Metric</th>
-                  <th className="py-1">Baseline B</th>
-                  <th className="py-1">What-if</th>
-                  <th className="py-1">Δ</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t border-slate-800"><td className="py-1">Burned (ha)</td><td>{wiRes.base.metrics.burnedHa.toFixed(0)}</td><td>{wiRes.mod.metrics.burnedHa.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.metrics.burnedHa, wiRes.mod.metrics.burnedHa)}</td></tr>
-                <tr className="border-t border-slate-800"><td className="py-1">Containment (steps)</td><td>{wiRes.base.metrics.containmentStep}</td><td>{wiRes.mod.metrics.containmentStep}</td><td className="font-bold">{delta(wiRes.base.metrics.containmentStep, wiRes.mod.metrics.containmentStep)}</td></tr>
-                <tr className="border-t border-slate-800"><td className="py-1">Travel (km)</td><td>{wiRes.base.metrics.travelKm.toFixed(1)}</td><td>{wiRes.mod.metrics.travelKm.toFixed(1)}</td><td className="font-bold">{delta(wiRes.base.metrics.travelKm, wiRes.mod.metrics.travelKm)}</td></tr>
-                <tr className="border-t border-slate-800"><td className="py-1">Value lost</td><td>{wiRes.base.metrics.valueLost.toFixed(0)}</td><td>{wiRes.mod.metrics.valueLost.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.metrics.valueLost, wiRes.mod.metrics.valueLost)}</td></tr>
-              </tbody>
-            </table>
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <Badge tone={wiRes.mod.res.metrics.burnedHa <= wiRes.base.res.metrics.burnedHa ? "good" : "bad"} className="tnum">
+                    Burned Δ {delta(wiRes.base.res.metrics.burnedHa, wiRes.mod.res.metrics.burnedHa)} ha
+                  </Badge>
+                  <Badge tone={wiRes.mod.res.metrics.containmentStep <= wiRes.base.res.metrics.containmentStep ? "good" : "bad"} className="tnum">
+                    Containment Δ {delta(wiRes.base.res.metrics.containmentStep, wiRes.mod.res.metrics.containmentStep)} steps
+                  </Badge>
+                  <Badge tone={wiRes.mod.res.metrics.valueLost <= wiRes.base.res.metrics.valueLost ? "good" : "bad"} className="tnum">
+                    Value Δ {delta(wiRes.base.res.metrics.valueLost, wiRes.mod.res.metrics.valueLost)}
+                  </Badge>
+                </div>
+                <SegmentedControl
+                  ariaLabel="What-if map overlay"
+                  size="xs"
+                  value={wiGhostOn ? "whatif" : "normal"}
+                  onChange={(v) => setWiGhostOn(v === "whatif")}
+                  options={[
+                    { value: "normal", label: "Normal B" },
+                    { value: "whatif", label: "What-if + ghost perimeter" },
+                  ]}
+                />
+              </div>
+              <table className="tnum w-full max-w-xl text-left text-[12px]">
+                <thead className="text-slate-400">
+                  <tr>
+                    <th className="py-1">Metric</th>
+                    <th className="py-1">Baseline B</th>
+                    <th className="py-1">What-if</th>
+                    <th className="py-1">Δ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-t border-slate-800"><td className="py-1">Burned (ha)</td><td>{wiRes.base.res.metrics.burnedHa.toFixed(0)}</td><td>{wiRes.mod.res.metrics.burnedHa.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.res.metrics.burnedHa, wiRes.mod.res.metrics.burnedHa)}</td></tr>
+                  <tr className="border-t border-slate-800"><td className="py-1">Containment</td><td>{hhmm(wiRes.base.res.metrics.containmentStep)} (t={wiRes.base.res.metrics.containmentStep})</td><td>{hhmm(wiRes.mod.res.metrics.containmentStep)} (t={wiRes.mod.res.metrics.containmentStep})</td><td className="font-bold">{delta(wiRes.base.res.metrics.containmentStep, wiRes.mod.res.metrics.containmentStep)} steps</td></tr>
+                  <tr className="border-t border-slate-800"><td className="py-1">Travel (km)</td><td>{wiRes.base.res.metrics.travelKm.toFixed(1)}</td><td>{wiRes.mod.res.metrics.travelKm.toFixed(1)}</td><td className="font-bold">{delta(wiRes.base.res.metrics.travelKm, wiRes.mod.res.metrics.travelKm)}</td></tr>
+                  <tr className="border-t border-slate-800"><td className="py-1">Value lost</td><td>{wiRes.base.res.metrics.valueLost.toFixed(0)}</td><td>{wiRes.mod.res.metrics.valueLost.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.res.metrics.valueLost, wiRes.mod.res.metrics.valueLost)}</td></tr>
+                </tbody>
+              </table>
+            </div>
           )}
           <p className="text-[12px] text-slate-400">
             Single-seed counterfactual: fire is chaotic, so a single delta is illustrative, not statistically meaningful. Use Results for paired statistics.

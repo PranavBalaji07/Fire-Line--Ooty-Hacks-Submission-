@@ -903,17 +903,23 @@ export default function MapCanvas({
         ctx.restore();
       }
 
-      // 15. Optional wind direction pill (top-left)
-      if (ly.wind && p) {
-        const wNow = p.res.recording.weather[Math.min(f, p.res.recording.weather.length - 1)];
-        const label = `${wNow.speed.toFixed(1)} m/s → ${compass(wNow.dir)}`;
+      // 15. Optional wind direction pill + forecast CV uncertainty pill (top-left)
+      if ((ly.wind && p) || (ly.forecast && fc && fc.uncertainty > 0)) {
+        const wNow = p ? p.res.recording.weather[Math.min(f, p.res.recording.weather.length - 1)] : null;
+        const parts: string[] = [];
+        if (ly.wind && wNow) parts.push(`${wNow.speed.toFixed(1)} m/s → ${compass(wNow.dir)}`);
+        if (ly.forecast && fc && fc.uncertainty > 0) parts.push(`±CV ${Math.round(fc.uncertainty * 100)}%`);
+        const label = parts.join(" · ");
         ctx.save();
         ctx.font = "700 10px ui-monospace, monospace";
         const tw = ctx.measureText(label).width;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+        ctx.strokeStyle = ly.forecast && fc && fc.uncertainty > 0.6 ? "rgba(167, 139, 250, 0.7)" : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.roundRect(8, 8, tw + 14, 20, 5);
         ctx.fill();
+        ctx.stroke();
         ctx.fillStyle = "#f8fafc";
         ctx.fillText(label, 15, 21.5);
         ctx.restore();
