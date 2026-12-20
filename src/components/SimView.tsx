@@ -4,6 +4,7 @@ import { explainCell } from "@/lib/fireline/explain";
 import MapCanvas, { type FrameBus, type HoverBus } from "./MapCanvas";
 import LayerPanel from "./map/LayerPanel";
 import PlayerBar from "./map/PlayerBar";
+import TelemetryPanel from "./TelemetryPanel";
 import {
   buildTimelineEvents,
   DEFAULT_LAYERS,
@@ -942,6 +943,20 @@ export default function SimView({
             </div>
           </Card>
         )}
+
+        {/* Live telemetry charts, Gantt & sortable summary */}
+        <TelemetryPanel
+          pbA={pbA}
+          pbB={pbB}
+          derivedA={derivedA}
+          derivedB={derivedB}
+          stratA={stratA}
+          stratB={stratB}
+          frame={frame}
+          source={pbB?.res.source ?? pbA?.res.source ?? world.source ?? "synthetic"}
+          onSeek={(s) => seekTo(s, true)}
+          onSelectUnit={onUnit}
+        />
 
         {/* Decision explanation summary (upgraded further in UI-4) */}
         {(pbA || pbB) &&
