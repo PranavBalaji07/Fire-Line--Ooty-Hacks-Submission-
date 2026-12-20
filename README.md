@@ -1,4 +1,4 @@
-# 🔥 FIRELINE — wildfire simulation & containment intelligence (Ooty Hacks 2026, Mission 01)
+#  FIRELINE — wildfire simulation & containment intelligence (Ooty Hacks 2026, Mission 01)
 
 > **DATA SOURCE STATUS: SYNTHETIC (Phase C pending)** — `data/raw/` does not yet contain the organisers' core dataset. The Python ML pipeline runs end-to-end on a synthetic 40-day × 64×64 table (`meta.source = "synthetic"`, `meta.risk_source = "model"`), and the dashboard displays a visible **SYNTHETIC DATA** badge on every page. No synthetic metric is presented as real-world performance.
 
