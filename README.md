@@ -67,6 +67,12 @@ npm run build && npm start            # dashboard at http://localhost:3000
 - **Calibration (`reports/validation.md`):** synthetic recovery passed (`pBase` 21.5%, `kWind` 0.4%, `kSlope` 2.1% error vs 25% threshold). Real calibration awaits `data/export/history.json`.
 - **Python synthetic dry-run (`reports/ignition_metrics.json`):** 163,840 rows (1.53% positive); LightGBM temporal holdout calibrated Brier `0.0203`, ROC-AUC `0.7851`, PR-AUC `0.0736` vs logistic baseline PR-AUC `0.1033` (expected on logistic synthetic labels).
 
+## Deployment (optional public URL)
+
+See [`docs/DEPLOY.md`](docs/DEPLOY.md) for hardened hosting configs (`Dockerfile`, `render.yaml`, `fly.toml`, optional `vercel.json`) and local demo tunnels (`scripts/share-demo.sh` / `scripts/share-demo.ps1`). The offline workflow above remains unchanged.
+
+- **Serverless note (Vercel):** On serverless deployments, each function instance keeps its own in-memory rate limiter, concurrency gate, and simulate LRU cache — limits and cache hits are **not shared** across instances. Use a single-container host (Render or Fly.io) if you want shared per-instance limits and cache warmth.
+
 ## Documentation
 
-`docs/WORLD_CONTRACT.md` · `docs/METHODOLOGY.md` · `docs/ASSUMPTIONS.md` · `docs/LIMITATIONS.md` · `docs/DATA_AUDIT.md` · `docs/DATA_QUALITY.md` · `docs/DEMO_SCRIPT.md` · `reports/RESULTS.md` · `reports/validation.md` · `reports/ablations.md`
+`docs/WORLD_CONTRACT.md` · `docs/METHODOLOGY.md` · `docs/ASSUMPTIONS.md` · `docs/LIMITATIONS.md` · `docs/DATA_AUDIT.md` · `docs/DATA_QUALITY.md` · `docs/UI_GUIDE.md` · `docs/DEMO_SCRIPT.md` · `docs/DEPLOY.md` · `reports/RESULTS.md` · `reports/validation.md` · `reports/ablations.md`

@@ -26,6 +26,9 @@ const isProd = process.env.NODE_ENV === "production";
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/**": ["./data/export/**", "./reports/**"],
+  },
   async headers() {
     return [
       {

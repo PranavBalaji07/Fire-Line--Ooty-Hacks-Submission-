@@ -1,0 +1,28 @@
+# Render Blueprint for Fireline (Docker web service, no database required)
+services:
+  - type: web
+    name: fireline-demo
+    runtime: docker
+    plan: free # upgrade to starter for always-on demo days without idle sleep
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: APP_ROOT
+        value: /app
+      - key: ENABLE_EVALUATE
+        value: "0"
+      - key: SIMULATE_RATE_LIMIT_PER_MIN
+        value: "30"
+      - key: EVALUATE_RATE_LIMIT_PER_MIN
+        value: "5"
+      - key: MAX_CONCURRENT_SIM
+        value: "2"
+      - key: MAX_SIM_QUEUE
+        value: "8"
+      - key: SIM_QUEUE_TIMEOUT_MS
+        value: "10000"
