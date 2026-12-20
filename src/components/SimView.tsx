@@ -1,20 +1,78 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { explainCell } from "@/lib/fireline/explain";
-import MapCanvas, { type Layers } from "./MapCanvas";
-import { buildPlayback, type LastRunSnapshot, type Playback, type RunStatus, type SimResponse, type WorldData } from "./types";
+import MapCanvas, { type FrameBus, type HoverBus } from "./MapCanvas";
+import LayerPanel from "./map/LayerPanel";
+import PlayerBar from "./map/PlayerBar";
+import {
+  buildTimelineEvents,
+  DEFAULT_LAYERS,
+  derivePlayback,
+  forecastAtFrame,
+  loadSavedLayers,
+  saveLayers,
+  type LayerConfig,
+} from "./map/mapHelpers";
+import {
+  buildPlayback,
+  type LastRunSnapshot,
+  type Playback,
+  type RunStatus,
+  type SimResponse,
+  type WorldData,
+} from "./types";
+import {
+  Badge,
+  Card,
+  compass,
+  EmptyState,
+  hhmm,
+  SegmentedControl,
+  Skeleton,
+  STRATEGY_COLORS,
+  STRATEGY_LABELS,
+  UNIT_STATUS_META,
+} from "./ui";
 
 type Shift = { t: number; speed: number; dir: number };
-const hhmm = (steps: number) => `${Math.floor((steps * 10) / 60)}h${String((steps * 10) % 60).padStart(2, "0")}`;
-const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-const compass = (d: number) => COMPASS[Math.round(d / 45) % 8];
-const inp = "w-full rounded bg-slate-800 border border-slate-600 px-2 py-1 text-sm";
-const btn = "rounded px-3 py-1.5 text-sm font-medium transition disabled:opacity-40";
+const SPEEDS = [0.5, 1, 2, 4] as const;
+const BASE_STEPS_PER_SEC = 7.5; // 1x speed (~19s for 144 steps)
+
+const inp =
+  "w-full rounded-[7px] border border-slate-600/90 bg-slate-900 px-2.5 py-1.5 text-[13px] text-slate-100 transition hover:border-slate-500";
+const btn =
+  "rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40";
 
 async function simulate(body: object): Promise<SimResponse> {
-  const r = await fetch("/api/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch("/api/simulate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
   if (!r.ok) throw new Error(`simulate failed: ${r.status}`);
   return r.json();
+}
+
+// LocalStorage-backed layer store compatible with React 19 useSyncExternalStore
+let cachedLayers: LayerConfig | null = null;
+const layerListeners = new Set<() => void>();
+function getLayersClient(): LayerConfig {
+  if (!cachedLayers) cachedLayers = loadSavedLayers();
+  return cachedLayers;
+}
+function getLayersServer(): LayerConfig {
+  return DEFAULT_LAYERS;
+}
+function subscribeLayers(cb: () => void) {
+  layerListeners.add(cb);
+  return () => {
+    layerListeners.delete(cb);
+  };
+}
+function updateStoredLayers(next: LayerConfig) {
+  cachedLayers = next;
+  saveLayers(next);
+  layerListeners.forEach((cb) => cb());
 }
 
 export interface SimViewProps {
@@ -24,71 +82,203 @@ export interface SimViewProps {
   demoTrigger?: number;
 }
 
-export default function SimView({ onStatusChange, onScenarioChange, onRunComplete, demoTrigger = 0 }: SimViewProps = {}) {
+export default function SimView({
+  onStatusChange,
+  onScenarioChange,
+  onRunComplete,
+  demoTrigger = 0,
+}: SimViewProps = {}) {
   const [world, setWorld] = useState<WorldData | null>(null);
   const [scenarioId, setScenarioId] = useState("default");
   const [seed, setSeed] = useState(101);
   const [fleet, setFleet] = useState<Record<string, number>>({ engine: 4, crew: 3 });
-  const [stratA, setStratA] = useState("greedy");
+  const [stratA, setStratA] = useState("front");
   const [stratB, setStratB] = useState("mpc");
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [wind, setWind] = useState({ speed: 10, dir: 180 });
   const [ignitions, setIgnitions] = useState<Array<[number, number]>>([]);
   const [pick, setPick] = useState(false);
+
   const [pbA, setPbA] = useState<Playback | null>(null);
   const [pbB, setPbB] = useState<Playback | null>(null);
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [loop, setLoop] = useState(false);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [layers, setLayers] = useState<Layers>({ terrain: true, fuel: true, risk: false, forecast: true, fire: true, wind: true, units: true });
+
+  const layers = useSyncExternalStore(subscribeLayers, getLayersClient, getLayersServer);
+  const [layersOpen, setLayersOpen] = useState(true);
+  const [compareMode, setCompareMode] = useState<"side" | "swipe">("side");
+  const [swipePct, setSwipePct] = useState(50);
+  const [focusPanel, setFocusPanel] = useState<"A" | "B">("B");
+
   const [selCell, setSelCell] = useState<number | null>(null);
   const [selUnit, setSelUnit] = useState<number | null>(null);
   const [wi, setWi] = useState({ addEngine: 2, addCrew: 0, shiftOn: false, t: 30, speed: 10, dir: 180 });
   const [wiRes, setWiRes] = useState<null | { base: SimResponse; mod: SimResponse }>(null);
   const [wiLoading, setWiLoading] = useState(false);
-  const frameRef = useRef(0);
-  useEffect(() => { frameRef.current = frame; }, [frame]);
+
+  // Imperative frameBus & hoverBus: 60fps canvas animation without full React re-renders
+  const playheadRef = useRef(0);
+  const playingRef = useRef(false);
+  const speedRef = useRef(1);
+  const loopRef = useRef(false);
+  const maxFrameRef = useRef(0);
+  const frameSubsRef = useRef(new Set<() => void>());
+  const hoverCellRef = useRef<number | null>(null);
+  const hoverSubsRef = useRef(new Set<() => void>());
+
+  const frameBus = useMemo<FrameBus>(
+    () => ({
+      getFrame: () => playheadRef.current,
+      isPlaying: () => playingRef.current,
+      subscribe: (fn) => {
+        frameSubsRef.current.add(fn);
+        return () => {
+          frameSubsRef.current.delete(fn);
+        };
+      },
+    }),
+    [],
+  );
+
+  const hoverBus = useMemo<HoverBus>(
+    () => ({
+      getCell: () => hoverCellRef.current,
+      setCell: (cell) => {
+        if (hoverCellRef.current === cell) return;
+        hoverCellRef.current = cell;
+        hoverSubsRef.current.forEach((fn) => fn());
+      },
+      subscribe: (fn) => {
+        hoverSubsRef.current.add(fn);
+        return () => {
+          hoverSubsRef.current.delete(fn);
+        };
+      },
+    }),
+    [],
+  );
+
+  const emitFrame = useCallback(() => {
+    frameSubsRef.current.forEach((fn) => fn());
+  }, []);
+
+  const maxFrame = Math.max(pbA?.frames.length ?? 1, pbB?.frames.length ?? 1) - 1;
 
   useEffect(() => {
+    playingRef.current = playing;
+    speedRef.current = speed;
+    loopRef.current = loop;
+    maxFrameRef.current = maxFrame;
+  }, [playing, speed, loop, maxFrame]);
+
+  // Derived per-playback caches (ember trail age, cooldown arcs, travel km, actions)
+  const derivedA = useMemo(() => (pbA && world ? derivePlayback(pbA, world) : null), [pbA, world]);
+  const derivedB = useMemo(() => (pbB && world ? derivePlayback(pbB, world) : null), [pbB, world]);
+
+  // Timeline event markers
+  const timelineEvents = useMemo(
+    () => buildTimelineEvents(pbA, pbB, shifts),
+    [pbA, pbB, shifts],
+  );
+
+  // Load world for scenarioId
+  useEffect(() => {
     let alive = true;
-    fetch(`/api/world?scenario=${scenarioId}`).then((r) => r.json()).then((w: WorldData) => {
-      if (!alive) return;
-      setWorld(w); setFleet({ ...w.scenario.fleet }); setPbA(null); setPbB(null); setShifts([]); setIgnitions([]); setFrame(0); setPlaying(false); setWiRes(null);
-      onScenarioChange?.(w.scenario.id, w.scenario.name);
-      onStatusChange?.("idle");
-    }).catch((e) => { setErr(String(e)); onStatusChange?.("error"); });
-    return () => { alive = false; };
+    fetch(`/api/world?scenario=${scenarioId}`)
+      .then((r) => r.json())
+      .then((w: WorldData) => {
+        if (!alive) return;
+        setWorld(w);
+        setFleet({ ...w.scenario.fleet });
+        setPbA(null);
+        setPbB(null);
+        setShifts([]);
+        setIgnitions([]);
+        setFrame(0);
+        playheadRef.current = 0;
+        setPlaying(false);
+        setWiRes(null);
+        setSelCell(null);
+        setSelUnit(null);
+        onScenarioChange?.(w.scenario.id, w.scenario.name);
+        onStatusChange?.("idle");
+      })
+      .catch((e) => {
+        if (alive) {
+          setErr(String(e));
+          onStatusChange?.("error");
+        }
+      });
+    return () => {
+      alive = false;
+    };
   }, [scenarioId, onScenarioChange, onStatusChange]);
 
-  const run = useCallback(async (sh: Shift[], keepFrame = false) => {
-    setLoading(true); setErr(null); onStatusChange?.("running");
-    try {
-      const body = (strategy: string) => ({ scenario: scenarioId, strategy, seed, fleet, shifts: sh, ignitions });
-      const [a, b] = await Promise.all([simulate(body(stratA)), simulate(body(stratB))]);
-      const builtA = buildPlayback(a);
-      const builtB = buildPlayback(b);
-      setPbA(builtA); setPbB(builtB);
-      if (!keepFrame) setFrame(0);
-      onStatusChange?.("done");
-      onRunComplete?.({
-        scenarioId,
-        scenarioName: world?.scenarios.find((s) => s.id === scenarioId)?.name ?? scenarioId,
-        seed,
-        stratA,
-        stratB,
-        metricsA: a.metrics,
-        metricsB: b.metrics,
-        burnedA: builtA.burned,
-        burnedB: builtB.burned,
-        source: b.source ?? a.source ?? world?.source ?? "synthetic",
-        riskSource: b.riskSource ?? a.riskSource ?? world?.riskSource ?? "heuristic",
-        responseDelay: b.meta.responseDelay,
-        maxSteps: Math.max(builtA.frames.length, builtB.frames.length) - 1,
-        completedAt: new Date().toISOString(),
-      });
-    } catch (e) { setErr(String(e)); onStatusChange?.("error"); } finally { setLoading(false); }
-  }, [scenarioId, seed, fleet, stratA, stratB, ignitions, onStatusChange, onRunComplete, world]);
+  const seekTo = useCallback(
+    (nextF: number, pause = false) => {
+      const clamped = Math.max(0, Math.min(maxFrameRef.current, nextF));
+      playheadRef.current = clamped;
+      setFrame(Math.floor(clamped));
+      if (pause) setPlaying(false);
+      emitFrame();
+    },
+    [emitFrame],
+  );
+
+  const run = useCallback(
+    async (sh: Shift[], keepFrame = false) => {
+      setLoading(true);
+      setErr(null);
+      onStatusChange?.("running");
+      try {
+        const body = (strategy: string) => ({
+          scenario: scenarioId,
+          strategy,
+          seed,
+          fleet,
+          shifts: sh,
+          ignitions,
+        });
+        const [a, b] = await Promise.all([simulate(body(stratA)), simulate(body(stratB))]);
+        const builtA = buildPlayback(a);
+        const builtB = buildPlayback(b);
+        setPbA(builtA);
+        setPbB(builtB);
+        if (!keepFrame) {
+          playheadRef.current = 0;
+          setFrame(0);
+        }
+        onStatusChange?.("done");
+        onRunComplete?.({
+          scenarioId,
+          scenarioName: world?.scenarios.find((s) => s.id === scenarioId)?.name ?? scenarioId,
+          seed,
+          stratA,
+          stratB,
+          metricsA: a.metrics,
+          metricsB: b.metrics,
+          burnedA: builtA.burned,
+          burnedB: builtB.burned,
+          source: b.source ?? a.source ?? world?.source ?? "synthetic",
+          riskSource: b.riskSource ?? a.riskSource ?? world?.riskSource ?? "heuristic",
+          responseDelay: b.meta.responseDelay,
+          maxSteps: Math.max(builtA.frames.length, builtB.frames.length) - 1,
+          completedAt: new Date().toISOString(),
+        });
+        emitFrame();
+      } catch (e) {
+        setErr(String(e));
+        onStatusChange?.("error");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [scenarioId, seed, fleet, stratA, stratB, ignitions, onStatusChange, onRunComplete, world, emitFrame],
+  );
 
   const lastDemoRef = useRef(0);
   useEffect(() => {
@@ -98,15 +288,99 @@ export default function SimView({ onStatusChange, onScenarioChange, onRunComplet
     }
   }, [demoTrigger, world, run]);
 
-  const maxFrame = Math.max(pbA?.frames.length ?? 1, pbB?.frames.length ?? 1) - 1;
+  // 60fps requestAnimationFrame playback loop (only updates React `frame` on integer step change!)
   useEffect(() => {
     if (!playing) return;
-    const id = setInterval(() => {
-      if (frameRef.current >= maxFrame) { setPlaying(false); return; }
-      setFrame((f) => Math.min(maxFrame, f + 1));
-    }, 110);
-    return () => clearInterval(id);
-  }, [playing, maxFrame]);
+    let rafId = 0;
+    let lastTs = performance.now();
+    let lastIntFrame = Math.floor(playheadRef.current);
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      const mf = maxFrameRef.current;
+      let next = playheadRef.current + dt * BASE_STEPS_PER_SEC * speedRef.current;
+      if (next >= mf) {
+        if (loopRef.current && mf > 0) {
+          next = 0;
+        } else {
+          playheadRef.current = mf;
+          setFrame(mf);
+          emitFrame();
+          setPlaying(false);
+          return;
+        }
+      }
+      playheadRef.current = next;
+      emitFrame();
+      const intF = Math.floor(next);
+      if (intF !== lastIntFrame) {
+        lastIntFrame = intF;
+        setFrame(intF);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [playing, emitFrame]);
+
+  // Keyboard shortcuts for player & layers (Space, Left/Right, [ / ], L, 1/2, Esc)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const typing =
+        el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.tagName === "SELECT" ||
+          el.isContentEditable);
+      if (typing) return;
+
+      // Only handle playback shortcuts when Simulation view is visible
+      const simContainer = document.getElementById("sim-view-root");
+      if (!simContainer || simContainer.offsetParent === null) return;
+
+      if (e.key === " ") {
+        if (pbA || pbB) {
+          e.preventDefault();
+          setPlaying((p) => {
+            if (!p && playheadRef.current >= maxFrameRef.current) {
+              playheadRef.current = 0;
+              setFrame(0);
+            }
+            return !p;
+          });
+        }
+      } else if (e.key === "ArrowLeft" && (pbA || pbB)) {
+        e.preventDefault();
+        seekTo(Math.floor(playheadRef.current) - 1, true);
+      } else if (e.key === "ArrowRight" && (pbA || pbB)) {
+        e.preventDefault();
+        seekTo(Math.floor(playheadRef.current) + 1, true);
+      } else if (e.key === "[") {
+        setSpeed((s) => {
+          const idx = SPEEDS.indexOf(s as (typeof SPEEDS)[number]);
+          return SPEEDS[Math.max(0, (idx < 0 ? 1 : idx) - 1)];
+        });
+      } else if (e.key === "]") {
+        setSpeed((s) => {
+          const idx = SPEEDS.indexOf(s as (typeof SPEEDS)[number]);
+          return SPEEDS[Math.min(SPEEDS.length - 1, (idx < 0 ? 1 : idx) + 1)];
+        });
+      } else if (e.key === "l" || e.key === "L") {
+        setLayersOpen((o) => !o);
+      } else if (e.key === "1") {
+        setFocusPanel("A");
+      } else if (e.key === "2") {
+        setFocusPanel("B");
+      } else if (e.key === "Escape") {
+        setPick(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pbA, pbB, seekTo]);
 
   const applyWindNow = async () => {
     const sh = [...shifts, { t: frame, speed: wind.speed, dir: wind.dir }];
@@ -116,236 +390,738 @@ export default function SimView({ onStatusChange, onScenarioChange, onRunComplet
   };
 
   const runWhatIf = async () => {
-    setWiLoading(true); setErr(null);
+    setWiLoading(true);
+    setErr(null);
     try {
-      const mk = (f: Record<string, number>, sh: Shift[]) => simulate({ scenario: scenarioId, strategy: stratB, seed, fleet: f, shifts: sh, ignitions });
+      const mk = (f: Record<string, number>, sh: Shift[]) =>
+        simulate({ scenario: scenarioId, strategy: stratB, seed, fleet: f, shifts: sh, ignitions });
       const modFleet = { engine: fleet.engine + wi.addEngine, crew: fleet.crew + wi.addCrew };
       const modShifts = wi.shiftOn ? [...shifts, { t: wi.t, speed: wi.speed, dir: wi.dir }] : shifts;
       const [base, mod] = await Promise.all([mk(fleet, shifts), mk(modFleet, modShifts)]);
       setWiRes({ base, mod });
-    } catch (e) { setErr(String(e)); } finally { setWiLoading(false); }
+    } catch (e) {
+      setErr(String(e));
+    } finally {
+      setWiLoading(false);
+    }
   };
 
-  const onCell = (c: number) => {
-    if (pick) { const y = (c / 64) | 0, x = c % 64; setIgnitions((p) => [...p.slice(-2), [y, x]]); setPick(false); return; }
-    setSelCell(c); setSelUnit(null);
-  };
+  const onCell = useCallback(
+    (c: number) => {
+      if (pick) {
+        const y = (c / 64) | 0;
+        const x = c % 64;
+        setIgnitions((p) => [...p.slice(-2), [y, x]]);
+        setPick(false);
+        return;
+      }
+      setSelCell(c);
+      setSelUnit(null);
+    },
+    [pick],
+  );
 
-  const weatherNow = pbB?.res.recording.weather[Math.min(frame, pbB.res.recording.weather.length - 1)] ?? pbA?.res.recording.weather[Math.min(frame, pbA.res.recording.weather.length - 1)];
+  const onUnit = useCallback((id: number) => {
+    setSelUnit(id);
+    setSelCell(null);
+  }, []);
+
+  const weatherNow =
+    pbB?.res.recording.weather[Math.min(frame, pbB.res.recording.weather.length - 1)] ??
+    pbA?.res.recording.weather[Math.min(frame, pbA.res.recording.weather.length - 1)];
+
   const cellInfo = useMemo(() => {
     if (!world || selCell === null) return null;
     const L = world.layers;
-    const wx = weatherNow ?? { speed: world.scenario.weather.speed, dir: world.scenario.weather.dir, temp: world.scenario.weather.temp, rh: world.scenario.weather.rh, moisture: 0.1 };
+    const wx = weatherNow ?? {
+      speed: world.scenario.weather.speed,
+      dir: world.scenario.weather.dir,
+      temp: world.scenario.weather.temp,
+      rh: world.scenario.weather.rh,
+      moisture: 0.1,
+    };
     return { c: selCell, ex: explainCell(L, world.physics, wx, selCell), wx };
   }, [world, selCell, weatherNow]);
 
-  if (!world) return <div className="p-8 text-slate-400">{err ?? "Loading world…"}</div>;
+  // Live difference ribbon text
+  const diffRibbon = useMemo(() => {
+    if (!pbA || !pbB) return null;
+    const fA = Math.min(frame, pbA.burned.length - 1);
+    const fB = Math.min(frame, pbB.burned.length - 1);
+    const bA = pbA.burned[fA];
+    const bB = pbB.burned[fB];
+    const d = bA - bB; // positive => B burned fewer ha
+    const mins = frame * 10;
+    const nameA = STRATEGY_LABELS[stratA] ?? stratA;
+    const nameB = STRATEGY_LABELS[stratB] ?? stratB;
+    if (d === 0) {
+      return { tone: "neutral" as const, text: `A and B are tied at ${bA} ha burned at t = ${mins} min` };
+    }
+    if (d > 0) {
+      return {
+        tone: "good" as const,
+        text: `B (${nameB}) has burned ${d} ha fewer than A (${nameA}) at t = ${mins} min`,
+      };
+    }
+    return {
+      tone: "warn" as const,
+      text: `A (${nameA}) has burned ${Math.abs(d)} ha fewer than B (${nameB}) at t = ${mins} min`,
+    };
+  }, [pbA, pbB, frame, stratA, stratB]);
 
-  const toggle = (k: keyof Layers) => setLayers((l) => ({ ...l, [k]: !l[k] }));
-  const panel = (label: string, strat: string, setStrat: (s: string) => void, pb: Playback | null) => {
+  if (!world) {
+    return (
+      <div className="grid gap-4 lg:grid-cols-[290px_1fr]">
+        <Card className="space-y-3">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </Card>
+        <div className="space-y-4">
+          <Skeleton className="h-20 w-full" />
+          <div className="grid gap-4 xl:grid-cols-2">
+            <Skeleton className="aspect-square w-full" />
+            <Skeleton className="aspect-square w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const renderPanel = (
+    key: "A" | "B",
+    label: string,
+    strat: string,
+    setStrat: (s: string) => void,
+    pb: Playback | null,
+    dv: ReturnType<typeof derivePlayback> | null,
+  ) => {
     const f = pb ? Math.min(frame, pb.frames.length - 1) : 0;
     const m = pb?.res.metrics;
     const decisions = pb ? pb.res.recording.decisions.filter((d) => d.t <= f) : [];
     const unitDecision = selUnit !== null ? [...decisions].reverse().find((d) => d.unitId === selUnit) : null;
     const tr = pb && selUnit !== null ? pb.res.recording.track[f] : null;
-    const idx = pb && selUnit !== null ? pb.res.recording.units.findIndex((u) => u.id === selUnit) : -1;
+    const uIdx = pb && selUnit !== null ? pb.res.recording.units.findIndex((u) => u.id === selUnit) : -1;
     const done = pb && f >= pb.frames.length - 1;
+    const accent = key === "A" ? STRATEGY_COLORS.A : STRATEGY_COLORS.B;
+    const isFocused = focusPanel === key;
+    const stMeta =
+      uIdx >= 0 && tr ? UNIT_STATUS_META[tr[uIdx * 5 + 2]] ?? UNIT_STATUS_META[0] : null;
+    const fcNow = pb ? forecastAtFrame(pb, f) : null;
+
     return (
-      <div className="rounded-xl border border-slate-700 bg-slate-900 p-3">
-        <div className="mb-2 flex items-center gap-2">
-          <span className="rounded bg-slate-700 px-2 py-0.5 text-xs font-semibold">{label}</span>
-          <select className={inp} value={strat} onChange={(e) => setStrat(e.target.value)}>
-            {Object.entries(world.strategies).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      <Card
+        as="article"
+        className={`min-w-0 space-y-2.5 p-3 transition ${
+          isFocused ? (key === "A" ? "border-sky-500/70" : "border-orange-500/70") : ""
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={key === "A" ? "a" : "b"} className="font-bold">
+            {label}
+          </Badge>
+          <select
+            aria-label={`Strategy ${key}`}
+            className={`${inp} min-w-0 flex-1`}
+            value={strat}
+            onChange={(e) => setStrat(e.target.value)}
+          >
+            {Object.entries(world.strategies).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
           </select>
+          {fcNow && (
+            <Badge tone="purple" title="Ensemble forecast coefficient of variation">
+              CV {(fcNow.uncertainty * 100).toFixed(0)}%
+            </Badge>
+          )}
         </div>
-        <MapCanvas world={world} pb={pb} frame={frame} layers={layers} selectedCell={selCell} selectedUnit={selUnit} pickMode={pick} ignitions={ignitions} onCell={onCell} onUnit={(id) => { setSelUnit(id); setSelCell(null); }} />
-        <div className="mt-2 grid grid-cols-4 gap-2 text-center text-xs">
-          <Stat k="burned" v={pb ? `${pb.burned[f]} ha` : "–"} hot />
-          <Stat k="active front" v={pb ? String(pb.burning[f]) : "–"} />
-          <Stat k="contained" v={pb ? (pb.burning[f] === 0 ? `✔ ${hhmm(f)}` : done ? "no" : "…") : "–"} />
-          <Stat k="units" v={pb ? String(pb.res.recording.units.length) : "–"} />
+
+        <MapCanvas
+          world={world}
+          pb={pb}
+          derived={dv}
+          frame={frame}
+          frameBus={frameBus}
+          hoverBus={hoverBus}
+          layers={layers}
+          selectedCell={selCell}
+          selectedUnit={selUnit}
+          pickMode={pick}
+          ignitions={ignitions}
+          accentColor={accent}
+          badgeText={`${key} · ${STRATEGY_LABELS[strat] ?? strat}`}
+          onCell={onCell}
+          onUnit={onUnit}
+        />
+
+        <div className="grid grid-cols-4 gap-2 text-center">
+          <Stat k="Burned" v={pb ? `${pb.burned[f]} ha` : "–"} color={accent} />
+          <Stat k="Active front" v={pb ? String(pb.burning[f]) : "–"} />
+          <Stat
+            k="Status"
+            v={pb ? (pb.burning[f] === 0 ? `✓ ${hhmm(f)}` : done ? "uncontained" : "active") : "–"}
+            color={pb && pb.burning[f] === 0 ? STRATEGY_COLORS.teal : undefined}
+          />
+          <Stat k="Units" v={pb ? String(pb.res.recording.units.length) : "–"} />
         </div>
+
         {m && (
-          <div className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1 rounded bg-slate-800 p-2 text-xs text-slate-300">
-            <span>final burned: <b className="text-orange-300">{m.burnedHa.toFixed(0)} ha</b></span>
-            <span>peak front: <b>{m.peakFire}</b></span>
-            <span>containment: <b>{m.contained ? hhmm(m.containmentStep) : "not contained"}</b></span>
-            <span>travel: <b>{m.travelKm.toFixed(1)} km</b></span>
-            <span>actions: <b>{m.actions}</b> ({m.cellsTreated} cells)</span>
-            <span>value lost: <b>{m.valueLost.toFixed(0)}</b></span>
+          <div className="fl-card-subtle grid grid-cols-3 gap-x-3 gap-y-1 p-2 text-[12px] text-slate-300">
+            <span>Final: <b className="tnum text-slate-100">{m.burnedHa.toFixed(0)} ha</b></span>
+            <span>Peak front: <b className="tnum">{m.peakFire}</b></span>
+            <span>Contain: <b className="tnum">{m.contained ? hhmm(m.containmentStep) : "no"}</b></span>
+            <span>Travel: <b className="tnum">{m.travelKm.toFixed(1)} km</b></span>
+            <span>Treated: <b className="tnum">{m.cellsTreated}</b> ({m.actions} acts)</span>
+            <span>Value lost: <b className="tnum">{m.valueLost.toFixed(0)}</b></span>
           </div>
         )}
-        {pb && selUnit !== null && idx >= 0 && tr && (
-          <div className="mt-2 rounded border border-sky-700 bg-sky-950/50 p-2 text-xs">
-            <b>Unit {selUnit}</b> ({pb.res.recording.units[idx].type}) at ({tr[idx * 5]},{tr[idx * 5 + 1]}) – {["idle", "moving", "suppressing", "cooldown"][tr[idx * 5 + 2]]}
-            <div className="mt-1 text-sky-200">{unitDecision ? `t=${unitDecision.t}: ${unitDecision.reason}` : "No dispatch decision yet (waiting for response delay or idle)."}</div>
-          </div>
-        )}
-        <div className="mt-2 max-h-36 overflow-auto rounded bg-slate-950 p-2 text-[11px] leading-snug text-slate-300">
-          <div className="mb-1 font-semibold text-slate-400">Dispatch log (reason per decision)</div>
-          {decisions.length === 0 && <div className="text-slate-500">no decisions yet</div>}
-          {decisions.slice(-12).reverse().map((d, i) => (
-            <div key={i} className="cursor-pointer hover:text-white" onClick={() => { setSelUnit(d.unitId); setSelCell(null); }}>
-              <span className="text-slate-500">t={d.t}</span> {d.reason}
+
+        {pb && selUnit !== null && uIdx >= 0 && tr && stMeta && dv && (
+          <div className="rounded-[8px] border border-sky-500/50 bg-sky-950/40 p-2.5 text-[12px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-slate-100">
+                Unit {selUnit} ({pb.res.recording.units[uIdx].type}) · ({tr[uIdx * 5]}, {tr[uIdx * 5 + 1]})
+              </span>
+              <Badge tone="neutral">
+                <span style={{ color: stMeta.color }} aria-hidden="true">{stMeta.glyph}</span>
+                {stMeta.label}
+              </Badge>
             </div>
-          ))}
+            <div className="tnum mt-1 flex flex-wrap gap-x-3 text-slate-300">
+              <span>Target: <b>{tr[uIdx * 5 + 3] >= 0 ? `(${tr[uIdx * 5 + 3]}, ${tr[uIdx * 5 + 4]})` : "none"}</b></span>
+              <span>Cooldown: <b>{dv.cooldownRem[f * dv.nUnits + uIdx]} steps</b></span>
+              <span>Travelled: <b>{(dv.cumDist[f * dv.nUnits + uIdx] * 0.1).toFixed(2)} km</b></span>
+            </div>
+            <div className="mt-1 text-sky-200">
+              {unitDecision
+                ? `t=${unitDecision.t}: ${unitDecision.reason}`
+                : "No dispatch decision yet (waiting for response delay or idle)."}
+            </div>
+          </div>
+        )}
+
+        <div className="max-h-32 overflow-auto rounded-[8px] border border-slate-800 bg-slate-950/90 p-2 text-[12px] leading-snug text-slate-300">
+          <div className="mb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+            Dispatch log (up to t={f})
+          </div>
+          {decisions.length === 0 && <div className="text-slate-500">No decisions yet</div>}
+          {decisions
+            .slice(-10)
+            .reverse()
+            .map((d, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onUnit(d.unitId)}
+                className="block w-full rounded px-1 py-0.5 text-left hover:bg-slate-800/80 hover:text-white"
+              >
+                <span className="tnum mr-1 text-slate-500">t={d.t}</span>
+                {d.reason}
+              </button>
+            ))}
         </div>
-      </div>
+      </Card>
     );
   };
 
   const delta = (a: number, b: number) => `${b - a >= 0 ? "+" : ""}${(b - a).toFixed(0)}`;
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-      <aside className="space-y-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm">
-        <Field label="Scenario">
-          <select className={inp} value={scenarioId} onChange={(e) => setScenarioId(e.target.value)}>
-            {world.scenarios.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-          <p className="mt-1 text-xs text-slate-400">{world.scenarios.find((s) => s.id === scenarioId)?.description}</p>
-        </Field>
-        <Field label="Seed (same for both panels)"><input className={inp} type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value))} /></Field>
-        <div className="grid grid-cols-2 gap-2">
-          <Field label="Fire engines"><input className={inp} type="number" min={0} max={12} value={fleet.engine} onChange={(e) => setFleet({ ...fleet, engine: Number(e.target.value) })} /></Field>
-          <Field label="Hand crews"><input className={inp} type="number" min={0} max={12} value={fleet.crew} onChange={(e) => setFleet({ ...fleet, crew: Number(e.target.value) })} /></Field>
-        </div>
-        <div className="text-[11px] text-slate-400">
-          engine: {world.unitTypes.engine.speed} cells/step, {world.unitTypes.engine.capacity} cells/action, cooldown {world.unitTypes.engine.cooldown}. crew: {world.unitTypes.crew.speed} cells/step, {world.unitTypes.crew.capacity} cells/action, cooldown {world.unitTypes.crew.cooldown}.
-        </div>
-        <Field label={`Ignition ${ignitions.length ? ignitions.map(([y, x]) => `(${y},${x})`).join(" ") : "(scenario default, ±2 cells per seed)"}`}>
-          <div className="flex gap-2">
-            <button className={`${btn} ${pick ? "bg-yellow-500 text-black" : "bg-slate-700"}`} onClick={() => setPick(!pick)}>{pick ? "Click a map cell…" : "Pick on map"}</button>
-            <button className={`${btn} bg-slate-700`} onClick={() => setIgnitions([])}>Clear</button>
-          </div>
-        </Field>
-        <div className="rounded border border-slate-700 p-2">
-          <div className="mb-1 text-xs font-semibold text-slate-300">Wind override ({world.scenario.weather.speed} m/s toward {compass(world.scenario.weather.dir)} baseline)</div>
+    <div id="sim-view-root" className="grid gap-4 lg:grid-cols-[290px_1fr]">
+      {/* Left sidebar (hidden in presenter mode) */}
+      <aside className="presenter-hide space-y-3">
+        <Card className="space-y-3 p-3.5 text-[13px]">
+          <Field label="Scenario">
+            <select
+              className={inp}
+              value={scenarioId}
+              onChange={(e) => setScenarioId(e.target.value)}
+            >
+              {world.scenarios.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[12px] text-slate-400">
+              {world.scenarios.find((s) => s.id === scenarioId)?.description}
+            </p>
+          </Field>
+
+          <Field label="Seed (identical for A & B)">
+            <input
+              className={`${inp} tnum`}
+              type="number"
+              value={seed}
+              onChange={(e) => setSeed(Number(e.target.value))}
+            />
+          </Field>
+
           <div className="grid grid-cols-2 gap-2">
-            <Field label="speed m/s"><input className={inp} type="number" min={0} max={30} value={wind.speed} onChange={(e) => setWind({ ...wind, speed: Number(e.target.value) })} /></Field>
-            <Field label={`toward ${compass(wind.dir)} (deg)`}><input className={inp} type="number" min={0} max={359} value={wind.dir} onChange={(e) => setWind({ ...wind, dir: Number(e.target.value) })} /></Field>
+            <Field label="Fire engines">
+              <input
+                className={`${inp} tnum`}
+                type="number"
+                min={0}
+                max={12}
+                value={fleet.engine}
+                onChange={(e) => setFleet({ ...fleet, engine: Number(e.target.value) })}
+              />
+            </Field>
+            <Field label="Hand crews">
+              <input
+                className={`${inp} tnum`}
+                type="number"
+                min={0}
+                max={12}
+                value={fleet.crew}
+                onChange={(e) => setFleet({ ...fleet, crew: Number(e.target.value) })}
+              />
+            </Field>
           </div>
-          <button className={`${btn} mt-2 w-full bg-orange-600 hover:bg-orange-500`} disabled={!pbA || loading} onClick={applyWindNow}>Shift wind now (t={frame}) &amp; continue</button>
-          {shifts.length > 0 && <div className="mt-1 text-[11px] text-slate-400">active shifts: {shifts.map((s) => `t=${s.t}: ${s.speed}m/s→${compass(s.dir)}`).join("; ")} <button className="underline" onClick={() => setShifts([])}>clear</button></div>}
-        </div>
-        <button className={`${btn} w-full bg-emerald-600 py-2 hover:bg-emerald-500`} disabled={loading} onClick={() => run(shifts)}>{loading ? "Simulating…" : "▶ Run both strategies"}</button>
-        {err && <div className="rounded bg-red-950 p-2 text-xs text-red-300">{err}</div>}
-        <div>
-          <div className="mb-1 text-xs font-semibold text-slate-300">Layers</div>
-          <div className="grid grid-cols-2 gap-1 text-xs">
-            {(Object.keys(layers) as Array<keyof Layers>).map((k) => (
-              <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={layers[k]} onChange={() => toggle(k)} />{k === "risk" ? (world.riskSource === "model" ? "ML risk map" : "heuristic risk") : k === "forecast" ? "forecast burn-prob" : k}</label>
-            ))}
+          <p className="text-[12px] text-slate-400">
+            Engine: {world.unitTypes.engine.speed} cells/step, cap {world.unitTypes.engine.capacity}, cd{" "}
+            {world.unitTypes.engine.cooldown}. Crew: {world.unitTypes.crew.speed} cells/step, cap{" "}
+            {world.unitTypes.crew.capacity}, cd {world.unitTypes.crew.cooldown}.
+          </p>
+
+          <Field
+            label={`Ignition ${
+              ignitions.length
+                ? ignitions.map(([y, x]) => `(${y},${x})`).join(" ")
+                : "(scenario default)"
+            }`}
+          >
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className={`${btn} flex-1 ${
+                  pick
+                    ? "bg-amber-400 text-slate-950"
+                    : "border border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                }`}
+                onClick={() => setPick(!pick)}
+              >
+                {pick ? "Click map…" : "Pick on map"}
+              </button>
+              <button
+                type="button"
+                className={`${btn} border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700`}
+                onClick={() => setIgnitions([])}
+              >
+                Clear
+              </button>
+            </div>
+          </Field>
+
+          <div className="fl-card-subtle space-y-2 p-2.5">
+            <div className="text-[12px] font-semibold text-slate-200">
+              Wind shift override ({world.scenario.weather.speed} m/s →{" "}
+              {compass(world.scenario.weather.dir)} base)
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Speed (m/s)">
+                <input
+                  className={`${inp} tnum`}
+                  type="number"
+                  min={0}
+                  max={30}
+                  value={wind.speed}
+                  onChange={(e) => setWind({ ...wind, speed: Number(e.target.value) })}
+                />
+              </Field>
+              <Field label={`Toward ${compass(wind.dir)} (°)`}>
+                <input
+                  className={`${inp} tnum`}
+                  type="number"
+                  min={0}
+                  max={359}
+                  value={wind.dir}
+                  onChange={(e) => setWind({ ...wind, dir: Number(e.target.value) })}
+                />
+              </Field>
+            </div>
+            <button
+              type="button"
+              className={`${btn} w-full bg-orange-600 text-white hover:bg-orange-500`}
+              disabled={!pbA || loading}
+              title={!pbA ? "Run a simulation first before shifting wind mid-episode" : "Apply wind shift at current step"}
+              onClick={applyWindNow}
+            >
+              Shift wind at t={frame} &amp; continue
+            </button>
+            {shifts.length > 0 && (
+              <div className="text-[12px] text-slate-400">
+                Active: {shifts.map((s) => `t=${s.t}: ${s.speed}m/s→${compass(s.dir)}`).join("; ")}{" "}
+                <button type="button" className="text-sky-300 underline" onClick={() => setShifts([])}>
+                  clear
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-        <div className="rounded bg-slate-800 p-2 text-[11px] text-slate-300">
-          <b>Legend</b>: <span className="text-orange-400">■</span> burning, <span className="text-slate-500">■</span> burnt, <span className="text-sky-400">■</span> suppressed, <span className="text-slate-100">■</span> firebreak, <span className="text-fuchsia-400">■</span> forecast burn-prob. ● engine, ■ crew. Pink rings = settlements.
-        </div>
+
+          <button
+            type="button"
+            className={`${btn} w-full bg-teal-500 py-2 font-semibold text-slate-950 hover:bg-teal-400`}
+            disabled={loading}
+            onClick={() => run(shifts)}
+          >
+            {loading ? "Simulating…" : "▶ Run both strategies"}
+          </button>
+          {err && (
+            <div className="rounded-[8px] border border-pink-500/50 bg-pink-950/60 p-2 text-[12px] text-pink-200">
+              {err}
+            </div>
+          )}
+        </Card>
+
+        {/* Collapsible Layers panel (shortcut: L) */}
+        <Card className="p-3.5">
+          <button
+            type="button"
+            onClick={() => setLayersOpen((o) => !o)}
+            className="flex w-full items-center justify-between text-left text-[13px] font-semibold text-slate-100"
+            aria-expanded={layersOpen}
+          >
+            <span>Map layers &amp; legend</span>
+            <span className="text-[12px] text-slate-400">{layersOpen ? "▾ (L)" : "▸ (L)"}</span>
+          </button>
+          {layersOpen && (
+            <div className="mt-3">
+              <LayerPanel
+                layers={layers}
+                riskSource={world.riskSource}
+                onChange={updateStoredLayers}
+              />
+            </div>
+          )}
+        </Card>
       </aside>
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-700 bg-slate-900 p-3">
-          <button className={`${btn} bg-slate-700`} disabled={!pbA} onClick={() => setPlaying(!playing)}>{playing ? "❚❚ Pause" : "▶ Play"}</button>
-          <button className={`${btn} bg-slate-700`} disabled={!pbA} onClick={() => { setFrame(0); setPlaying(false); }}>⏮</button>
-          <input type="range" className="min-w-48 flex-1" min={0} max={maxFrame} value={Math.min(frame, maxFrame)} onChange={(e) => { setFrame(Number(e.target.value)); setPlaying(false); }} disabled={!pbA} />
-          <div className="text-sm tabular-nums">step <b>{frame}</b>/{maxFrame} · {hhmm(frame)} elapsed</div>
-          {weatherNow && <div className="text-sm text-slate-300">wind <b>{weatherNow.speed.toFixed(1)} m/s</b> → <b>{compass(weatherNow.dir)}</b> ({weatherNow.dir.toFixed(0)}°) · RH {weatherNow.rh}% · {weatherNow.temp}°C</div>}
-        </div>
-        {!pbA && <div className="rounded-xl border border-dashed border-slate-600 p-6 text-center text-slate-400">Choose strategies and press <b>Run both strategies</b>. Both panels use the same seed, ignition, weather and per-cell random numbers, so differences come from decisions only. Dispatch only starts after the {world.scenario.responseDelay}-step ({hhmm(world.scenario.responseDelay)}) detection and mobilisation delay.</div>}
-        <div className="grid gap-4 xl:grid-cols-2">
-          {panel("A · baseline", stratA, setStratA, pbA)}
-          {panel("B · candidate", stratB, setStratB, pbB)}
-        </div>
+      {/* Main simulation stage */}
+      <section className="min-w-0 space-y-4">
+        <PlayerBar
+          pbA={pbA}
+          pbB={pbB}
+          frame={frame}
+          maxFrame={maxFrame}
+          playing={playing}
+          speed={speed}
+          loop={loop}
+          events={timelineEvents}
+          weatherNow={weatherNow}
+          onPlayToggle={() => {
+            if (!playing && playheadRef.current >= maxFrame) seekTo(0);
+            setPlaying((p) => !p);
+          }}
+          onStep={(d) => seekTo(Math.floor(playheadRef.current) + d, true)}
+          onSeek={(f) => seekTo(f, true)}
+          onReset={() => seekTo(0, true)}
+          onSpeedChange={setSpeed}
+          onLoopToggle={() => setLoop((l) => !l)}
+        />
 
-        {(pbA || pbB) && (() => {
-          const active = pbB ?? pbA!;
-          const f = Math.min(frame, active.frames.length - 1);
-          const decs = active.res.recording.decisions.filter((d) => d.t <= f).slice(-6).reverse();
-          if (!decs.length) return null;
-          return (
-            <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="font-semibold">Decision explanation ({pbB ? "B · " + active.res.meta.strategy : "A · " + active.res.meta.strategy})</span>
-                <span className="text-xs text-slate-400">latest dispatch reasons up to t={f}</span>
-              </div>
-              <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-                {decs.map((d, i) => (
-                  <div key={i} className="rounded border border-slate-700 bg-slate-950 p-2 text-xs">
-                    <div className="mb-1 flex items-center justify-between text-slate-400">
-                      <span className="font-semibold text-orange-300">Unit {d.unitId} → ({d.y},{d.x})</span>
-                      <span>t={d.t} · {d.kind}</span>
-                    </div>
-                    <div className="text-slate-200">{d.reason}</div>
-                  </div>
-                ))}
-              </div>
+        {/* Compare mode + live difference ribbon */}
+        {(pbA || pbB) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            {diffRibbon ? (
+              <Badge tone={diffRibbon.tone} className="tnum px-3 py-1 text-[13px] font-semibold">
+                {diffRibbon.text}
+              </Badge>
+            ) : (
+              <span />
+            )}
+            <div className="flex items-center gap-2">
+              <SegmentedControl
+                ariaLabel="Map comparison mode"
+                size="xs"
+                value={compareMode}
+                onChange={setCompareMode}
+                options={[
+                  { value: "side", label: "Side-by-side" },
+                  { value: "swipe", label: "Swipe compare" },
+                ]}
+              />
             </div>
-          );
-        })()}
-
-        {cellInfo && (
-          <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm">
-            <div className="mb-1 font-semibold">Cell ({(cellInfo.c / 64) | 0}, {cellInfo.c % 64}) – why it would ignite</div>
-            <div className="mb-2 grid grid-cols-2 gap-x-4 text-xs text-slate-300 md:grid-cols-4">
-              <span>fuel: <b>{world.fuelNames[world.layers.fuel[cellInfo.c]]}</b></span>
-              <span>elevation: <b>{world.layers.elevation[cellInfo.c]} m</b></span>
-              <span>slope: <b>{world.layers.slope[cellInfo.c]}°</b></span>
-              <span>value at risk: <b>{world.layers.value[cellInfo.c]}</b></span>
-              <span>{world.riskSource === "model" ? "ML ignition prob" : "heuristic risk"}: <b>{world.layers.risk[cellInfo.c]}</b></span>
-              {pbB && (() => { let q: Uint8Array | null = null; for (const x of pbB.forecasts) if (x.t <= Math.min(frame, pbB.frames.length - 1)) q = x.data; return <span>ensemble burn_prob (B): <b>{q ? (q[cellInfo.c] / 255).toFixed(2) : "n/a"}</b></span>; })()}
-              {pbA && <span>state A: <b>{world.stateNames[pbA.frames[Math.min(frame, pbA.frames.length - 1)][cellInfo.c]]}</b></span>}
-              {pbB && <span>state B: <b>{world.stateNames[pbB.frames[Math.min(frame, pbB.frames.length - 1)][cellInfo.c]]}</b></span>}
-            </div>
-            {cellInfo.ex ? (
-              <div>
-                <div className="mb-1 text-xs text-slate-400">Per-step ignition probability from the most dangerous burning neighbour (from the {cellInfo.ex.fromDir}): <b className="text-orange-300">{(cellInfo.ex.p * 100).toFixed(1)} %</b>. Exact multiplicative factors of the physics CA rule ({world.riskSource === "model" ? "global ML SHAP summary is on the Data, method & limits tab" : "no ML model loaded — heuristic risk only"}).</div>
-                {cellInfo.ex.factors.map((f) => (
-                  <div key={f.name} className="mb-0.5 flex items-center gap-2 text-xs">
-                    <span className="w-20 text-slate-300">{f.name}</span>
-                    <div className="relative h-3 flex-1 rounded bg-slate-800">
-                      <div className="absolute top-0 h-3 w-px bg-slate-500" style={{ left: "50%" }} />
-                      <div className={`absolute top-0 h-3 rounded ${f.log >= 0 ? "bg-orange-500" : "bg-sky-500"}`} style={{ left: f.log >= 0 ? "50%" : `${50 + Math.max(-1, f.log / 3) * 50}%`, width: `${Math.min(1, Math.abs(f.log) / 3) * 50}%` }} />
-                    </div>
-                    <span className="w-14 text-right tabular-nums">×{f.value < 0.01 ? f.value.toExponential(1) : f.value.toFixed(2)}</span>
-                    <span className="w-72 truncate text-slate-500" title={f.note}>{f.note}</span>
-                  </div>
-                ))}
-              </div>
-            ) : <div className="text-xs text-slate-400">Non-burnable cell.</div>}
           </div>
         )}
 
-        <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm">
-          <div className="mb-2 font-semibold">What-if (counterfactual replay of candidate B on the same seed)</div>
+        {!pbA && (
+          <EmptyState
+            icon="🔥"
+            title="Ready to simulate"
+            description={`Choose strategies A and B and press "Run both strategies". Both panels share identical seeds, ignitions, weather, and per-cell random numbers. Dispatch starts after the ${world.scenario.responseDelay}-step (${hhmm(world.scenario.responseDelay)}) mobilisation delay.`}
+            action={
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => run(shifts)}
+                className="rounded-[8px] bg-orange-500 px-4 py-2 text-[13px] font-semibold text-slate-950 hover:bg-orange-400"
+              >
+                {loading ? "Simulating…" : "▶ Run default comparison"}
+              </button>
+            }
+          />
+        )}
+
+        {compareMode === "side" ? (
+          <div className="grid gap-4 xl:grid-cols-2">
+            {renderPanel("A", "A · baseline", stratA, setStratA, pbA, derivedA)}
+            {renderPanel("B", "B · candidate", stratB, setStratB, pbB, derivedB)}
+          </div>
+        ) : (
+          <Card className="space-y-3 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+              <Badge tone="a">◀ Left: A · {STRATEGY_LABELS[stratA] ?? stratA} ({pbA ? `${pbA.burned[Math.min(frame, pbA.burned.length - 1)]} ha` : "–"})</Badge>
+              <Badge tone="b">Right: B · {STRATEGY_LABELS[stratB] ?? stratB} ({pbB ? `${pbB.burned[Math.min(frame, pbB.burned.length - 1)]} ha` : "–"}) ▶</Badge>
+            </div>
+            <div className="relative mx-auto w-full max-w-[720px]">
+              <MapCanvas
+                world={world}
+                pb={pbB}
+                derived={derivedB}
+                frame={frame}
+                frameBus={frameBus}
+                hoverBus={hoverBus}
+                layers={layers}
+                selectedCell={selCell}
+                selectedUnit={selUnit}
+                pickMode={pick}
+                ignitions={ignitions}
+                accentColor={STRATEGY_COLORS.B}
+                badgeText={`B · ${STRATEGY_LABELS[stratB] ?? stratB}`}
+                onCell={onCell}
+                onUnit={onUnit}
+              />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{ clipPath: `inset(0 ${100 - swipePct}% 0 0)` }}
+              >
+                <MapCanvas
+                  world={world}
+                  pb={pbA}
+                  derived={derivedA}
+                  frame={frame}
+                  frameBus={frameBus}
+                  hoverBus={hoverBus}
+                  layers={layers}
+                  selectedCell={selCell}
+                  selectedUnit={selUnit}
+                  pickMode={pick}
+                  ignitions={ignitions}
+                  accentColor={STRATEGY_COLORS.A}
+                  badgeText={`A · ${STRATEGY_LABELS[stratA] ?? stratA}`}
+                  onCell={onCell}
+                  onUnit={onUnit}
+                  hideTooltip
+                />
+              </div>
+              {/* Divider line */}
+              <div
+                className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-white shadow"
+                style={{ left: `${swipePct}%` }}
+                aria-hidden="true"
+              >
+                <div className="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-slate-900 text-[12px] font-bold text-white shadow-lg">
+                  ⇔
+                </div>
+              </div>
+              <input
+                type="range"
+                aria-label="Swipe comparison divider position"
+                min={0}
+                max={100}
+                value={swipePct}
+                onChange={(e) => setSwipePct(Number(e.target.value))}
+                className="absolute inset-0 z-20 h-full w-full cursor-ew-resize opacity-0"
+              />
+            </div>
+          </Card>
+        )}
+
+        {/* Decision explanation summary (upgraded further in UI-4) */}
+        {(pbA || pbB) &&
+          (() => {
+            const active = pbB ?? pbA!;
+            const f = Math.min(frame, active.frames.length - 1);
+            const decs = active.res.recording.decisions.filter((d) => d.t <= f).slice(-6).reverse();
+            if (!decs.length) return null;
+            return (
+              <Card className="space-y-2 text-[13px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-100">
+                    Decision explanation ({pbB ? "B · " + active.res.meta.strategy : "A · " + active.res.meta.strategy})
+                  </span>
+                  <span className="text-[12px] text-slate-400">latest dispatch reasons up to t={f}</span>
+                </div>
+                <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+                  {decs.map((d, i) => (
+                    <div key={i} className="fl-card-subtle p-2.5 text-[12px]">
+                      <div className="mb-1 flex items-center justify-between text-slate-400">
+                        <span className="font-semibold text-orange-300">
+                          Unit {d.unitId} → ({d.y},{d.x})
+                        </span>
+                        <span className="tnum">t={d.t} · {d.kind}</span>
+                      </div>
+                      <div className="text-slate-200">{d.reason}</div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            );
+          })()}
+
+        {/* Pinned cell inspector card */}
+        {cellInfo && (
+          <Card className="space-y-2 text-[13px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-slate-100">
+                Pinned cell ({(cellInfo.c / 64) | 0}, {cellInfo.c % 64}) — physics ignition factors
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelCell(null)}
+                className="text-[12px] text-slate-400 hover:text-white"
+              >
+                Clear pin ✕
+              </button>
+            </div>
+            <div className="tnum grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-slate-300 md:grid-cols-4">
+              <span>Fuel: <b>{world.fuelNames[world.layers.fuel[cellInfo.c]]}</b></span>
+              <span>Elevation: <b>{world.layers.elevation[cellInfo.c]} m</b></span>
+              <span>Slope: <b>{world.layers.slope[cellInfo.c]}°</b></span>
+              <span>Flammability: <b>{world.layers.flam[cellInfo.c].toFixed(2)}</b></span>
+              <span>Value at risk: <b>{world.layers.value[cellInfo.c]}</b></span>
+              <span>{world.riskSource === "model" ? "ML ignition risk" : "Heuristic risk"}: <b>{world.layers.risk[cellInfo.c]}</b></span>
+              {pbB &&
+                (() => {
+                  const q = forecastAtFrame(pbB, Math.min(frame, pbB.frames.length - 1));
+                  const arr = q?.arrival?.[cellInfo.c];
+                  return (
+                    <>
+                      <span>Burn prob (B): <b>{q ? `${Math.round((q.data[cellInfo.c] / 255) * 100)}%` : "n/a"}</b></span>
+                      <span>Arrival (B): <b>{arr === undefined ? "n/a" : arr === 255 ? ">H" : `${Math.round(arr)} min`}</b></span>
+                    </>
+                  );
+                })()}
+            </div>
+            {cellInfo.ex ? (
+              <div className="space-y-1">
+                <p className="text-[12px] text-slate-400">
+                  Per-step ignition probability from most dangerous neighbour ({cellInfo.ex.fromDir}):{" "}
+                  <b className="tnum text-orange-300">{(cellInfo.ex.p * 100).toFixed(1)}%</b>. Exact
+                  multiplicative physics CA factors (note: only global SHAP summary plots are
+                  published on the Method &amp; data tab — no per-cell SHAP values are stored).
+                </p>
+                {cellInfo.ex.factors.map((fac) => (
+                  <div key={fac.name} className="flex items-center gap-2 text-[12px]">
+                    <span className="w-20 text-slate-300">{fac.name}</span>
+                    <div className="relative h-3 flex-1 rounded bg-slate-800">
+                      <div className="absolute top-0 h-3 w-px bg-slate-500" style={{ left: "50%" }} />
+                      <div
+                        className={`absolute top-0 h-3 rounded ${fac.log >= 0 ? "bg-orange-500" : "bg-sky-400"}`}
+                        style={{
+                          left: fac.log >= 0 ? "50%" : `${50 + Math.max(-1, fac.log / 3) * 50}%`,
+                          width: `${Math.min(1, Math.abs(fac.log) / 3) * 50}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="tnum w-14 text-right">
+                      ×{fac.value < 0.01 ? fac.value.toExponential(1) : fac.value.toFixed(2)}
+                    </span>
+                    <span className="hidden w-72 truncate text-slate-400 md:inline" title={fac.note}>
+                      {fac.note}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[12px] text-slate-400">Non-burnable cell.</p>
+            )}
+          </Card>
+        )}
+
+        {/* Counterfactual what-if (enhanced with ghost perimeter overlay in UI-4) */}
+        <Card className="presenter-hide space-y-2 text-[13px]">
+          <div className="font-semibold text-slate-100">
+            What-if (counterfactual replay of candidate B on the same seed)
+          </div>
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="+ engines"><input className={`${inp} w-20`} type="number" min={0} max={8} value={wi.addEngine} onChange={(e) => setWi({ ...wi, addEngine: Number(e.target.value) })} /></Field>
-            <Field label="+ crews"><input className={`${inp} w-20`} type="number" min={0} max={8} value={wi.addCrew} onChange={(e) => setWi({ ...wi, addCrew: Number(e.target.value) })} /></Field>
-            <label className="flex items-center gap-1 pb-1 text-xs"><input type="checkbox" checked={wi.shiftOn} onChange={() => setWi({ ...wi, shiftOn: !wi.shiftOn })} /> wind shift at t=</label>
-            <Field label="t"><input className={`${inp} w-20`} type="number" min={0} value={wi.t} onChange={(e) => setWi({ ...wi, t: Number(e.target.value) })} /></Field>
-            <Field label="m/s"><input className={`${inp} w-20`} type="number" value={wi.speed} onChange={(e) => setWi({ ...wi, speed: Number(e.target.value) })} /></Field>
-            <Field label="toward °"><input className={`${inp} w-20`} type="number" value={wi.dir} onChange={(e) => setWi({ ...wi, dir: Number(e.target.value) })} /></Field>
-            <button className={`${btn} bg-indigo-600 hover:bg-indigo-500`} disabled={wiLoading} onClick={runWhatIf}>{wiLoading ? "Running…" : "Run what-if"}</button>
+            <Field label="+ engines">
+              <input className={`${inp} tnum w-20`} type="number" min={0} max={8} value={wi.addEngine} onChange={(e) => setWi({ ...wi, addEngine: Number(e.target.value) })} />
+            </Field>
+            <Field label="+ crews">
+              <input className={`${inp} tnum w-20`} type="number" min={0} max={8} value={wi.addCrew} onChange={(e) => setWi({ ...wi, addCrew: Number(e.target.value) })} />
+            </Field>
+            <label className="flex items-center gap-1.5 pb-1.5 text-[12px] text-slate-300">
+              <input type="checkbox" checked={wi.shiftOn} onChange={() => setWi({ ...wi, shiftOn: !wi.shiftOn })} />
+              wind shift at t=
+            </label>
+            <Field label="t">
+              <input className={`${inp} tnum w-20`} type="number" min={0} value={wi.t} onChange={(e) => setWi({ ...wi, t: Number(e.target.value) })} />
+            </Field>
+            <Field label="m/s">
+              <input className={`${inp} tnum w-20`} type="number" value={wi.speed} onChange={(e) => setWi({ ...wi, speed: Number(e.target.value) })} />
+            </Field>
+            <Field label="toward °">
+              <input className={`${inp} tnum w-20`} type="number" value={wi.dir} onChange={(e) => setWi({ ...wi, dir: Number(e.target.value) })} />
+            </Field>
+            <button
+              type="button"
+              className={`${btn} bg-violet-600 text-white hover:bg-violet-500`}
+              disabled={wiLoading}
+              onClick={runWhatIf}
+            >
+              {wiLoading ? "Running…" : "Run what-if"}
+            </button>
           </div>
           {wiRes && (
-            <table className="mt-3 w-full max-w-xl text-left text-xs">
-              <thead className="text-slate-400"><tr><th></th><th>baseline B</th><th>what-if</th><th>Δ</th></tr></thead>
+            <table className="tnum mt-2 w-full max-w-xl text-left text-[12px]">
+              <thead className="text-slate-400">
+                <tr>
+                  <th className="py-1">Metric</th>
+                  <th className="py-1">Baseline B</th>
+                  <th className="py-1">What-if</th>
+                  <th className="py-1">Δ</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr><td>burned (ha)</td><td>{wiRes.base.metrics.burnedHa.toFixed(0)}</td><td>{wiRes.mod.metrics.burnedHa.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.metrics.burnedHa, wiRes.mod.metrics.burnedHa)}</td></tr>
-                <tr><td>containment (steps)</td><td>{wiRes.base.metrics.containmentStep}</td><td>{wiRes.mod.metrics.containmentStep}</td><td className="font-bold">{delta(wiRes.base.metrics.containmentStep, wiRes.mod.metrics.containmentStep)}</td></tr>
-                <tr><td>travel (km)</td><td>{wiRes.base.metrics.travelKm.toFixed(1)}</td><td>{wiRes.mod.metrics.travelKm.toFixed(1)}</td><td className="font-bold">{delta(wiRes.base.metrics.travelKm, wiRes.mod.metrics.travelKm)}</td></tr>
-                <tr><td>value lost</td><td>{wiRes.base.metrics.valueLost.toFixed(0)}</td><td>{wiRes.mod.metrics.valueLost.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.metrics.valueLost, wiRes.mod.metrics.valueLost)}</td></tr>
+                <tr className="border-t border-slate-800"><td className="py-1">Burned (ha)</td><td>{wiRes.base.metrics.burnedHa.toFixed(0)}</td><td>{wiRes.mod.metrics.burnedHa.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.metrics.burnedHa, wiRes.mod.metrics.burnedHa)}</td></tr>
+                <tr className="border-t border-slate-800"><td className="py-1">Containment (steps)</td><td>{wiRes.base.metrics.containmentStep}</td><td>{wiRes.mod.metrics.containmentStep}</td><td className="font-bold">{delta(wiRes.base.metrics.containmentStep, wiRes.mod.metrics.containmentStep)}</td></tr>
+                <tr className="border-t border-slate-800"><td className="py-1">Travel (km)</td><td>{wiRes.base.metrics.travelKm.toFixed(1)}</td><td>{wiRes.mod.metrics.travelKm.toFixed(1)}</td><td className="font-bold">{delta(wiRes.base.metrics.travelKm, wiRes.mod.metrics.travelKm)}</td></tr>
+                <tr className="border-t border-slate-800"><td className="py-1">Value lost</td><td>{wiRes.base.metrics.valueLost.toFixed(0)}</td><td>{wiRes.mod.metrics.valueLost.toFixed(0)}</td><td className="font-bold">{delta(wiRes.base.metrics.valueLost, wiRes.mod.metrics.valueLost)}</td></tr>
               </tbody>
             </table>
           )}
-          <p className="mt-2 text-[11px] text-slate-500">Single-seed counterfactual: fire is chaotic, so a single what-if delta is illustrative, not statistically meaningful. Use the Results tab for paired statistics.</p>
-        </div>
+          <p className="text-[12px] text-slate-400">
+            Single-seed counterfactual: fire is chaotic, so a single delta is illustrative, not statistically meaningful. Use Results for paired statistics.
+          </p>
+        </Card>
       </section>
     </div>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block"><span className="mb-0.5 block text-xs text-slate-400">{label}</span>{children}</label>;
+  return (
+    <label className="block">
+      <span className="mb-1 block text-[12px] text-slate-400">{label}</span>
+      {children}
+    </label>
+  );
 }
-function Stat({ k, v, hot }: { k: string; v: string; hot?: boolean }) {
-  return <div className="rounded bg-slate-800 p-1.5"><div className="text-[10px] uppercase text-slate-400">{k}</div><div className={`text-sm font-bold ${hot ? "text-orange-300" : ""}`}>{v}</div></div>;
+
+function Stat({ k, v, color }: { k: string; v: string; color?: string }) {
+  return (
+    <div className="fl-card-subtle p-1.5">
+      <div className="text-[11px] text-slate-400 uppercase">{k}</div>
+      <div className="tnum text-[13px] font-bold text-slate-100" style={color ? { color } : undefined}>
+        {v}
+      </div>
+    </div>
+  );
 }

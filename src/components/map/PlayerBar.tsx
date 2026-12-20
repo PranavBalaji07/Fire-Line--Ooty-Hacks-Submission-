@@ -1,0 +1,228 @@
+"use client";
+import { useRef, useState } from "react";
+import type { TimelineEvent } from "./mapHelpers";
+import type { Playback } from "../types";
+import { Badge, compass, hhmm, SegmentedControl } from "../ui";
+
+const SPEEDS = [0.5, 1, 2, 4] as const;
+
+interface Props {
+  pbA: Playback | null;
+  pbB: Playback | null;
+  frame: number;
+  maxFrame: number;
+  playing: boolean;
+  speed: number;
+  loop: boolean;
+  events: TimelineEvent[];
+  weatherNow?: { speed: number; dir: number; rh: number; temp: number };
+  onPlayToggle: () => void;
+  onStep: (delta: number) => void;
+  onSeek: (f: number) => void;
+  onReset: () => void;
+  onSpeedChange: (s: number) => void;
+  onLoopToggle: () => void;
+}
+
+export default function PlayerBar({
+  pbA,
+  pbB,
+  frame,
+  maxFrame,
+  playing,
+  speed,
+  loop,
+  events,
+  weatherNow,
+  onPlayToggle,
+  onStep,
+  onSeek,
+  onReset,
+  onSpeedChange,
+  onLoopToggle,
+}: Props) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [hoverInfo, setHoverInfo] = useState<{ pct: number; step: number; event?: TimelineEvent } | null>(null);
+  const disabled = !pbA && !pbB;
+  const safeMax = Math.max(1, maxFrame);
+  const clampedFrame = Math.min(frame, maxFrame);
+  const pctNow = (clampedFrame / safeMax) * 100;
+
+  const onTrackMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (disabled || !trackRef.current) return;
+    const rect = trackRef.current.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const step = Math.round(ratio * maxFrame);
+    const nearEvent = events.find((ev) => Math.abs(ev.t - step) <= Math.max(1, Math.round(maxFrame * 0.018)));
+    setHoverInfo({ pct: ratio * 100, step, event: nearEvent });
+  };
+
+  return (
+    <div className="fl-card space-y-2.5 p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onReset}
+            aria-label="Reset to step 0"
+            title="Reset (step 0)"
+            className="rounded-[7px] border border-slate-700 bg-slate-800 px-2 py-1.5 text-[13px] text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
+          >
+            ⏮
+          </button>
+          <button
+            type="button"
+            disabled={disabled || frame <= 0}
+            onClick={() => onStep(-1)}
+            aria-label="Step backward 1"
+            title="Step -1 (Left arrow)"
+            className="rounded-[7px] border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[13px] text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onPlayToggle}
+            aria-label={playing ? "Pause playback" : "Start playback"}
+            title="Play/Pause (Space)"
+            className="min-w-[86px] rounded-[7px] bg-orange-500 px-3 py-1.5 text-[13px] font-semibold text-slate-950 transition hover:bg-orange-400 disabled:opacity-40"
+          >
+            {playing ? "❚❚ Pause" : "▶ Play"}
+          </button>
+          <button
+            type="button"
+            disabled={disabled || frame >= maxFrame}
+            onClick={() => onStep(1)}
+            aria-label="Step forward 1"
+            title="Step +1 (Right arrow)"
+            className="rounded-[7px] border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[13px] text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
+          >
+            ›
+          </button>
+        </div>
+
+        <SegmentedControl
+          ariaLabel="Playback speed"
+          size="xs"
+          value={String(speed)}
+          onChange={(v) => onSpeedChange(Number(v))}
+          options={SPEEDS.map((s) => ({ value: String(s), label: `${s}×` }))}
+        />
+
+        <button
+          type="button"
+          disabled={disabled}
+          aria-pressed={loop}
+          onClick={onLoopToggle}
+          title="Toggle loop playback"
+          className={`rounded-[7px] border px-2.5 py-1 text-[12px] font-medium transition disabled:opacity-40 ${
+            loop
+              ? "border-teal-500/60 bg-teal-950/70 text-teal-200"
+              : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+          }`}
+        >
+          ↻ Loop
+        </button>
+
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-[13px]">
+          <span className="tnum font-medium text-slate-100">
+            step <b>{clampedFrame}</b>/{maxFrame} · {hhmm(clampedFrame)}
+          </span>
+          {weatherNow && (
+            <Badge tone="neutral" className="tnum">
+              wind {weatherNow.speed.toFixed(1)} m/s → {compass(weatherNow.dir)} ({Math.round(weatherNow.dir)}°) · RH {weatherNow.rh}% · {weatherNow.temp}°C
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      {/* Scrubber with event markers & hover preview */}
+      <div
+        ref={trackRef}
+        className="relative pt-3 pb-4"
+        onMouseMove={onTrackMove}
+        onMouseLeave={() => setHoverInfo(null)}
+      >
+        {/* Hover preview tooltip */}
+        {hoverInfo && !disabled && (
+          <div
+            className="pointer-events-none absolute -top-7 z-20 -translate-x-1/2 rounded-[6px] border border-slate-600 bg-slate-950/95 px-2 py-0.5 text-[11px] whitespace-nowrap text-slate-100 shadow-lg"
+            style={{ left: `${Math.max(8, Math.min(92, hoverInfo.pct))}%` }}
+          >
+            <span className="tnum font-semibold">t={hoverInfo.step}</span> ({hhmm(hoverInfo.step)})
+            {pbA && <span className="ml-1.5 text-sky-300">A:{pbA.burned[Math.min(hoverInfo.step, pbA.burned.length - 1)]}</span>}
+            {pbB && <span className="ml-1 text-orange-300">B:{pbB.burned[Math.min(hoverInfo.step, pbB.burned.length - 1)]}</span>}
+            {hoverInfo.event && (
+              <span className="ml-1.5 font-medium" style={{ color: hoverInfo.event.color }}>
+                · {hoverInfo.event.label}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Base track & progress */}
+        <div className="relative h-2 rounded-full bg-slate-800">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-sky-500/80 to-orange-500/90"
+            style={{ width: `${pctNow}%` }}
+          />
+          <input
+            type="range"
+            aria-label="Simulation timeline scrubber"
+            min={0}
+            max={maxFrame}
+            value={clampedFrame}
+            disabled={disabled}
+            onChange={(e) => onSeek(Number(e.target.value))}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          />
+          {/* Playhead thumb */}
+          {!disabled && (
+            <div
+              className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-orange-500 shadow"
+              style={{ left: `${pctNow}%` }}
+            />
+          )}
+        </div>
+
+        {/* Event markers row */}
+        {!disabled && (
+          <div className="relative mt-1.5 h-3">
+            {events.map((ev, i) => {
+              const leftPct = Math.max(0, Math.min(100, (ev.t / safeMax) * 100));
+              const isDot = ev.kind === "replan";
+              return (
+                <button
+                  key={`${ev.kind}-${ev.t}-${i}`}
+                  type="button"
+                  onClick={() => onSeek(Math.min(maxFrame, ev.t))}
+                  title={`${ev.label} (${hhmm(ev.t)})`}
+                  aria-label={`Jump to ${ev.label}`}
+                  className="absolute top-0 -translate-x-1/2 transition-transform hover:scale-125"
+                  style={{ left: `${leftPct}%` }}
+                >
+                  <span
+                    className={`block ${isDot ? "h-1.5 w-1.5 rounded-full" : "h-2.5 w-1.5 rounded-sm"}`}
+                    style={{ backgroundColor: ev.color }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {!disabled && events.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-1.5 rounded-sm bg-orange-400" aria-hidden="true" /> Ignition</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-1.5 rounded-sm bg-sky-400" aria-hidden="true" /> First dispatch / A contained</span>
+          <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-violet-400" aria-hidden="true" /> Replans</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-1.5 rounded-sm bg-yellow-400" aria-hidden="true" /> Wind shift</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-1.5 rounded-sm bg-teal-400" aria-hidden="true" /> B contained</span>
+        </div>
+      )}
+    </div>
+  );
+}

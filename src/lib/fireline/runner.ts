@@ -25,7 +25,7 @@ export interface Recording {
   deltas: number[][];                 // deltas[f] = flat [cell, newState, ...] to go from frame f-1 to f (frame 0 = ignition)
   track: number[][];                  // track[f] = flat per unit [y, x, statusCode, targetY, targetX]
   decisions: DecisionLog[];
-  forecasts: Array<{ t: number; b64: string; uncertainty: number }>;
+  forecasts: Array<{ t: number; b64: string; arrivalB64?: string; horizon?: number; meanNew?: number; uncertainty: number }>;
   weather: Weather[];
   units: Array<{ id: number; type: string }>;
   ignitions: number[];
@@ -101,8 +101,21 @@ export function runEpisode(opt: RunOptions): RunResult {
     if (rec && strategy.forecast && strategy.forecastVersion !== lastVersion) {
       lastVersion = strategy.forecastVersion;
       const q = new Uint8Array(N);
-      for (let i = 0; i < N; i++) q[i] = Math.round(Math.min(1, strategy.forecast.burnProb[i]) * 255);
-      rec.forecasts.push({ t, b64: Buffer.from(q).toString("base64"), uncertainty: strategy.forecast.uncertainty });
+      const arr = new Uint8Array(N);
+      const H = strategy.forecast.H;
+      for (let i = 0; i < N; i++) {
+        q[i] = Math.round(Math.min(1, strategy.forecast.burnProb[i]) * 255);
+        const a = strategy.forecast.arrival[i];
+        arr[i] = a > H ? 255 : Math.max(0, Math.min(254, Math.round(a * 10)));
+      }
+      rec.forecasts.push({
+        t,
+        b64: Buffer.from(q).toString("base64"),
+        arrivalB64: Buffer.from(arr).toString("base64"),
+        horizon: H,
+        meanNew: strategy.forecast.meanNew,
+        uncertainty: strategy.forecast.uncertainty,
+      });
     }
     const actions = t < scn.responseDelay ? [] : stepUnits(units, sim, world, strategy.priority);
     sim.applyActions(actions);
