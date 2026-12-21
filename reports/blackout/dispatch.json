@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-12-21T00:00:00Z",
+  "simulated": true,
+  "scenario": "CAL01",
+  "benchmarkNote": "PS 01 The Blackout: Wind Shift (official brief notes Synthetic benchmark only).",
+  "note": "SIMULATED counterfactual containment exercise using resources.csv (U1..U6), fitted logistic spread model, calibrated CAL01 parameters (burnDuration, speedScale), and cleaned CAL01 station-consensus weather. Ground truth calibration_truth.csv does not include firefighting actions, so these burned-area reductions are strictly simulated outputs under persistence weather forecasts inside MPC/CF.",
+  "fleetRoundingNote": "Fractional cooldown_steps (U4=2.5, U6=3.5, U3=4.5) are rounded up with Math.ceil to integer 10-minute simulator steps.",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "steps": 72,
+  "calibratedConfig": {
+    "burnDuration": 6,
+    "speedScale": -0.2
+  },
+  "fleet": [
+    {
+      "capacity_cells": 8,
+      "cells_per_step": 9,
+      "cooldown_min": 30,
+      "cooldown_steps": 3,
+      "data_col": 0,
+      "data_row": 0,
+      "engine_col": 0,
+      "engine_row": 63,
+      "speed_m_per_min": 90,
+      "start_cell": "C0000",
+      "unit_id": "U1",
+      "effective_cooldown_steps": 3
+    },
+    {
+      "capacity_cells": 10,
+      "cells_per_step": 8,
+      "cooldown_min": 40,
+      "cooldown_steps": 4,
+      "data_col": 63,
+      "data_row": 0,
+      "engine_col": 63,
+      "engine_row": 63,
+      "speed_m_per_min": 80,
+      "start_cell": "C0063",
+      "unit_id": "U2",
+      "effective_cooldown_steps": 4
+    },
+    {
+      "capacity_cells": 12,
+      "cells_per_step": 7,
+      "cooldown_min": 45,
+      "cooldown_steps": 4.5,
+      "data_col": 0,
+      "data_row": 63,
+      "engine_col": 0,
+      "engine_row": 0,
+      "speed_m_per_min": 70,
+      "start_cell": "C4032",
+      "unit_id": "U3",
+      "effective_cooldown_steps": 5
+    },
+    {
+      "capacity_cells": 6,
+      "cells_per_step": 10,
+      "cooldown_min": 25,
+      "cooldown_steps": 2.5,
+      "data_col": 63,
+      "data_row": 63,
+      "engine_col": 63,
+      "engine_row": 0,
+      "speed_m_per_min": 100,
+      "start_cell": "C4095",
+      "unit_id": "U4",
+      "effective_cooldown_steps": 3
+    },
+    {
+      "capacity_cells": 14,
+      "cells_per_step": 6,
+      "cooldown_min": 50,
+      "cooldown_steps": 5,
+      "data_col": 32,
+      "data_row": 0,
+      "engine_col": 32,
+      "engine_row": 63,
+      "speed_m_per_min": 60,
+      "start_cell": "C0032",
+      "unit_id": "U5",
+      "effective_cooldown_steps": 5
+    },
+    {
+      "capacity_cells": 9,
+      "cells_per_step": 8.5,
+      "cooldown_min": 35,
+      "cooldown_steps": 3.5,
+      "data_col": 0,
+      "data_row": 32,
+      "engine_col": 0,
+      "engine_row": 31,
+      "speed_m_per_min": 85,
+      "start_cell": "C2048",
+      "unit_id": "U6",
+      "effective_cooldown_steps": 4
+    }
+  ],
+  "delayVariants": [
+    {
+      "responseDelay": 6,
+      "rows": [
+        {
+          "strategy": "none",
+          "label": "No intervention",
+          "meanBurnedHa": 3245.9,
+          "meanSuppressedCells": 0,
+          "meanDistanceCells": 0,
+          "meanActions": 0,
+          "containedCount": 0,
+          "nSeeds": 10,
+          "reductionVsNonePct": 0
+        },
+        {
+          "strategy": "front",
+          "label": "Nearest-front greedy",
+          "meanBurnedHa": 1566.6,
+          "meanSuppressedCells": 110.4,
+          "meanDistanceCells": 322.17,
+          "meanActions": 47.3,
+          "containedCount": 3,
+          "nSeeds": 10,
+          "reductionVsNonePct": 51.7
+        },
+        {
+          "strategy": "mpc",
+          "label": "Optimised MPC",
+          "meanBurnedHa": 1392.9,
+          "meanSuppressedCells": 185.5,
+          "meanDistanceCells": 420.83,
+          "meanActions": 47,
+          "containedCount": 4,
+          "nSeeds": 10,
+          "reductionVsNonePct": 57.1
+        },
+        {
+          "strategy": "cf",
+          "label": "Counterfactual dispatch (CRN)",
+          "meanBurnedHa": 2283.1,
+          "meanSuppressedCells": 216,
+          "meanDistanceCells": 492.43,
+          "meanActions": 54.6,
+          "containedCount": 0,
+          "nSeeds": 10,
+          "reductionVsNonePct": 29.7
+        }
+      ]
+    },
+    {
+      "responseDelay": 18,
+      "rows": [
+        {
+          "strategy": "none",
+          "label": "No intervention",
+          "meanBurnedHa": 3245.9,
+          "meanSuppressedCells": 0,
+          "meanDistanceCells": 0,
+          "meanActions": 0,
+          "containedCount": 0,
+          "nSeeds": 10,
+          "reductionVsNonePct": 0
+        },
+        {
+          "strategy": "front",
+          "label": "Nearest-front greedy",
+          "meanBurnedHa": 2830.9,
+          "meanSuppressedCells": 135.8,
+          "meanDistanceCells": 266.57,
+          "meanActions": 54.8,
+          "containedCount": 0,
+          "nSeeds": 10,
+          "reductionVsNonePct": 12.8
+        },
+        {
+          "strategy": "mpc",
+          "label": "Optimised MPC",
+          "meanBurnedHa": 2734.7,
+          "meanSuppressedCells": 220.9,
+          "meanDistanceCells": 438.31,
+          "meanActions": 55.5,
+          "containedCount": 0,
+          "nSeeds": 10,
+          "reductionVsNonePct": 15.7
+        },
+        {
+          "strategy": "cf",
+          "label": "Counterfactual dispatch (CRN)",
+          "meanBurnedHa": 2833.6,
+          "meanSuppressedCells": 197.5,
+          "meanDistanceCells": 392.75,
+          "meanActions": 46.3,
+          "containedCount": 0,
+          "nSeeds": 10,
+          "reductionVsNonePct": 12.7
+        }
+      ]
+    }
+  ],
+  "runtimeMs": 123350
+}

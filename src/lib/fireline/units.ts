@@ -9,6 +9,7 @@ export interface Target { y: number; x: number; kind: "suppress" | "break"; cell
 export interface Unit {
   id: number;
   type: string;
+  label?: string;
   y: number;
   x: number;
   status: UnitStatus;
@@ -26,6 +27,46 @@ export interface Unit {
   actions: number;
   cellsTreated: number;
   lastMove: number;      // geometric cells moved in the last step (for tests)
+}
+
+export interface UnitOverride {
+  id?: number;
+  label?: string;
+  type?: string;
+  y: number;
+  x: number;
+  speed: number;
+  capacity: number;
+  reach?: number;
+  cooldownSteps: number;
+  breakFactor?: number;
+}
+
+/** Build a heterogeneous fleet with per-unit parameter overrides (default makeFleet stays unchanged). */
+export function makeFleetFromOverrides(overrides: readonly UnitOverride[]): Unit[] {
+  const base = UNIT_TYPES.engine;
+  return overrides.map((o, idx) => ({
+    id: o.id ?? idx,
+    type: o.type ?? "engine",
+    label: o.label,
+    y: o.y,
+    x: o.x,
+    status: "idle",
+    speed: o.speed,
+    capacity: o.capacity,
+    reach: o.reach ?? base.reach,
+    cooldownSteps: Math.max(1, Math.ceil(o.cooldownSteps)),
+    breakFactor: o.breakFactor ?? base.breakFactor,
+    remainingCooldown: 0,
+    target: null,
+    reason: "",
+    path: null,
+    budget: 0,
+    distance: 0,
+    actions: 0,
+    cellsTreated: 0,
+    lastMove: 0,
+  }));
 }
 
 export function makeFleet(counts: Record<string, number>, bases: Array<[number, number]>): Unit[] {
