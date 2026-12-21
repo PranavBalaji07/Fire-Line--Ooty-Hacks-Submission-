@@ -1,0 +1,361 @@
+{
+  "source": "synthetic",
+  "holdout_mode": "temporal",
+  "base_rate": 0.02139,
+  "calibration_raw": [
+    {
+      "pred": 0.02295,
+      "obs": 0.00305
+    },
+    {
+      "pred": 0.05181,
+      "obs": 0.00397
+    },
+    {
+      "pred": 0.08263,
+      "obs": 0.00458
+    },
+    {
+      "pred": 0.12208,
+      "obs": 0.00702
+    },
+    {
+      "pred": 0.1776,
+      "obs": 0.00824
+    },
+    {
+      "pred": 0.26598,
+      "obs": 0.01068
+    },
+    {
+      "pred": 0.39743,
+      "obs": 0.01862
+    },
+    {
+      "pred": 0.54239,
+      "obs": 0.02838
+    },
+    {
+      "pred": 0.67158,
+      "obs": 0.04516
+    },
+    {
+      "pred": 0.80052,
+      "obs": 0.08422
+    }
+  ],
+  "calibration_cal": [
+    {
+      "pred": 0.0029,
+      "obs": 0.00324
+    },
+    {
+      "pred": 0.00502,
+      "obs": 0.00379
+    },
+    {
+      "pred": 0.00594,
+      "obs": 0.00625
+    },
+    {
+      "pred": 0.00697,
+      "obs": 0.00769
+    },
+    {
+      "pred": 0.00893,
+      "obs": 0.00714
+    },
+    {
+      "pred": 0.01289,
+      "obs": 0.01279
+    },
+    {
+      "pred": 0.01798,
+      "obs": 0.01829
+    },
+    {
+      "pred": 0.02708,
+      "obs": 0.02892
+    },
+    {
+      "pred": 0.04144,
+      "obs": 0.04967
+    },
+    {
+      "pred": 0.06772,
+      "obs": 0.087
+    }
+  ],
+  "pr_curve": [
+    {
+      "recall": 1.0,
+      "precision": 0.0214
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.0214
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.0214
+    },
+    {
+      "recall": 1.0,
+      "precision": 0.0214
+    },
+    {
+      "recall": 0.9986,
+      "precision": 0.0219
+    },
+    {
+      "recall": 0.9986,
+      "precision": 0.0221
+    },
+    {
+      "recall": 0.9914,
+      "precision": 0.0231
+    },
+    {
+      "recall": 0.9829,
+      "precision": 0.0237
+    },
+    {
+      "recall": 0.9815,
+      "precision": 0.0241
+    },
+    {
+      "recall": 0.9615,
+      "precision": 0.0269
+    },
+    {
+      "recall": 0.9615,
+      "precision": 0.0269
+    },
+    {
+      "recall": 0.9387,
+      "precision": 0.0292
+    },
+    {
+      "recall": 0.8973,
+      "precision": 0.0335
+    },
+    {
+      "recall": 0.8887,
+      "precision": 0.0352
+    },
+    {
+      "recall": 0.8873,
+      "precision": 0.0352
+    },
+    {
+      "recall": 0.8631,
+      "precision": 0.0393
+    },
+    {
+      "recall": 0.8588,
+      "precision": 0.0395
+    },
+    {
+      "recall": 0.8459,
+      "precision": 0.0428
+    },
+    {
+      "recall": 0.8188,
+      "precision": 0.0442
+    },
+    {
+      "recall": 0.8188,
+      "precision": 0.0443
+    },
+    {
+      "recall": 0.796,
+      "precision": 0.0472
+    },
+    {
+      "recall": 0.7732,
+      "precision": 0.0495
+    },
+    {
+      "recall": 0.7718,
+      "precision": 0.0497
+    },
+    {
+      "recall": 0.7247,
+      "precision": 0.0542
+    },
+    {
+      "recall": 0.6876,
+      "precision": 0.057
+    },
+    {
+      "recall": 0.6862,
+      "precision": 0.0572
+    },
+    {
+      "recall": 0.6805,
+      "precision": 0.0578
+    },
+    {
+      "recall": 0.6805,
+      "precision": 0.0578
+    },
+    {
+      "recall": 0.6419,
+      "precision": 0.0608
+    },
+    {
+      "recall": 0.632,
+      "precision": 0.0612
+    },
+    {
+      "recall": 0.6291,
+      "precision": 0.0617
+    },
+    {
+      "recall": 0.5792,
+      "precision": 0.0694
+    },
+    {
+      "recall": 0.5792,
+      "precision": 0.0694
+    },
+    {
+      "recall": 0.5763,
+      "precision": 0.0695
+    },
+    {
+      "recall": 0.4265,
+      "precision": 0.0788
+    },
+    {
+      "recall": 0.3837,
+      "precision": 0.087
+    },
+    {
+      "recall": 0.3837,
+      "precision": 0.087
+    },
+    {
+      "recall": 0.3409,
+      "precision": 0.0888
+    },
+    {
+      "recall": 0.3409,
+      "precision": 0.0903
+    },
+    {
+      "recall": 0.3181,
+      "precision": 0.0964
+    },
+    {
+      "recall": 0.2354,
+      "precision": 0.0973
+    },
+    {
+      "recall": 0.1997,
+      "precision": 0.1055
+    },
+    {
+      "recall": 0.1384,
+      "precision": 0.1209
+    },
+    {
+      "recall": 0.1384,
+      "precision": 0.1211
+    },
+    {
+      "recall": 0.1355,
+      "precision": 0.1212
+    },
+    {
+      "recall": 0.1355,
+      "precision": 0.1213
+    },
+    {
+      "recall": 0.0599,
+      "precision": 0.121
+    },
+    {
+      "recall": 0.0528,
+      "precision": 0.1336
+    },
+    {
+      "recall": 0.0385,
+      "precision": 0.1378
+    },
+    {
+      "recall": 0.0371,
+      "precision": 0.1333
+    },
+    {
+      "recall": 0.0157,
+      "precision": 0.1375
+    },
+    {
+      "recall": 0.0143,
+      "precision": 0.1266
+    },
+    {
+      "recall": 0.0143,
+      "precision": 0.1282
+    },
+    {
+      "recall": 0.0029,
+      "precision": 0.087
+    },
+    {
+      "recall": 0.0014,
+      "precision": 0.0455
+    },
+    {
+      "recall": 0.0014,
+      "precision": 0.0476
+    },
+    {
+      "recall": 0.0014,
+      "precision": 0.05
+    },
+    {
+      "recall": 0.0,
+      "precision": 1.0
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "rh",
+      "gain": 695529.37
+    },
+    {
+      "feature": "fuel_load",
+      "gain": 317514.49
+    },
+    {
+      "feature": "wind_speed",
+      "gain": 205626.08
+    },
+    {
+      "feature": "slope",
+      "gain": 195383.29
+    },
+    {
+      "feature": "dryness",
+      "gain": 174519.55
+    },
+    {
+      "feature": "wind_slope_align",
+      "gain": 158156.22
+    },
+    {
+      "feature": "elevation",
+      "gain": 137174.17
+    },
+    {
+      "feature": "temp_c",
+      "gain": 115869.37
+    },
+    {
+      "feature": "ndvi",
+      "gain": 105237.36
+    }
+  ]
+}

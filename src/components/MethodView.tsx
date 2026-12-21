@@ -1,6 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { BarChart } from "./charts";
+import {
+  BarChart,
+  CalibrationCurveChart,
+  PrecisionRecallChart,
+  ShapBeeswarm,
+  type ModelCurvesDoc,
+  type ShapSampleDoc,
+} from "./charts";
 import type { WorldData } from "./types";
 import { Badge, Card, IconCheck, IconNext, IconTriangle, IconX, KpiCard, shortHash, Skeleton, STRATEGY_COLORS, SyntheticMark } from "./ui";
 
@@ -103,12 +110,16 @@ function Collapsible({
 export default function MethodView() {
   const [w, setW] = useState<WorldData | null>(null);
   const [metrics, setMetrics] = useState<IgnitionMetrics | null>(null);
+  const [curves, setCurves] = useState<ModelCurvesDoc | null>(null);
+  const [shapSample, setShapSample] = useState<ShapSampleDoc | null>(null);
   const [dq, setDq] = useState<DataQualityReport | null>(null);
   const [validationMd, setValidationMd] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/world?scenario=default").then((r) => r.json()).then(setW).catch(() => {});
     fetch("/api/reports/ignition_metrics.json").then((r) => (r.ok ? r.json() : null)).then(setMetrics).catch(() => {});
+    fetch("/api/reports/model_curves.json").then((r) => (r.ok ? r.json() : null)).then(setCurves).catch(() => {});
+    fetch("/api/reports/shap_sample.json").then((r) => (r.ok ? r.json() : null)).then(setShapSample).catch(() => {});
     fetch("/api/reports/data_quality.json").then((r) => (r.ok ? r.json() : null)).then(setDq).catch(() => {});
     fetch("/api/reports/validation.md").then((r) => (r.ok ? r.text() : null)).then(setValidationMd).catch(() => {});
   }, []);
@@ -130,7 +141,7 @@ export default function MethodView() {
   );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[190px_1fr]">
+    <div className="ea-enter grid gap-4 lg:grid-cols-[190px_1fr]">
       {/* On-this-page navigation */}
       <aside className="no-print hidden lg:block">
         <nav aria-label="On this page" className="fl-card sticky top-20 space-y-1 p-3 text-[13px]">
@@ -215,7 +226,7 @@ export default function MethodView() {
         >
           {dq && totals ? (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="ea-spotlight-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <KpiCard label="Rows after cleaning" value={totals.rowsAfter.toLocaleString()} accent="a" note={`from ${totals.rowsBefore.toLocaleString()}`} />
                 <KpiCard label="Missing before → after" value={`${totals.missBefore.toLocaleString()} → ${totals.missAfter.toLocaleString()}`} accent="neutral" />
                 <KpiCard label="Duplicates removed" value={totals.dupes.toLocaleString()} accent="good" />
@@ -313,7 +324,7 @@ export default function MethodView() {
 
           {metrics ? (
             <>
-              <div className="grid gap-3 md:grid-cols-3">
+              <div className="ea-spotlight-grid grid gap-3 md:grid-cols-3">
                 <KpiCard
                   label="Holdout ROC-AUC (cal.)"
                   value={(metrics.holdout_calibrated?.roc_auc ?? metrics.holdout_raw.roc_auc).toFixed(4)}
@@ -424,26 +435,58 @@ export default function MethodView() {
                 </table>
               </div>
 
-              {/* Tidy gallery with plain-language captions */}
-              <div className="grid gap-3 md:grid-cols-2">
-                {FIGURES.map((fig) => (
-                  <figure key={fig.key} className="fl-card-subtle flex flex-col gap-2 p-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12px] font-semibold text-slate-100">{fig.label}</span>
-                      {isSynthetic && <Badge tone="synthetic" className="text-[10px]">SYNTHETIC</Badge>}
-                    </div>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/api/reports/figures/${fig.key}`}
-                      alt={fig.label}
-                      className="w-full rounded-[6px] bg-white"
-                    />
-                    <figcaption className="text-[12px] leading-snug text-slate-400">
-                      {fig.caption}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
+              {/* Native interactive curves & SHAP beeswarm (from exported JSON, zero spatial IDs) */}
+              {curves && (
+                <div className="ea-spotlight-grid grid gap-4 xl:grid-cols-2">
+                  <CalibrationCurveChart curves={curves} source={source} />
+                  <PrecisionRecallChart curves={curves} source={source} />
+                </div>
+              )}
+
+              {curves && curves.feature_importance.length > 0 && (
+                <BarChart
+                  title="LightGBM feature importance (total split gain)"
+                  subtitle={`Holdout mode: ${curves.holdout_mode} · top ${curves.feature_importance.length} physical/weather features`}
+                  source={source}
+                  data={curves.feature_importance.map((f, idx) => ({
+                    id: f.feature,
+                    label: f.feature,
+                    value: f.gain,
+                    color: idx === 0 ? STRATEGY_COLORS.B : idx < 3 ? STRATEGY_COLORS.A : STRATEGY_COLORS.purple,
+                  }))}
+                  formatVal={(v) => v.toFixed(0)}
+                />
+              )}
+
+              {shapSample && (
+                <ShapBeeswarm data={shapSample} source={source} />
+              )}
+
+              {/* Saved matplotlib PNG companions (fallback / print parity) */}
+              <details open={!curves && !shapSample} className="fl-card-subtle p-3">
+                <summary className="cursor-pointer text-[12px] font-semibold text-slate-200">
+                  Saved static matplotlib figures (reports/figures/*.png)
+                </summary>
+                <div className="mt-3 grid gap-3 md:grid-cols-2">
+                  {FIGURES.map((fig) => (
+                    <figure key={fig.key} className="fl-card-subtle flex flex-col gap-2 p-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12px] font-semibold text-slate-100">{fig.label}</span>
+                        {isSynthetic && <Badge tone="synthetic" className="text-[10px]">SYNTHETIC</Badge>}
+                      </div>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/api/reports/figures/${fig.key}`}
+                        alt={fig.label}
+                        className="w-full rounded-[6px] bg-white"
+                      />
+                      <figcaption className="text-[12px] leading-snug text-slate-400">
+                        {fig.caption}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </details>
               <SyntheticMark source={source} />
             </>
           ) : (
@@ -496,7 +539,7 @@ export default function MethodView() {
             <li>Firebreak min-cut planner rarely activates because active suppression contains the fire before settlements hit <code>burnProb ≥ 0.03</code>; kept behind a flag.</li>
             <li>Domain-wide weather (no spatial wind field); off-road movement budgets rather than road-network routing; units cannot be burned over.</li>
             <li>Ensemble ablation results (persistence vs known weather) are reported candidly on the Results tab and in <code>reports/ablations.md</code>.</li>
-            <li>Only global SHAP summary plots are exported; per-cell interactive inspection therefore shows exact multiplicative physics CA factors rather than fabricated per-cell SHAP values.</li>
+            <li>Holdout SHAP values are sampled globally (<code>reports/shap_sample.json</code>, no spatial coordinates or identifiers) for the interactive beeswarm; per-cell interactive inspection shows exact multiplicative physics CA factors rather than fabricated per-cell SHAP values.</li>
           </ul>
         </Collapsible>
       </div>

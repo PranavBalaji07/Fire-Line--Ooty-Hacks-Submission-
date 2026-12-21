@@ -6,6 +6,8 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_FILES: Record<string, { file: string; contentType: string }> = {
   "ignition_metrics.json": { file: path.join("reports", "ignition_metrics.json"), contentType: "application/json" },
+  "model_curves.json": { file: path.join("reports", "model_curves.json"), contentType: "application/json" },
+  "shap_sample.json": { file: path.join("reports", "shap_sample.json"), contentType: "application/json" },
   "data_quality.json": { file: path.join("reports", "data_quality.json"), contentType: "application/json" },
   "ablations.json": { file: path.join("reports", "ablations.json"), contentType: "application/json" },
   "validation.md": { file: path.join("reports", "validation.md"), contentType: "text/markdown; charset=utf-8" },
