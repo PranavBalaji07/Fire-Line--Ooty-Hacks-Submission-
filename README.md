@@ -1,6 +1,6 @@
 #  FIRELINE — wildfire simulation & containment intelligence (Ooty Hacks 2026, Mission 01)
 
-> **DATA SOURCE STATUS: SYNTHETIC (Phase C pending)** — `data/raw/` does not yet contain the organisers' core dataset. The Python ML pipeline runs end-to-end on a synthetic 40-day × 64×64 table (`meta.source = "synthetic"`, `meta.risk_source = "model"`), and the dashboard displays a visible **SYNTHETIC DATA** badge on every page. No synthetic metric is presented as real-world performance.
+> **DATA SOURCE STATUS: `real` (PS1 The Blackout: Wind Shift organiser benchmark — official brief states "Synthetic benchmark only")** — `data/raw/blackout/` is integrated end-to-end (`bo-1` .. `bo-8`). The dashboard displays a **REAL DATA** badge on every page with the PS 01 benchmark disclosure. Earlier synthetic-pipeline results below are preserved for reproducibility and explicitly labelled synthetic.
 
 A fully offline wildfire simulation, predictive-modelling, multi-agent coordination, and statistical evaluation platform on a **64×64 grid (100 m cells, 10-minute steps)** with **no database required** (`DATABASE_URL` is optional).
 
@@ -47,7 +47,36 @@ npm run calibrate                     # synthetic recovery test (or real fit if 
 npx tsx scripts/ablations.ts 50       # ensemble (persistence vs known) + firebreak trigger diagnosis
 npm run evaluate -- 20                # 13 strategies x 5 scenarios + multi-terrain [7,11,21,42,99]
 npm run build && npm start            # dashboard at http://localhost:3000
+
+# PS1 The Blackout: Wind Shift pipeline (offline, requires data/raw/blackout/)
+# Windows: python/.venv/Scripts/python.exe python/scripts/blackout_data.py --config python/configs/blackout.yaml
+# Windows: python/.venv/Scripts/python.exe python/scripts/fit_spread_model.py
+make blackout-all                     # POSIX/make: clean, fit, orient, calibrate, obs, eval, predict, dispatch, test
+npm run blackout:orient               # north-up vs flipped orientation regression check
+npm run blackout:calibrate            # LOCO-CV global physics calibration on CAL01
+npm run blackout:obs                  # exact-match per-source observation likelihoods (CAL01)
+npm run blackout:evaluate             # 6-method CAL01 evaluation + tempering sweep
+npm run blackout:predict              # blind/CAL01 CSVs in submission/ (zero truth imports)
+npm run blackout:dispatch             # simulated 6-unit U1..U6 containment dispatch on CAL01
+npm run blackout:test                 # leakage, determinism, row-flip, sanity, CSV schema checks
 ```
+
+## PS1 The Blackout: Wind Shift verified results (`CAL01` — brief notes "Synthetic benchmark only")
+
+- **Fitted logistic spread model (`reports/blackout/spread_model_report.json`):** 12,000 deduplicated transitions across 120 scenarios, 5-fold GroupKFold by `scenario_id`: logistic `ROC-AUC 0.8322` (`Brier 0.1164`) vs LightGBM `0.8253` (`Brier 0.1181`).
+- **Orientation check (`blackout:orient`):** north-up (`engine_row = 63 - data_row`) beats flipped on `CAL01` `affected_now` (`0.9777` vs `0.9479` pooled ROC-AUC; cutoff 42: `0.9761` vs `0.9076`, cutoff 54: `0.9442` vs `0.8345`).
+- **Calibration (`reports/blackout/calibration.json`):** `burnDuration=6, speedScale=-0.2, windUncertaintyScale=1.0, obsTempering=0.05`. In-sample `meanLL=0.1638` / LOCO-CV `meanLL=0.1675` (`AUC aff/burn/n3/n6 = 0.9796/0.9159/0.8862/0.9031`).
+- **6-method `CAL01` evaluation (`reports/blackout/evaluation.md`, 300 particles, pooled 20,480 rows):**
+  - Persistence (no physics): `AUC 0.5736`, `PR 0.2001`, `Brier 0.1161`, `LL 0.9513`
+  - Thermal-only smoothing (no physics): `AUC 0.7162`, `PR 0.2972`, `Brier 0.0902`, `LL 0.3181`
+  - Physics-only (`bo-4`): `AUC 0.9349`, `PR 0.5232`, `Brier 0.0457`, `LL 0.1471`
+  - **Full assimilation (`bo-6`, `obsTempering=0.05`)**: **`AUC 0.9476`, `PR 0.5899`, `Brier 0.0416`, `LL 0.1386`** (0 fallbacks across all 15 cutoffs; 26.0 s total runtime for all 3 scenarios)
+  - Assimilation (wind uncertainty OFF): `AUC 0.9511`, `PR 0.6031`, `Brier 0.0404`, `LL 0.1346` (slightly better on `CAL01`; uncertainty stays ON for blind scenarios)
+  - Assimilation (`quality_hint` weighting): `AUC 0.9435`, `PR 0.5774`, `Brier 0.0426`, `LL 0.1429`
+- **Simulated 6-unit dispatch (`reports/blackout/dispatch.json`, `U1..U6`, 10 seeds, 72 steps):**
+  - 60-min delay (`t=6`): `none 3245.9 ha` vs `front 1566.6 ha` (-51.7%, 3/10 contained) vs **`mpc 1392.9 ha` (-57.1%, 4/10 contained)** vs `cf 2283.1 ha` (-29.7%, 0/10 contained)
+  - 180-min delay (`t=18`): `none 3245.9 ha` vs `front 2830.9 ha` (-12.8%) vs **`mpc 2734.7 ha` (-15.8%)** vs `cf 2833.6 ha` (-12.7%), all 0/10 contained
+- **Leakage & schema tests (`blackout:test`):** 5/5 passed (mutating/deleting `available_step > c` produces byte-identical forecasts; static check proves zero truth imports in `blackout_predict.ts`; CSV schema/bounds/non-burnable zeros verified for 61,440 rows in `submission/predictions_all.csv`).
 
 ## Key verified findings (synthetic data — full tables in `reports/`)
 

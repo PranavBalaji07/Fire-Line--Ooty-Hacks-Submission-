@@ -1,0 +1,114 @@
+{
+  "coef_raw": [
+    3.115671,
+    -5.166237,
+    0.045548,
+    0.122361,
+    -0.00888
+  ],
+  "coef_std": [
+    0.854017,
+    -0.662932,
+    0.78928,
+    0.84319,
+    -0.183904
+  ],
+  "coef_std_ci95": [
+    [
+      0.803607,
+      0.911126
+    ],
+    [
+      -0.707628,
+      -0.613134
+    ],
+    [
+      0.729457,
+      0.847795
+    ],
+    [
+      0.79186,
+      0.89903
+    ],
+    [
+      -0.237916,
+      -0.129084
+    ]
+  ],
+  "cv_metrics": {
+    "lgbm_imputed_moisture": {
+      "brier": 0.1181,
+      "fold_auc_mean": 0.8253,
+      "fold_auc_std": 0.0062,
+      "log_loss": 0.3769,
+      "pr_auc": 0.5655,
+      "roc_auc": 0.8253
+    },
+    "logistic_dropped_moisture": {
+      "brier": 0.1165,
+      "fold_auc_mean": 0.833,
+      "fold_auc_std": 0.0044,
+      "log_loss": 0.3709,
+      "pr_auc": 0.5771,
+      "roc_auc": 0.8328
+    },
+    "logistic_imputed_moisture": {
+      "brier": 0.1164,
+      "fold_auc_mean": 0.8323,
+      "fold_auc_std": 0.0035,
+      "log_loss": 0.3709,
+      "pr_auc": 0.5761,
+      "roc_auc": 0.8322
+    },
+    "n_missing_moisture_imputed": 300,
+    "n_rows_dropped_variant": 11700
+  },
+  "features": [
+    "fuel_density",
+    "moisture",
+    "slope_deg",
+    "wind_toward_target_ms",
+    "distance_m"
+  ],
+  "generated_at": "2026-12-21T00:00:00Z",
+  "inputs": [
+    {
+      "name": "core_reference/historical_transitions.csv",
+      "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+    }
+  ],
+  "intercept_raw": -1.154283,
+  "intercept_std": -2.009925,
+  "intercept_std_ci95": [
+    -2.080491,
+    -1.934957
+  ],
+  "means": [
+    0.524969,
+    0.275912,
+    0.066945,
+    0.017893,
+    120.616805
+  ],
+  "model_type": "logistic",
+  "n_rows": 12000,
+  "n_scenarios": 120,
+  "p_at_mean": 0.1182,
+  "positive_rate": 0.1967,
+  "schema_version": 1,
+  "selected_model": "logistic",
+  "selection_note": "Logistic CV AUC 0.8322 vs LightGBM 0.8253; logistic kept for closed-form speed & interpretability.",
+  "sign_convention": {
+    "distance_m": "100.0 cardinal, 141.42 diagonal",
+    "slope_deg": "atan((z_neighbour - z_source) / distance_m) in degrees; positive = uphill toward target",
+    "wind_toward_target_ms": "speed_ms * cos(angle between wind_toward vector and neighbour vector); wind_toward = (wind_from_deg + 180) mod 360 in north-up data frame (sin, cos)"
+  },
+  "source": "real",
+  "stds": [
+    0.274104,
+    0.12832,
+    17.328563,
+    6.890993,
+    20.70979
+  ]
+}

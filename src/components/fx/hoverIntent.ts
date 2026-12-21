@@ -163,6 +163,9 @@ export class HoverIntentController<T = string> {
 
     if (!this.isFast) {
       this.schedulePopup(key);
+    } else {
+      // Drop any stale popupTimer from a previous key so settleTimer can schedule the current key
+      this.clearTimer("p");
     }
   }
 

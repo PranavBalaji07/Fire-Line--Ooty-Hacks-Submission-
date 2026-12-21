@@ -5,8 +5,11 @@ Generated at: `2026-12-21T00:00:00Z`
 
 ## Written Problem Statement / Rubric Check
 
-No written PS1 Blackout problem statement or rubric file exists in this repository.
-Assumptions in section 3 of the integration prompt apply until the official rubric is supplied.
+Official mission brief supplied (`PS 01 | BONUS MISSION | 01 / 01`, "The Blackout: Wind Shift", Ooty Hacks 2026 / Hackhere). Key decisions resolved from the brief:
+- Brief marks the dataset **"Synthetic benchmark only."** It is exported as `source: "real"` (organiser-supplied benchmark, not the procedural generator) with explicit disclosure in every report, API response, and UI banner that the brief labels it a synthetic benchmark only.
+- All 4 mission objectives apply, including **bo-7** dynamic firefighting containment optimization with the 6-unit fleet (`core_reference/resources.csv`).
+- Strict causal cutoff enforced: at checkpoint `c`, only packets with `available_step <= c` are readable (`event_step` is measurement time; `available_step` is arrival time).
+- Core execution runs completely offline with zero external network calls or database dependency.
 
 ## File Inventory & SHA-256 Hashes
 

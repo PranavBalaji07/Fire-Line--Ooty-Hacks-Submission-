@@ -13,6 +13,13 @@
     "replays": "tsx scripts/make_replays.ts",
     "evaluate": "tsx scripts/evaluate.ts",
     "calibrate": "tsx scripts/calibrate.ts",
+    "blackout:orient": "tsx scripts/blackout_orientation_check.ts",
+    "blackout:calibrate": "tsx scripts/blackout_calibrate.ts",
+    "blackout:obs": "tsx scripts/blackout_fit_obs.ts",
+    "blackout:predict": "tsx scripts/blackout_predict.ts",
+    "blackout:evaluate": "tsx scripts/blackout_evaluate.ts",
+    "blackout:dispatch": "tsx scripts/blackout_dispatch.ts",
+    "blackout:test": "tsx scripts/blackout_test.ts",
     "all": "npm run selftest && npm run evaluate -- 50 && npm run build"
   },
   "dependencies": {

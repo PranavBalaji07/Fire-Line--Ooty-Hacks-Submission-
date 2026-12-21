@@ -9,7 +9,7 @@ import { buildWorld, type World } from "../src/lib/fireline/world";
 import { hasExportedWorld, loadWeatherSeries, loadWorld, resolveWorld } from "../src/lib/fireline/worldLoader";
 import { weatherAt, type Weather } from "../src/lib/fireline/weather";
 import { hungarian } from "../src/lib/fireline/hungarian";
-import { makeFleet, setTarget, stepUnits } from "../src/lib/fireline/units";
+import { makeFleet, makeFleetFromOverrides, setTarget, stepUnits } from "../src/lib/fireline/units";
 import { findPath } from "../src/lib/fireline/pathfinding";
 import { OptimisedMPC, makeStrategy } from "../src/lib/fireline/strategies";
 import { CounterfactualDispatch, measureCrnVarianceReduction } from "../src/lib/fireline/counterfactual";
@@ -467,6 +467,15 @@ test("HoverIntentController respects 40ms highlight, 280ms popup, fast-move supp
   assert.equal(ctrl.getState().pinnedKey, "c");
   ctrl.unpin();
   assert.equal(ctrl.getState().pinnedKey, null);
+
+  // Stale popupTimer regression: slow enter("d") followed by fast jump enter("e") must open "e" after settle
+  ctrl.pointerMove(10, 10, now);
+  ctrl.enter("d");
+  advance(50);
+  ctrl.pointerMove(420, 10, now + 50); // fast jump (> 1.5 px/ms)
+  ctrl.enter("e");
+  advance(HOVER_TIMINGS.popupMs + 150);
+  assert.equal(ctrl.getState().popupKey, "e");
   ctrl.dispose();
 });
 test("computePopoverPlacement flips and shifts cleanly near all four viewport edges", () => {
@@ -548,6 +557,19 @@ test("logistic spread model: wind toward target and uphill slope raise ignition 
   assert.ok(pNorthUphillDownwind > pSouthDownhillUpwind, `expected N(${pNorthUphillDownwind}) > S(${pSouthDownhillUpwind})`);
   const wfZero = sim.windFactors(wx(0, 0));
   assert.ok(sim.spreadProb(c, 0, wf, mf) > sim.spreadProb(c, 0, wfZero, mf), "wind toward target must raise prob");
+});
+test("makeFleetFromOverrides preserves heterogeneous unit specs and rounds fractional cooldown up", () => {
+  const fleet = makeFleetFromOverrides([
+    { label: "U3", y: 0, x: 0, speed: 7, capacity: 12, cooldownSteps: 4.5 },
+    { label: "U4", y: 0, x: 63, speed: 10, capacity: 6, cooldownSteps: 2.5 },
+  ]);
+  assert.equal(fleet.length, 2);
+  assert.equal(fleet[0].label, "U3");
+  assert.equal(fleet[0].speed, 7);
+  assert.equal(fleet[0].capacity, 12);
+  assert.equal(fleet[0].cooldownSteps, 5);
+  assert.equal(fleet[1].cooldownSteps, 3);
+  assert.equal(fleet[1].x, 63);
 });
 
 (async () => {

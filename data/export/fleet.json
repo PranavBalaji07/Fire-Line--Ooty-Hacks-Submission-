@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-12-21T00:00:00Z",
+  "source": "real",
+  "units": [
+    {
+      "capacity_cells": 8,
+      "cells_per_step": 9.0,
+      "cooldown_min": 30.0,
+      "cooldown_steps": 3.0,
+      "data_col": 0,
+      "data_row": 0,
+      "engine_col": 0,
+      "engine_row": 63,
+      "speed_m_per_min": 90.0,
+      "start_cell": "C0000",
+      "unit_id": "U1"
+    },
+    {
+      "capacity_cells": 10,
+      "cells_per_step": 8.0,
+      "cooldown_min": 40.0,
+      "cooldown_steps": 4.0,
+      "data_col": 63,
+      "data_row": 0,
+      "engine_col": 63,
+      "engine_row": 63,
+      "speed_m_per_min": 80.0,
+      "start_cell": "C0063",
+      "unit_id": "U2"
+    },
+    {
+      "capacity_cells": 12,
+      "cells_per_step": 7.0,
+      "cooldown_min": 45.0,
+      "cooldown_steps": 4.5,
+      "data_col": 0,
+      "data_row": 63,
+      "engine_col": 0,
+      "engine_row": 0,
+      "speed_m_per_min": 70.0,
+      "start_cell": "C4032",
+      "unit_id": "U3"
+    },
+    {
+      "capacity_cells": 6,
+      "cells_per_step": 10.0,
+      "cooldown_min": 25.0,
+      "cooldown_steps": 2.5,
+      "data_col": 63,
+      "data_row": 63,
+      "engine_col": 63,
+      "engine_row": 0,
+      "speed_m_per_min": 100.0,
+      "start_cell": "C4095",
+      "unit_id": "U4"
+    },
+    {
+      "capacity_cells": 14,
+      "cells_per_step": 6.0,
+      "cooldown_min": 50.0,
+      "cooldown_steps": 5.0,
+      "data_col": 32,
+      "data_row": 0,
+      "engine_col": 32,
+      "engine_row": 63,
+      "speed_m_per_min": 60.0,
+      "start_cell": "C0032",
+      "unit_id": "U5"
+    },
+    {
+      "capacity_cells": 9,
+      "cells_per_step": 8.5,
+      "cooldown_min": 35.0,
+      "cooldown_steps": 3.5,
+      "data_col": 0,
+      "data_row": 32,
+      "engine_col": 0,
+      "engine_row": 31,
+      "speed_m_per_min": 85.0,
+      "start_cell": "C2048",
+      "unit_id": "U6"
+    }
+  ]
+}

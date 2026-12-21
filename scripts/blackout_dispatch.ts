@@ -58,7 +58,7 @@ function runEpisode(
     })),
   );
 
-  const strat = makeStrategy(strategyId, { replanEvery: 6, horizon: 8, ensemble: 16 });
+  const strat = makeStrategy(strategyId);
   strat.reset(seed);
 
   let suppressedCells = 0;

@@ -2,7 +2,7 @@ PYTHON ?= python/.venv/Scripts/python.exe
 PYTEST ?= python/.venv/Scripts/pytest.exe
 RUFF ?= python/.venv/Scripts/ruff.exe
 
-.PHONY: py-setup py-synth py-train py-export py-test py-lint blackout-data data train export all
+.PHONY: py-setup py-synth py-train py-export py-test py-lint blackout-data blackout-all data train export all
 
 py-setup:
 	$(PYTHON) -m pip install -r python/requirements.txt
@@ -27,6 +27,16 @@ py-lint:
 
 blackout-data:
 	$(PYTHON) python/scripts/blackout_data.py --config python/configs/blackout.yaml
+
+blackout-all: blackout-data
+	$(PYTHON) python/scripts/fit_spread_model.py
+	npm run blackout:orient
+	npm run blackout:calibrate
+	npm run blackout:obs
+	npm run blackout:evaluate
+	npm run blackout:predict
+	npm run blackout:dispatch
+	npm run blackout:test
 
 data: py-synth
 

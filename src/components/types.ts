@@ -4,7 +4,7 @@ import type { Scenario } from "@/lib/fireline/scenarios";
 import type { StoredSummary } from "@/lib/fireline/store";
 import type { WorldMeta, WorldQuality } from "@/lib/fireline/world";
 
-export type TabId = "overview" | "sim" | "results" | "method";
+export type TabId = "overview" | "sim" | "blackout" | "results" | "method";
 export type RunStatus = "idle" | "running" | "done" | "error";
 
 export interface ForecastFrame {

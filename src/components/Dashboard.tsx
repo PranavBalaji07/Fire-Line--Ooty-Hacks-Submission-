@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import BlackoutView from "./BlackoutView";
 import CommandPalette, { type PaletteAction } from "./CommandPalette";
 import GuidedTour from "./GuidedTour";
 import MethodView from "./MethodView";
@@ -29,11 +30,12 @@ import {
 const TABS: ReadonlyArray<TabItem<TabId>> = [
   { id: "overview", label: "Overview" },
   { id: "sim", label: "Simulation" },
+  { id: "blackout", label: "Blackout" },
   { id: "results", label: "Results" },
   { id: "method", label: "Method & data" },
 ];
 
-const VALID_TABS = new Set<TabId>(["overview", "sim", "results", "method"]);
+const VALID_TABS = new Set<TabId>(["overview", "sim", "blackout", "results", "method"]);
 
 function readHashTab(): TabId {
   if (typeof window === "undefined") return "overview";
@@ -332,7 +334,7 @@ export default function Dashboard() {
                     </div>
                     <p className="text-[var(--ea-text-muted)]">
                       {isReal
-                        ? "Loaded from data/export/world.json with source = real."
+                        ? "Loaded from data/export/world.json with source = real (organiser-supplied PS 01 The Blackout benchmark; brief notes Synthetic benchmark only)."
                         : "Phase C is pending: data/raw/ has no real dataset yet. Outputs verify pipeline wiring and must not be cited as real wildfire accuracy."}
                     </p>
                     {world?.meta?.inputs && world.meta.inputs.length > 0 && (
@@ -494,6 +496,7 @@ export default function Dashboard() {
             handleRef={simHandleRef}
           />
         </div>
+        {tab === "blackout" && <BlackoutView elevation={world?.layers.elevation} fuel={world?.layers.fuel} />}
         {tab === "results" && <ResultsView />}
         {tab === "method" && <MethodView />}
       </main>
@@ -505,7 +508,7 @@ export default function Dashboard() {
           </span>
           <span className="inline-flex items-center gap-1">
             {isReal
-              ? <><IconDot size={9} /> Active dataset marked REAL DATA</>
+              ? <><IconDot size={9} /> Active dataset marked REAL DATA (PS 01 brief: synthetic benchmark only)</>
               : <><IconTriangle size={9} /> SYNTHETIC DATA active - all metrics are dry-run pipeline outputs</>}
           </span>
         </div>
