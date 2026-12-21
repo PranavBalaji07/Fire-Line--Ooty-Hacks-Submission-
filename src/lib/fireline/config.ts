@@ -56,6 +56,14 @@ export interface PhysicsParams {
   spotMax: number;
   spotIgnite: number; // probability an ember landing on unburned fuel ignites it
   riskPrior?: { gamma: number }; // hybrid ML/heuristic risk prior exponent (0 = off / bit-identical)
+  spreadModel?: "analytic" | "logistic"; // default "analytic" keeps golden tests bit-identical
+  logisticModel?: {
+    interceptRaw: number;
+    coefRaw: [number, number, number, number, number]; // [fuel, moisture, slope_deg, wind_toward_ms, distance_m]
+    speedScale?: number; // additive logit offset calibrated on CAL01
+    burnDuration?: number; // optional fixed burn duration (steps)
+    flipWindOrientation?: boolean; // ONLY for orientation-convention regression test
+  };
 }
 export const DEFAULT_PHYSICS: PhysicsParams = {
   pBase: 0.13, kWind: 0.09, kSlope: 2.2, tanClamp: 0.8, moistExt: 0.35,

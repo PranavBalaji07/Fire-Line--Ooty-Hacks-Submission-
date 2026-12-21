@@ -1,4 +1,4 @@
-import { bearingVec, DIR_BEARING, DIRS, GRID, N, PhysicsParams, STATE, angDiff } from "./config";
+import { bearingVec, CELL_M, DIR_BEARING, DIRS, DIST, GRID, N, PhysicsParams, STATE, angDiff } from "./config";
 import { hashU } from "./rng";
 import type { Weather } from "./weather";
 import type { World } from "./world";
@@ -17,16 +17,59 @@ for (let y = 0; y < GRID; y++)
       if (ny >= 0 && nx >= 0 && ny < GRID && nx < GRID) NB[(y * GRID + x) * 8 + k] = ny * GRID + nx;
     }
 
-interface Precomp { spread: Float32Array; dur: Uint8Array }
+interface Precomp { spread: Float32Array; dur: Uint8Array; isLogistic: boolean; bWind: number; speedScale: number; flipWind: boolean }
 const memo = new WeakMap<World, Map<string, Precomp>>();
+
+function sigmoid(x: number): number {
+  if (x >= 35) return 1;
+  if (x <= -35) return 0;
+  return 1 / (1 + Math.exp(-x));
+}
 
 function precompute(world: World, p: PhysicsParams): Precomp {
   let m = memo.get(world);
   if (!m) { m = new Map(); memo.set(world, m); }
+  const isLog = p.spreadModel === "logistic" && Boolean(p.logisticModel);
+  const lm = p.logisticModel;
   const gamma = p.riskPrior?.gamma ?? 0;
-  const key = JSON.stringify([p.pBase, p.kSlope, p.tanClamp, p.burnMin, p.burnPerLoad, gamma]);
+  const key = isLog
+    ? JSON.stringify(["log", lm!.interceptRaw, lm!.coefRaw, lm!.speedScale ?? 0, lm!.burnDuration ?? 0, Boolean(lm!.flipWindOrientation), p.burnMin, p.burnPerLoad])
+    : JSON.stringify([p.pBase, p.kSlope, p.tanClamp, p.burnMin, p.burnPerLoad, gamma]);
   const hit = m.get(key);
   if (hit) return hit;
+
+  if (isLog && lm) {
+    const spread = new Float32Array(N * 8).fill(-100);
+    const dur = new Uint8Array(N);
+    const [bFuel, bMoist, bSlope, bWind, bDist] = lm.coefRaw;
+    const distM = DIST.map((d) => d * CELL_M);
+    const RAD_TO_DEG = 180 / Math.PI;
+    const fixedDur = lm.burnDuration && lm.burnDuration > 0 ? Math.max(1, Math.round(lm.burnDuration)) : 0;
+    for (let y = 0; y < GRID; y++)
+      for (let x = 0; x < GRID; x++) {
+        const i = y * GRID + x;
+        dur[i] = fixedDur || Math.max(1, Math.round(p.burnMin + p.burnPerLoad * world.load[i]));
+        for (let k = 0; k < 8; k++) {
+          const ny = y + DIRS[k][0], nx = x + DIRS[k][1];
+          if (ny < 0 || nx < 0 || ny >= GRID || nx >= GRID) continue;
+          const j = ny * GRID + nx;
+          if (world.fuel[j] === 0 || world.flam[j] <= 0) continue;
+          const slopeDeg = Math.atan(world.tan[i * 8 + k]) * RAD_TO_DEG;
+          const moist = world.moisture ? world.moisture[j] : 0.25;
+          spread[i * 8 + k] =
+            lm.interceptRaw +
+            bFuel * world.load[j] +
+            bMoist * moist +
+            bSlope * slopeDeg +
+            bDist * distM[k];
+        }
+      }
+    const out: Precomp = {
+      spread, dur, isLogistic: true, bWind, speedScale: lm.speedScale ?? 0, flipWind: Boolean(lm.flipWindOrientation),
+    };
+    m.set(key, out);
+    return out;
+  }
 
   let rp: Float32Array | null = null;
   if (gamma !== 0) {
@@ -58,7 +101,7 @@ function precompute(world: World, p: PhysicsParams): Precomp {
         spread[i * 8 + k] = rp ? base * rp[j] : base;
       }
     }
-  const out = { spread, dur };
+  const out: Precomp = { spread, dur, isLogistic: false, bWind: 0, speedScale: 0, flipWind: false };
   m.set(key, out);
   return out;
 }
@@ -124,14 +167,27 @@ export class Simulator {
 
   windFactors(w: Weather = this.weather): Float32Array {
     const f = new Float32Array(8);
+    if (this.pre.isLogistic) {
+      const dirEff = this.pre.flipWind ? (180 - w.dir + 360) % 360 : w.dir;
+      for (let k = 0; k < 8; k++) {
+        f[k] = this.pre.bWind * w.speed * Math.cos((angDiff(DIR_BEARING[k], dirEff) * Math.PI) / 180);
+      }
+      return f;
+    }
     for (let k = 0; k < 8; k++) f[k] = Math.exp(this.params.kWind * w.speed * Math.cos((angDiff(DIR_BEARING[k], w.dir) * Math.PI) / 180));
     return f;
   }
   moistureFactor(w: Weather = this.weather): number {
+    if (this.pre.isLogistic) return 1;
     return Math.max(0, 1 - w.moisture / this.params.moistExt);
   }
   /** Instantaneous ignition probability of neighbour k of cell i given a burning i. */
   spreadProb(i: number, k: number, wf: Float32Array, mf: number): number {
+    if (this.pre.isLogistic) {
+      const sLog = this.pre.spread[i * 8 + k];
+      if (sLog <= -50) return 0;
+      return sigmoid(sLog + this.pre.speedScale + wf[k]);
+    }
     return Math.min(1, this.pre.spread[i * 8 + k] * mf * wf[k]);
   }
 
@@ -142,6 +198,8 @@ export class Simulator {
     const wf = this.windFactors(w);
     const mf = this.moistureFactor(w);
     const spread = this.pre.spread;
+    const isLog = this.pre.isLogistic;
+    const speedScale = this.pre.speedScale;
     const bl = this.burnList;
     touched.length = 0;
     for (let a = 0; a < bl.length; a++) {
@@ -150,7 +208,9 @@ export class Simulator {
       for (let k = 0; k < 8; k++) {
         const j = NB[i * 8 + k];
         if (j < 0 || state[j] !== STATE.UNBURNED) continue;
-        const p = Math.min(1, spread[i * 8 + k] * mf * wf[k]);
+        const p = isLog
+          ? (spread[i * 8 + k] <= -50 ? 0 : sigmoid(spread[i * 8 + k] + speedScale + wf[k]))
+          : Math.min(1, spread[i * 8 + k] * mf * wf[k]);
         if (p <= 0) continue;
         if (noIgn[j] === 1) touched.push(j);
         noIgn[j] *= 1 - p;

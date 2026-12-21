@@ -505,6 +505,51 @@ test("spread probabilities match bounds for cell-spread endpoint consistency", (
   }
 });
 
+console.log("blackout spread model");
+test("logistic spread model: wind toward target and uphill slope raise ignition probability", () => {
+  const smPath = path.resolve("data", "export", "spread_model.json");
+  if (!fs.existsSync(smPath)) return;
+  const sm = JSON.parse(fs.readFileSync(smPath, "utf-8")) as {
+    intercept_raw: number;
+    coef_raw: [number, number, number, number, number];
+  };
+  // Build small sloped world rising toward the north (lower y = higher elevation)
+  const w = flatWorld(0);
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      const i = y * GRID + x;
+      w.elevation[i] = (GRID - y) * 30;
+      w.load[i] = 0.5;
+    }
+  }
+  // Recompute tan table for uphill north
+  for (let y = 1; y < GRID - 1; y++) {
+    for (let x = 1; x < GRID - 1; x++) {
+      const i = y * GRID + x;
+      w.tan[i * 8 + 0] = 0.3;  // N uphill
+      w.tan[i * 8 + 4] = -0.3; // S downhill
+    }
+  }
+  const sim = new Simulator(
+    w,
+    {
+      ...DEFAULT_PHYSICS,
+      spreadModel: "logistic",
+      logisticModel: { interceptRaw: sm.intercept_raw, coefRaw: sm.coef_raw },
+    },
+    1,
+    wx(8, 0), // 8 m/s blowing TOWARD North (dir=0)
+  );
+  const wf = sim.windFactors(wx(8, 0));
+  const mf = sim.moistureFactor(wx(8, 0));
+  const c = 32 * GRID + 32;
+  const pNorthUphillDownwind = sim.spreadProb(c, 0, wf, mf);
+  const pSouthDownhillUpwind = sim.spreadProb(c, 4, wf, mf);
+  assert.ok(pNorthUphillDownwind > pSouthDownhillUpwind, `expected N(${pNorthUphillDownwind}) > S(${pSouthDownhillUpwind})`);
+  const wfZero = sim.windFactors(wx(0, 0));
+  assert.ok(sim.spreadProb(c, 0, wf, mf) > sim.spreadProb(c, 0, wfZero, mf), "wind toward target must raise prob");
+});
+
 (async () => {
   try {
     const gate = new ConcurrencyGate(1, 1, 50);
