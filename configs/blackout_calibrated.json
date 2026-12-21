@@ -2,7 +2,7 @@
   "burnDuration": 6,
   "speedScale": -0.2,
   "windUncertaintyScale": 1,
-  "obsTempering": 0.25,
+  "obsTempering": 0.05,
   "windStepStdDeg": 18.436,
   "windStepStdSpeed": 0.275,
   "calibratedOn": "CAL01 (single scenario; PS 01 synthetic benchmark)",
