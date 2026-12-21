@@ -167,7 +167,7 @@ html[data-reduce-effects="true"] body::before {
   display: none;
 }
 
-body > * {
+body > :not([data-portal="true"]):not(.ea-popover) {
   position: relative;
   z-index: 1;
 }
@@ -368,6 +368,9 @@ html[data-reduce-effects="true"] *::after {
   animation: ea-pop-in 160ms var(--ease-decel) both;
 }
 .ea-popover {
+  position: fixed;
+  top: 0;
+  left: 0;
   border-radius: 12px;
   border: 1px solid var(--ea-border-strong);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 32%), rgba(12, 15, 24, 0.94);

@@ -440,15 +440,14 @@ test("HoverIntentController respects 40ms highlight, 280ms popup, fast-move supp
   advance(HOVER_TIMINGS.leaveGraceMs + 5);
   assert.equal(ctrl.getState().popupKey, null);
 
-  // Fast pointer (> 1.5 px/ms) suppresses popup opening until slowing down
+  // Fast pointer (> 1.5 px/ms) suppresses popup opening until slowing/settling (90 ms settle + 280 ms popup)
   ctrl.pointerMove(0, 0, now);
   ctrl.pointerMove(400, 0, now + 100); // 4 px/ms
   ctrl.enter("c");
-  advance(400);
+  advance(HOVER_TIMINGS.popupMs); // 280 ms: still suppressed because fast-move needed 90 ms settle first
   assert.equal(ctrl.getState().highlightKey, "c");
   assert.equal(ctrl.getState().popupKey, null);
-  ctrl.pointerMove(401, 0, now + 50); // slows to 0.02 px/ms
-  advance(HOVER_TIMINGS.popupMs + 5);
+  advance(120); // 400 ms total > 90 ms settle + 280 ms popup: opens once pointer has settled
   assert.equal(ctrl.getState().popupKey, "c");
 
   // Pin survives forceCloseHover

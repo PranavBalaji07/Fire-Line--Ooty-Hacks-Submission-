@@ -107,8 +107,9 @@ export function HoverPopover({
     <>
       {showConnector && !pinned && (
         <svg
+          data-portal="true"
           className="pointer-events-none fixed inset-0 h-full w-full"
-          style={{ zIndex: "calc(var(--z-popover) - 1)" }}
+          style={{ position: "fixed", inset: 0, zIndex: "calc(var(--z-popover) - 1)" }}
           aria-hidden="true"
         >
           <line
@@ -126,63 +127,67 @@ export function HoverPopover({
       <div
         ref={popRef}
         id={id}
+        data-portal="true"
         role={pinned ? "dialog" : "tooltip"}
         aria-modal={pinned ? false : undefined}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
-        className={`ea-popover ea-pop-enter fixed top-0 left-0 text-[12px] leading-snug text-[var(--ea-text)] ${
-          pinned ? "pointer-events-auto" : "pointer-events-auto"
-        }`}
+        className="ea-popover pointer-events-auto text-[12px] leading-snug text-[var(--ea-text)]"
         style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
           width,
           zIndex: pinned ? "calc(var(--z-popover) + 1)" : "var(--z-popover)",
           transform: `translate3d(${px}px, ${py}px, 0)`,
           transition: pinned ? undefined : "transform 130ms cubic-bezier(0.2, 0, 0, 1)",
         }}
       >
-        {!pinned && (
-          <span
-            aria-hidden="true"
-            className="absolute h-2.5 w-2.5 rotate-45 bg-[#0e121c]"
-            style={arrowStyle}
-          />
-        )}
-        {(title || pinned) && (
-          <div
-            className={`flex items-center justify-between gap-2 border-b border-white/10 px-3 py-1.5 ${
-              pinned ? "cursor-grab active:cursor-grabbing" : ""
-            }`}
-            onPointerDown={
-              pinned
-                ? (e) => {
-                    if ((e.target as HTMLElement).closest("button")) return;
-                    dragRef.current = {
-                      startX: e.clientX,
-                      startY: e.clientY,
-                      ox: dragOffset.x,
-                      oy: dragOffset.y,
-                    };
-                  }
-                : undefined
-            }
-          >
-            <div className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] font-semibold text-slate-100">
-              {pinned && <IconPin size={11} className="shrink-0 text-[#f26a2e]" />}
-              <span className="truncate">{title}</span>
+        <div className="ea-pop-enter">
+          {!pinned && (
+            <span
+              aria-hidden="true"
+              className="absolute h-2.5 w-2.5 rotate-45 bg-[#0e121c]"
+              style={arrowStyle}
+            />
+          )}
+          {(title || pinned) && (
+            <div
+              className={`flex items-center justify-between gap-2 border-b border-white/10 px-3 py-1.5 ${
+                pinned ? "cursor-grab active:cursor-grabbing" : ""
+              }`}
+              onPointerDown={
+                pinned
+                  ? (e) => {
+                      if ((e.target as HTMLElement).closest("button")) return;
+                      dragRef.current = {
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        ox: dragOffset.x,
+                        oy: dragOffset.y,
+                      };
+                    }
+                  : undefined
+              }
+            >
+              <div className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] font-semibold text-slate-100">
+                {pinned && <IconPin size={11} className="shrink-0 text-[#f26a2e]" />}
+                <span className="truncate">{title}</span>
+              </div>
+              {pinned && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close pinned popover"
+                  className="inline-flex h-5 w-5 items-center justify-center rounded border border-white/15 text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <IconX size={11} />
+                </button>
+              )}
             </div>
-            {pinned && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close pinned popover"
-                className="inline-flex h-5 w-5 items-center justify-center rounded border border-white/15 text-slate-300 hover:bg-white/10 hover:text-white"
-              >
-                <IconX size={11} />
-              </button>
-            )}
-          </div>
-        )}
-        <div className="px-3 py-2">{children}</div>
+          )}
+          <div className="px-3 py-2">{children}</div>
+        </div>
       </div>
     </>,
     document.body,

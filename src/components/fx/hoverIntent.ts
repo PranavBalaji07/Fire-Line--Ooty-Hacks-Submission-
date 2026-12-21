@@ -46,6 +46,7 @@ export class HoverIntentController<T = string> {
   private highlightTimer: number | null = null;
   private popupTimer: number | null = null;
   private leaveTimer: number | null = null;
+  private settleTimer: number | null = null;
   private pendingKey: T | null = null;
   private insidePopup = false;
   private lastX = 0;
@@ -73,7 +74,7 @@ export class HoverIntentController<T = string> {
     this.listeners.forEach((fn) => fn(this.state));
   }
 
-  private clearTimer(which: "h" | "p" | "l") {
+  private clearTimer(which: "h" | "p" | "l" | "s") {
     if (which === "h" && this.highlightTimer !== null) {
       this.timers.clearTimeout(this.highlightTimer);
       this.highlightTimer = null;
@@ -83,6 +84,9 @@ export class HoverIntentController<T = string> {
     } else if (which === "l" && this.leaveTimer !== null) {
       this.timers.clearTimeout(this.leaveTimer);
       this.leaveTimer = null;
+    } else if (which === "s" && this.settleTimer !== null) {
+      this.timers.clearTimeout(this.settleTimer);
+      this.settleTimer = null;
     }
   }
 
@@ -106,8 +110,17 @@ export class HoverIntentController<T = string> {
     this.lastTs = ts;
     this.hasPointer = true;
 
-    // If pointer slowed down while waiting over a pending key, schedule popup
-    if (!this.isFast && this.pendingKey !== null && this.state.popupKey !== this.pendingKey && this.popupTimer === null) {
+    // Reset fast-pointer suppression automatically once pointer stops moving for 90 ms
+    this.clearTimer("s");
+    if (this.isFast) {
+      this.settleTimer = this.timers.setTimeout(() => {
+        this.settleTimer = null;
+        this.isFast = false;
+        if (this.pendingKey !== null && this.state.popupKey !== this.pendingKey && this.popupTimer === null) {
+          this.schedulePopup(this.pendingKey);
+        }
+      }, 90);
+    } else if (this.pendingKey !== null && this.state.popupKey !== this.pendingKey && this.popupTimer === null) {
       this.schedulePopup(this.pendingKey);
     }
     return this.isFast;
@@ -197,6 +210,7 @@ export class HoverIntentController<T = string> {
     this.clearTimer("h");
     this.clearTimer("p");
     this.clearTimer("l");
+    this.clearTimer("s");
     this.pendingKey = null;
     this.insidePopup = false;
     if (this.state.highlightKey !== null || this.state.popupKey !== null) {
