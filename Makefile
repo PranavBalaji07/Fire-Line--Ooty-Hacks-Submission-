@@ -2,7 +2,7 @@ PYTHON ?= python/.venv/Scripts/python.exe
 PYTEST ?= python/.venv/Scripts/pytest.exe
 RUFF ?= python/.venv/Scripts/ruff.exe
 
-.PHONY: py-setup py-synth py-train py-export py-test py-lint data train export all
+.PHONY: py-setup py-synth py-train py-export py-test py-lint blackout-data data train export all
 
 py-setup:
 	$(PYTHON) -m pip install -r python/requirements.txt
@@ -24,6 +24,9 @@ py-test:
 
 py-lint:
 	$(RUFF) check python/fireline_data python/tests
+
+blackout-data:
+	$(PYTHON) python/scripts/blackout_data.py --config python/configs/blackout.yaml
 
 data: py-synth
 

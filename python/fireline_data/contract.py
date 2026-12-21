@@ -97,6 +97,16 @@ def validate_world_contract(doc: dict[str, Any]) -> list[str]:
             elif name == "value" and any(v < 0.0 for v in arr):
                 errs.append("layers.value must be non-negative")
 
+        # Optional layer introduced for real datasets with static fuel moisture
+        if "fuel_moisture" in layers:
+            fm = layers["fuel_moisture"]
+            if not isinstance(fm, list) or len(fm) != N_CELLS:
+                errs.append(f"layers.fuel_moisture must have length {N_CELLS}")
+            elif not all(_is_finite_num(v) for v in fm):
+                errs.append("layers.fuel_moisture contains non-finite values")
+            elif any(v < 0.0 or v > 1.0 for v in fm):
+                errs.append("layers.fuel_moisture values must be in [0, 1]")
+
     fuel_names = doc.get("fuel_names")
     if fuel_names != FUEL_NAMES:
         errs.append(f"fuel_names must equal {FUEL_NAMES}")

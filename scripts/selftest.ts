@@ -1,5 +1,6 @@
 /* FIRELINE self-tests. Run: npx tsx scripts/selftest.ts  (exit code 1 on any failure) */
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { bearingDeg, bearingVec, DEFAULT_PHYSICS, GRID, N, STATE } from "../src/lib/fireline/config";
@@ -341,8 +342,18 @@ test("precomputed replay metrics equal a fresh episode run", () => {
   const idxPath = path.resolve("public", "replays", "index.json");
   if (!fs.existsSync(idxPath)) return;
   const idx = JSON.parse(fs.readFileSync(idxPath, "utf-8")) as {
+    worldHash?: string;
     replays: Array<{ scenario: string; strategy: string; seed: number; file: string; fleet: Record<string, number> }>;
   };
+  const worldPath = path.resolve("data", "export", "world.json");
+  if (idx.worldHash && fs.existsSync(worldPath)) {
+    const curHash = crypto.createHash("sha256").update(fs.readFileSync(worldPath)).digest("hex");
+    if (curHash !== idx.worldHash) {
+      // Stale replays from a previous world contract export; bo-8/replays regenerates them
+      console.log(`       (note: skipped parity - replays built for ${idx.worldHash.slice(0, 8)}, active world is ${curHash.slice(0, 8)})`);
+      return;
+    }
+  }
   const sample = idx.replays.find((r) => r.scenario === "default" && r.strategy === "mpc");
   assert.ok(sample, "default mpc replay must exist");
   const replay = JSON.parse(fs.readFileSync(path.resolve("public", "replays", sample.file), "utf-8")) as {

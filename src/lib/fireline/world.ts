@@ -46,6 +46,7 @@ export interface World {
   settlements: Array<[number, number, number]>; // y, x, radius
   quality: WorldQuality;
   meta?: WorldMeta;
+  moisture?: Float32Array;   // optional static fuel moisture layer, 0..1
 }
 export interface WorldQuality {
   layers: Array<{ name: string; unit: string; min: number; max: number; nan: number }>;
@@ -61,6 +62,7 @@ export interface WorldContractDoc {
     elevation: number[];
     fuel_type: number[];
     fuel_load: number[];
+    fuel_moisture?: number[];
     flammability: number[];
     value: number[];
     risk: number[];
@@ -236,6 +238,14 @@ export function buildWorldFromContract(doc: WorldContractDoc, seed = 0): World {
   const valArr = checkArr("value", L.value);
   const riskArr = checkArr("risk", L.risk);
   checkArr("non_burnable", L.non_burnable);
+  let moisture: Float32Array | undefined;
+  if (L.fuel_moisture !== undefined) {
+    const fmArr = checkArr("fuel_moisture", L.fuel_moisture);
+    for (let i = 0; i < N; i++) {
+      if (fmArr[i] < 0 || fmArr[i] > 1) throw new Error(`layers.fuel_moisture[${i}]=${fmArr[i]} out of [0,1]`);
+    }
+    moisture = Float32Array.from(fmArr);
+  }
 
   for (let i = 0; i < N; i++) {
     const ft = fuelArr[i];
@@ -256,6 +266,7 @@ export function buildWorldFromContract(doc: WorldContractDoc, seed = 0): World {
   const world: World = {
     seed,
     elevation, slope, aspect, fuel, load, flam, value, risk, tan,
+    moisture,
     bases: doc.bases.map(([y, x]) => [y, x]),
     settlements: (doc.settlements ?? []).map(([y, x, r]) => [y, x, r]),
     quality: { layers: [], nonBurnableFrac: 0, fuelCounts: [], checks: [], datasets: doc.quality?.datasets ?? [] },

@@ -1,0 +1,52 @@
+seed: 42
+raw_dir: data/raw/blackout
+export_dir: data/export
+blackout_export_dir: data/export/blackout
+report_dir: reports/blackout
+docs_dir: docs
+generated_at: "2026-12-21T00:00:00Z"
+region: "PS1 The Blackout: Wind Shift (6.4 km x 6.4 km)"
+bbox_wgs84: [76.64, 11.38, 76.704, 11.444]
+
+grid:
+  size: 64
+  cell_m: 100
+  dt_min: 10
+  flip_rows_to_engine: true  # data y increases northward; engine y=0 is north edge
+
+cleaning:
+  sentinel_value: -999.0
+  ft_to_m: 0.3048
+  kmh_to_ms: 0.2777777777777778
+  max_valid_wind_ms: 40.0
+  valid_wind_dir_min: 0.0
+  valid_wind_dir_max_excl: 360.0
+  valid_rh_min: 0.0
+  valid_rh_max: 100.0
+  valid_thermal_frac_min: 0.0
+  valid_thermal_frac_max: 1.0
+  valid_thermal_pct_max: 100.0
+
+fuel_mapping:
+  rock: 0
+  grass: 1
+  shrub: 2
+  forest: 3
+  settlement: 4
+
+flammability_by_cover:
+  rock: 0.0
+  grass: 1.0
+  shrub: 0.85
+  forest: 0.65
+  settlement: 0.50
+
+# Transparent heuristic risk score (used until a cell-level ML ignition table exists)
+# risk = clamp(w_flam * flammability + w_load * fuel_load + w_dry * (1 - fuel_moisture) + w_slope * slope_norm, 0, 1)
+# Non-burnable (rock) cells are forced to 0.0.
+risk_heuristic:
+  w_flam: 0.35
+  w_load: 0.25
+  w_dry: 0.25
+  w_slope: 0.15
+  slope_norm_deg: 45.0
