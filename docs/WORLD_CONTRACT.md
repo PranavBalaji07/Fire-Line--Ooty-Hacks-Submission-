@@ -36,6 +36,7 @@ All contract files are written deterministically into `data/export/`.
     "elevation": [/* 4096 floats, m */],
     "fuel_type": [/* 4096 ints in 0..4 */],
     "fuel_load": [/* 4096 floats in 0..1 */],
+    "fuel_moisture": [/* optional: 4096 floats in 0..1 */],
     "flammability": [/* 4096 floats in 0..1 */],
     "value": [/* 4096 non-negative floats */],
     "risk": [/* 4096 floats in 0..1 */],
@@ -104,6 +105,13 @@ Created only when real historical fire footprints exist:
   }
 ]
 ```
+
+## Optional PS1 Blackout Extensions
+
+- `layers.fuel_moisture` (optional): static fuel moisture fraction `[0, 1]`, length 4096, engine row order (`engine_row = 63 - data_row` when flipping north-up Cartesian inputs). Validated in both `python/fireline_data/contract.py` and `src/lib/fireline/world.ts`.
+- `data/export/spread_model.json`: fitted logistic spread coefficients (`intercept_raw`, `coef_raw` for `[fuel_density, moisture, slope_deg, wind_toward_target_ms, distance_m]`), feature means/stds, 5-fold GroupKFold CV metrics, sign convention, and SHA-256 input hash.
+- `data/export/fleet.json`: heterogeneous firefighting units (`U1..U6`) converted from `resources.csv` (`cells_per_step = speed_m_per_min * 10 / 100`, `cooldown_steps = cooldown_min / 10`, start cells mapped to engine row order).
+- `data/export/blackout/<scenario>/{thermal,weather}.json`: cleaned immutable-copy sensor and weather packets preserving `event_step`, `available_step`, normalised values, and boolean cleaning flags. Kept local (not required for default web app startup).
 
 ## Validation
 

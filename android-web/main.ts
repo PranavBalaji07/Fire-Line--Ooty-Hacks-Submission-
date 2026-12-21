@@ -54,6 +54,8 @@ interface BoSummaryDoc {
 }
 
 interface SummaryDoc {
+  source?: "real" | "synthetic";
+  riskSource?: "model" | "heuristic";
   nSeeds?: number;
   scenarios?: Array<{
     scenario: string;
@@ -388,6 +390,17 @@ function renderBlackoutTables() {
 }
 
 function renderResults(sum: SummaryDoc | null) {
+  const rb = el("results-source-badge");
+  const rn = el("results-source-note");
+  if (sum?.source === "real") {
+    rb.textContent = "REAL DATA (brief: synthetic benchmark)";
+    rb.className = "badge badge-real";
+    rn.textContent = `Loaded from reports/summary.json evaluated on the active PS1 Blackout world (source=real, risk=${sum.riskSource ?? "heuristic"}, n=${sum.nSeeds ?? "?"} seeds). Official PS 01 brief notes Synthetic benchmark only.`;
+  } else {
+    rb.textContent = "SYNTHETIC DATA";
+    rb.className = "badge badge-warn";
+    rn.textContent = "Loaded from reports/summary.json generated on synthetic terrain.";
+  }
   if (!sum?.scenarios?.length) {
     el("res-table").innerHTML = "<p class='small muted'>No summary.json bundled.</p>";
     return;

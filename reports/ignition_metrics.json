@@ -1,4 +1,6 @@
 {
+  "source": "synthetic",
+  "note": "Phase A synthetic dry-run only; PS1 Blackout has no cell-level daily ignition labels (active risk_source is heuristic).",
   "holdout_mode": "temporal",
   "n_features": 9,
   "features": [

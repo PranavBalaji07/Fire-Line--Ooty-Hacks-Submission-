@@ -19,6 +19,7 @@
     "blackout:predict": "tsx scripts/blackout_predict.ts",
     "blackout:evaluate": "tsx scripts/blackout_evaluate.ts",
     "blackout:dispatch": "tsx scripts/blackout_dispatch.ts",
+    "blackout:ignitions": "tsx scripts/blackout_ignition_robustness.ts",
     "blackout:test": "tsx scripts/blackout_test.ts",
     "android:web": "tsx scripts/build_android_web.ts",
     "package:portable": "powershell -ExecutionPolicy Bypass -File scripts/package_portable.ps1 -IncludeNode",

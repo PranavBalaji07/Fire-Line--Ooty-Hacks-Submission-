@@ -1,17 +1,417 @@
 {
-  "source": "synthetic",
-  "generated_at": "2024-02-09T00:00:00Z",
+  "cal01_cutoff_counts": [
+    {
+      "affected_now": 170,
+      "burning_now": 94,
+      "cutoff_step": 18,
+      "new_affected_3": 73,
+      "new_affected_6": 172
+    },
+    {
+      "affected_now": 569,
+      "burning_now": 209,
+      "cutoff_step": 30,
+      "new_affected_3": 127,
+      "new_affected_6": 275
+    },
+    {
+      "affected_now": 1211,
+      "burning_now": 338,
+      "cutoff_step": 42,
+      "new_affected_3": 229,
+      "new_affected_6": 415
+    },
+    {
+      "affected_now": 2060,
+      "burning_now": 404,
+      "cutoff_step": 54,
+      "new_affected_3": 226,
+      "new_affected_6": 422
+    },
+    {
+      "affected_now": 2920,
+      "burning_now": 398,
+      "cutoff_step": 66,
+      "new_affected_3": 242,
+      "new_affected_6": 409
+    }
+  ],
+  "dataset": "PS1 The Blackout: Wind Shift",
   "datasets": [
     {
-      "name": "training_table.parquet",
-      "rows_before": 163840,
-      "rows_after": 163840,
-      "missing_before": 3281,
-      "missing_after": 3281,
-      "duplicates_removed": 0,
+      "details": {
+        "dup_cells": 90,
+        "elevation_m_max": 2343.32,
+        "elevation_m_min": 1482.14,
+        "ft_rows_raw": 186,
+        "ft_rows_unique": 180,
+        "fuel_density_sentinel_raw": 71,
+        "fuel_density_sentinel_unique": 70,
+        "fuel_moisture_missing_raw": 134,
+        "fuel_moisture_missing_unique": 130,
+        "rock_rows_raw": 213,
+        "rock_unique_cells": 206
+      },
+      "duplicates_removed": 90,
+      "missing_after": 0,
+      "missing_before": 205,
+      "name": "core_reference/terrain.csv",
+      "outliers_flagged": 70,
+      "rows_after": 4096,
+      "rows_before": 4186,
+      "values_imputed": 200
+    },
+    {
+      "details": {
+        "kmh_rows_raw": 815,
+        "missing_wind_speed_deduped": 75,
+        "missing_wind_speed_raw": 75,
+        "ms_rows_raw": 756
+      },
+      "duplicates_removed": 35,
+      "missing_after": 0,
+      "missing_before": 75,
+      "name": "core_reference/weather.csv",
       "outliers_flagged": 0,
-      "values_imputed": 0,
-      "note": "Synthetic dry-run table (2% NaN injected in rh; imputed inside pipeline baseline/cube)."
+      "rows_after": 1536,
+      "rows_before": 1571,
+      "values_imputed": 75
+    },
+    {
+      "details": {
+        "missing_moisture_deduped": 300,
+        "missing_moisture_raw": 303,
+        "moisture_median_used": 0.277,
+        "positive_rate": 0.1967,
+        "unique_scenarios": 120
+      },
+      "duplicates_removed": 120,
+      "missing_after": 0,
+      "missing_before": 303,
+      "name": "core_reference/historical_transitions.csv",
+      "outliers_flagged": 0,
+      "rows_after": 12000,
+      "rows_before": 12120,
+      "values_imputed": 300
+    },
+    {
+      "details": {
+        "any_field_bad_deduped": 1113,
+        "any_field_bad_raw": 1170,
+        "dir_ge360_raw": 90,
+        "dir_neg_non_sentinel_raw": 46,
+        "kmh_rows_raw": 2063,
+        "latency_max": 12,
+        "latency_median": 1.0,
+        "latency_p90": 5.0,
+        "ms_rows_raw": 2024,
+        "rh_gt100_raw": 56,
+        "rh_neg_non_sentinel_raw": 41,
+        "sentinel_dir_raw": 58,
+        "sentinel_rh_raw": 63,
+        "sentinel_speed_raw": 54,
+        "sentinel_temp_raw": 59,
+        "speed_neg_non_sentinel_raw": 45,
+        "speed_spikes_gt40_raw": 82
+      },
+      "duplicates_removed": 171,
+      "missing_after": 1257,
+      "missing_before": 721,
+      "name": "weather_packets.csv",
+      "outliers_flagged": 572,
+      "rows_after": 3916,
+      "rows_before": 4087,
+      "values_imputed": 0
+    },
+    {
+      "details": {
+        "dropped_corrupt_deduped": 5012,
+        "fraction_rows_raw": 32755,
+        "latency_max": 12,
+        "latency_median": 2.0,
+        "latency_p90": 6.0,
+        "nan_raw": 1977,
+        "other_negative_raw": 364,
+        "over_range_fraction_raw": 349,
+        "over_range_pct_raw": 353,
+        "pct_rows_raw": 27778,
+        "sentinel_raw": 2102
+      },
+      "duplicates_removed": 1354,
+      "missing_after": 0,
+      "missing_before": 4079,
+      "name": "thermal_packets.csv",
+      "outliers_flagged": 3089,
+      "rows_after": 54167,
+      "rows_before": 60533,
+      "values_imputed": 0
+    },
+    {
+      "details": {
+        "units": 6
+      },
+      "duplicates_removed": 0,
+      "missing_after": 0,
+      "missing_before": 0,
+      "name": "core_reference/resources.csv",
+      "outliers_flagged": 0,
+      "rows_after": 6,
+      "rows_before": 6,
+      "values_imputed": 0
     }
-  ]
+  ],
+  "generated_at": "2026-12-21T00:00:00Z",
+  "inputs": [
+    {
+      "name": "calibration_truth.csv",
+      "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
+    },
+    {
+      "name": "checkpoints.csv",
+      "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+    },
+    {
+      "name": "core_reference/historical_transitions.csv",
+      "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+    },
+    {
+      "name": "core_reference/resources.csv",
+      "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+    },
+    {
+      "name": "core_reference/terrain.csv",
+      "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+    },
+    {
+      "name": "core_reference/weather.csv",
+      "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+    },
+    {
+      "name": "scenario_catalog.csv",
+      "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+    },
+    {
+      "name": "sensor_sources.csv",
+      "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+    },
+    {
+      "name": "thermal_packets.csv",
+      "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+    },
+    {
+      "name": "weather_packets.csv",
+      "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
+    }
+  ],
+  "source": "real",
+  "stats_raw": {
+    "core_weather": {
+      "details": {
+        "kmh_rows_raw": 815,
+        "missing_wind_speed_deduped": 75,
+        "missing_wind_speed_raw": 75,
+        "ms_rows_raw": 756
+      },
+      "duplicates_removed": 35,
+      "missing_after": 0,
+      "missing_before": 75,
+      "name": "core_reference/weather.csv",
+      "outliers_flagged": 0,
+      "rows_after": 1536,
+      "rows_before": 1571,
+      "values_imputed": 75
+    },
+    "historical_transitions": {
+      "details": {
+        "missing_moisture_deduped": 300,
+        "missing_moisture_raw": 303,
+        "moisture_median_used": 0.277,
+        "positive_rate": 0.1967,
+        "unique_scenarios": 120
+      },
+      "duplicates_removed": 120,
+      "missing_after": 0,
+      "missing_before": 303,
+      "name": "core_reference/historical_transitions.csv",
+      "outliers_flagged": 0,
+      "rows_after": 12000,
+      "rows_before": 12120,
+      "values_imputed": 300
+    },
+    "resources": {
+      "details": {
+        "units": 6
+      },
+      "duplicates_removed": 0,
+      "missing_after": 0,
+      "missing_before": 0,
+      "name": "core_reference/resources.csv",
+      "outliers_flagged": 0,
+      "rows_after": 6,
+      "rows_before": 6,
+      "values_imputed": 0
+    },
+    "terrain": {
+      "details": {
+        "dup_cells": 90,
+        "elevation_m_max": 2343.32,
+        "elevation_m_min": 1482.14,
+        "ft_rows_raw": 186,
+        "ft_rows_unique": 180,
+        "fuel_density_sentinel_raw": 71,
+        "fuel_density_sentinel_unique": 70,
+        "fuel_moisture_missing_raw": 134,
+        "fuel_moisture_missing_unique": 130,
+        "rock_rows_raw": 213,
+        "rock_unique_cells": 206
+      },
+      "duplicates_removed": 90,
+      "missing_after": 0,
+      "missing_before": 205,
+      "name": "core_reference/terrain.csv",
+      "outliers_flagged": 70,
+      "rows_after": 4096,
+      "rows_before": 4186,
+      "values_imputed": 200
+    },
+    "thermal_packets": {
+      "details": {
+        "dropped_corrupt_deduped": 5012,
+        "fraction_rows_raw": 32755,
+        "latency_max": 12,
+        "latency_median": 2.0,
+        "latency_p90": 6.0,
+        "nan_raw": 1977,
+        "other_negative_raw": 364,
+        "over_range_fraction_raw": 349,
+        "over_range_pct_raw": 353,
+        "pct_rows_raw": 27778,
+        "sentinel_raw": 2102
+      },
+      "duplicates_removed": 1354,
+      "missing_after": 0,
+      "missing_before": 4079,
+      "name": "thermal_packets.csv",
+      "outliers_flagged": 3089,
+      "rows_after": 54167,
+      "rows_before": 60533,
+      "values_imputed": 0
+    },
+    "weather_packets": {
+      "details": {
+        "any_field_bad_deduped": 1113,
+        "any_field_bad_raw": 1170,
+        "dir_ge360_raw": 90,
+        "dir_neg_non_sentinel_raw": 46,
+        "kmh_rows_raw": 2063,
+        "latency_max": 12,
+        "latency_median": 1.0,
+        "latency_p90": 5.0,
+        "ms_rows_raw": 2024,
+        "rh_gt100_raw": 56,
+        "rh_neg_non_sentinel_raw": 41,
+        "sentinel_dir_raw": 58,
+        "sentinel_rh_raw": 63,
+        "sentinel_speed_raw": 54,
+        "sentinel_temp_raw": 59,
+        "speed_neg_non_sentinel_raw": 45,
+        "speed_spikes_gt40_raw": 82
+      },
+      "duplicates_removed": 171,
+      "missing_after": 1257,
+      "missing_before": 721,
+      "name": "weather_packets.csv",
+      "outliers_flagged": 572,
+      "rows_after": 3916,
+      "rows_before": 4087,
+      "values_imputed": 0
+    }
+  },
+  "truth_consistency": {
+    "affected_always_burnable_ok": true,
+    "burnable_matches_non_rock_ok": true,
+    "burning_le_affected_ok": true,
+    "cutoffs": [
+      18,
+      30,
+      42,
+      54,
+      66
+    ],
+    "new3_le_new6_ok": true,
+    "new_never_already_affected_ok": true,
+    "rows": 20480,
+    "total_burnable_cells": 3890
+  },
+  "wind_summary": {
+    "BLIND01": {
+      "dir_max_deg": 356.3,
+      "dir_min_deg": 0.3,
+      "n_packets_deduped": 1300,
+      "phases": {
+        "early_0_17": {
+          "circ_mean_from_deg": 76.6,
+          "median_speed_ms": 6.99,
+          "n_dir": 313
+        },
+        "late_54_72": {
+          "circ_mean_from_deg": 148.3,
+          "median_speed_ms": 7.71,
+          "n_dir": 379
+        },
+        "mid_24_47": {
+          "circ_mean_from_deg": 240.5,
+          "median_speed_ms": 9.65,
+          "n_dir": 317
+        }
+      },
+      "speed_median_ms": 8.08
+    },
+    "BLIND02": {
+      "dir_max_deg": 359.4,
+      "dir_min_deg": 0.1,
+      "n_packets_deduped": 1302,
+      "phases": {
+        "early_0_17": {
+          "circ_mean_from_deg": 75.4,
+          "median_speed_ms": 7.16,
+          "n_dir": 309
+        },
+        "late_54_72": {
+          "circ_mean_from_deg": 171.7,
+          "median_speed_ms": 7.81,
+          "n_dir": 386
+        },
+        "mid_24_47": {
+          "circ_mean_from_deg": 318.9,
+          "median_speed_ms": 9.8,
+          "n_dir": 322
+        }
+      },
+      "speed_median_ms": 8.25
+    },
+    "CAL01": {
+      "dir_max_deg": 359.0,
+      "dir_min_deg": 1.1,
+      "n_packets_deduped": 1314,
+      "phases": {
+        "early_0_17": {
+          "circ_mean_from_deg": 72.8,
+          "median_speed_ms": 6.87,
+          "n_dir": 325
+        },
+        "late_54_72": {
+          "circ_mean_from_deg": 27.1,
+          "median_speed_ms": 7.74,
+          "n_dir": 375
+        },
+        "mid_24_47": {
+          "circ_mean_from_deg": 190.1,
+          "median_speed_ms": 9.98,
+          "n_dir": 329
+        }
+      },
+      "speed_median_ms": 8.13
+    }
+  }
 }

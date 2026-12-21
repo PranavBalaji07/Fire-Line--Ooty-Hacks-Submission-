@@ -1,103 +1,103 @@
 {
   "ensemble": {
-    "source": "synthetic",
+    "source": "real",
     "results": [
       {
         "scenario": "wind_shift",
         "mode": "persistence",
-        "mpcMean": 356.94,
-        "noensMean": 293.4,
-        "meanDiff": -63.54,
+        "mpcMean": 170.9,
+        "noensMean": 207.25,
+        "meanDiff": 36.35,
         "ci": [
-          -155.24,
-          17.14
+          -44.65,
+          126.6
         ],
-        "winRate": 0.44,
-        "p": 0.5300634603899232
+        "winRate": 0.5,
+        "p": 0.49239854540319894
       },
       {
         "scenario": "wind_shift",
         "mode": "known",
-        "mpcMean": 448.04,
-        "noensMean": 293.4,
-        "meanDiff": -154.64,
+        "mpcMean": 142.15,
+        "noensMean": 207.25,
+        "meanDiff": 65.1,
         "ci": [
-          -261.06,
-          -55.86
+          -19.2,
+          156.45
         ],
-        "winRate": 0.42,
-        "p": 0.1504405213213258
+        "winRate": 0.55,
+        "p": 0.18489335338961754
       },
       {
         "scenario": "dry_extreme",
         "mode": "persistence",
-        "mpcMean": 1926.04,
-        "noensMean": 1925.78,
-        "meanDiff": -0.26,
+        "mpcMean": 895.8,
+        "noensMean": 996.7,
+        "meanDiff": 100.9,
         "ci": [
-          -265.12,
-          279.46
+          -203,
+          426.9
         ],
-        "winRate": 0.48,
-        "p": 0.9877251096494806
+        "winRate": 0.45,
+        "p": 0.7171905244479775
       },
       {
         "scenario": "dry_extreme",
         "mode": "known",
-        "mpcMean": 1926.04,
-        "noensMean": 1925.78,
-        "meanDiff": -0.26,
+        "mpcMean": 895.8,
+        "noensMean": 996.7,
+        "meanDiff": 100.9,
         "ci": [
-          -265.12,
-          279.46
+          -203,
+          426.9
         ],
-        "winRate": 0.48,
-        "p": 0.9877251096494806
+        "winRate": 0.45,
+        "p": 0.7171905244479775
       }
     ]
   },
   "firebreak": [
     {
       "scenario": "default",
-      "noProt": 200,
+      "noProt": 85,
       "cutTooBig": 0,
-      "activated": 1,
-      "maxBurnProbAtSettlement": 0.1041666641831398,
-      "totalChecks": 201
+      "activated": 0,
+      "maxBurnProbAtSettlement": 0.02083333395421505,
+      "totalChecks": 85
     },
     {
       "scenario": "wind_shift",
-      "noProt": 200,
+      "noProt": 85,
       "cutTooBig": 0,
-      "activated": 1,
-      "maxBurnProbAtSettlement": 0.2916666567325592,
-      "totalChecks": 201
+      "activated": 0,
+      "maxBurnProbAtSettlement": 0,
+      "totalChecks": 85
     },
     {
       "scenario": "reduced_fleet",
-      "noProt": 200,
+      "noProt": 85,
       "cutTooBig": 0,
-      "activated": 1,
-      "maxBurnProbAtSettlement": 0.1041666641831398,
-      "totalChecks": 201
+      "activated": 0,
+      "maxBurnProbAtSettlement": 0.02083333395421505,
+      "totalChecks": 85
     },
     {
       "scenario": "dry_extreme",
-      "noProt": 146,
-      "cutTooBig": 30,
-      "activated": 54,
-      "maxBurnProbAtSettlement": 1,
-      "totalChecks": 230
+      "noProt": 63,
+      "cutTooBig": 12,
+      "activated": 25,
+      "maxBurnProbAtSettlement": 0.9791666865348816,
+      "totalChecks": 100
     },
     {
       "scenario": "multi_ignition",
-      "noProt": 161,
-      "cutTooBig": 7,
-      "activated": 82,
-      "maxBurnProbAtSettlement": 0.8541666865348816,
-      "totalChecks": 250
+      "noProt": 66,
+      "cutTooBig": 2,
+      "activated": 32,
+      "maxBurnProbAtSettlement": 0.8333333134651184,
+      "totalChecks": 100
     }
   ],
   "defaultMpcFbNonzero": 0,
-  "nSeeds": 50
+  "nSeeds": 20
 }

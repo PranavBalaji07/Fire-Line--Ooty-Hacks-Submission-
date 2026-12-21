@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-21T09:44:30.372Z",
+  "source": "real",
+  "riskSource": "heuristic",
+  "region": "PS1 The Blackout: Wind Shift (6.4 km x 6.4 km)",
+  "rule": "5 deterministic burnable cells across centre (C2015) and four quadrants, nudged via nearestBurnable() if non-burnable.",
+  "scenario": "default",
+  "nSeedsPerSite": 5,
+  "totalPairedRuns": 25,
+  "pooled": {
+    "frontMeanHa": 84,
+    "mpcMeanHa": 79,
+    "mpcVsFrontPct": 6,
+    "winRate": 0.52,
+    "pRaw": 0.454998,
+    "pAdj": 0.454998
+  },
+  "perSite": [
+    {
+      "siteId": "centre_C2015",
+      "engineCell": [
+        32,
+        31
+      ],
+      "means": {
+        "none": 1261.4,
+        "greedy": 87,
+        "front": 86.4,
+        "mpc": 79
+      },
+      "mpcVsFrontPct": 8.6
+    },
+    {
+      "siteId": "nw_quadrant",
+      "engineCell": [
+        18,
+        18
+      ],
+      "means": {
+        "none": 1989.4,
+        "greedy": 135.6,
+        "front": 135.6,
+        "mpc": 108.8
+      },
+      "mpcVsFrontPct": 19.8
+    },
+    {
+      "siteId": "ne_quadrant",
+      "engineCell": [
+        18,
+        46
+      ],
+      "means": {
+        "none": 788.8,
+        "greedy": 27.8,
+        "front": 27,
+        "mpc": 27
+      },
+      "mpcVsFrontPct": 0
+    },
+    {
+      "siteId": "sw_quadrant",
+      "engineCell": [
+        46,
+        18
+      ],
+      "means": {
+        "none": 1540.2,
+        "greedy": 58.6,
+        "front": 58.6,
+        "mpc": 62.8
+      },
+      "mpcVsFrontPct": -7.2
+    },
+    {
+      "siteId": "se_quadrant",
+      "engineCell": [
+        46,
+        46
+      ],
+      "means": {
+        "none": 793.6,
+        "greedy": 113.2,
+        "front": 112.4,
+        "mpc": 117.2
+      },
+      "mpcVsFrontPct": -4.3
+    }
+  ],
+  "runtimeSec": 3.8
+}

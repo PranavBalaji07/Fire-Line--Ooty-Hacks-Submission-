@@ -48,6 +48,9 @@ def main() -> None:
 
     log.info("Writing audit and data quality reports to %s and %s", report_dir, docs_dir)
     dq_doc = write_audit_and_quality(raw, cleaned, report_dir, docs_dir, generated_at)
+    # Keep top-level reports/data_quality.json synced so the dashboard Data quality panel reflects real data
+    top_dq = report_dir.parent / "data_quality.json"
+    top_dq.write_text((report_dir / "data_quality.json").read_text(encoding="utf-8"), encoding="utf-8")
 
     log.info("Exporting deterministic contracts to %s and %s", export_dir, blackout_dir)
     summary = export_blackout_contracts(raw, cleaned, dq_doc, cfg, export_dir, blackout_dir)

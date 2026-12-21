@@ -12,6 +12,8 @@ import type { WorldData } from "./types";
 import { Badge, Card, IconCheck, IconNext, IconTriangle, IconX, KpiCard, shortHash, Skeleton, STRATEGY_COLORS, SyntheticMark } from "./ui";
 
 interface IgnitionMetrics {
+  source?: "real" | "synthetic";
+  note?: string;
   holdout_mode: string;
   n_features: number;
   features: string[];
@@ -126,6 +128,7 @@ export default function MethodView() {
 
   const source = w?.source ?? dq?.source ?? "synthetic";
   const isSynthetic = source !== "real";
+  const modelIsSynthetic = metrics?.source === "synthetic" || w?.riskSource !== "model";
 
   const totals = dq?.datasets.reduce(
     (acc, d) => ({
@@ -313,12 +316,20 @@ export default function MethodView() {
         {/* Model report */}
         <Collapsible
           id="sec-model"
-          title={`Model report — LightGBM ignition risk (${isSynthetic ? "SYNTHETIC DRY-RUN" : "REAL DATA"})`}
-          badge={metrics ? <Badge tone="purple">{metrics.n_features} features</Badge> : undefined}
+          title={`Model report — LightGBM ignition risk (${modelIsSynthetic ? "SYNTHETIC DRY-RUN" : "REAL DATA"})`}
+          badge={
+            <>
+              {modelIsSynthetic && <Badge tone="synthetic"><IconTriangle size={9} /> Phase A synthetic</Badge>}
+              {metrics ? <Badge tone="purple">{metrics.n_features} features</Badge> : null}
+            </>
+          }
         >
-          {isSynthetic && (
+          {modelIsSynthetic && (
             <div className="rounded-[8px] border border-amber-500/50 bg-amber-950/35 px-3 py-2 text-[12px] text-amber-100">
-              <b className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC DRY-RUN METRICS:</b> Generated on synthetic logistic labels to verify pipeline wiring. On linear synthetic labels, logistic regression legitimately outperforms LightGBM.
+              <b className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC DRY-RUN METRICS:</b>{" "}
+              {!isSynthetic && w?.riskSource === "heuristic"
+                ? "PS1 Blackout has no cell-level daily ignition labels; the active risk layer uses the transparent heuristic formula in python/configs/blackout.yaml (risk_source = \"heuristic\"). The LightGBM metrics and SHAP plots below are strictly from the Phase A synthetic dry-run (not real PS1 predictive accuracy)."
+                : "Generated on synthetic logistic labels to verify pipeline wiring. On linear synthetic labels, logistic regression legitimately outperforms LightGBM."}
             </div>
           )}
 
@@ -361,7 +372,7 @@ export default function MethodView() {
                 <BarChart
                   title="Holdout ROC-AUC: LightGBM vs Logistic baseline"
                   subtitle={`Holdout mode: ${metrics.holdout_mode} · base rate ${(100 * metrics.holdout_raw.base_rate).toFixed(2)}%`}
-                  source={source}
+                  source={modelIsSynthetic ? "synthetic" : source}
                   maxValue={1}
                   data={[
                     { id: "cv", label: "Spatial CV (OOF raw)", value: metrics.spatial_cv_oof.roc_auc, ci: metrics.spatial_cv_oof.ci95?.roc_auc, color: "#a78bfa" },
@@ -377,7 +388,7 @@ export default function MethodView() {
                 <BarChart
                   title="Holdout Brier score (lower is better)"
                   subtitle="Isotonic calibration sharply lowers raw LightGBM probability error"
-                  source={source}
+                  source={modelIsSynthetic ? "synthetic" : source}
                   data={[
                     { id: "raw", label: "LightGBM raw", value: metrics.holdout_raw.brier, color: "#fb923c" },
                     ...(metrics.holdout_calibrated

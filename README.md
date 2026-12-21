@@ -78,23 +78,21 @@ npm run blackout:test                 # leakage, determinism, row-flip, sanity, 
   - 180-min delay (`t=18`): `none 3245.9 ha` vs `front 2830.9 ha` (-12.8%) vs **`mpc 2734.7 ha` (-15.8%)** vs `cf 2833.6 ha` (-12.7%), all 0/10 contained
 - **Leakage & schema tests (`blackout:test`):** 5/5 passed (mutating/deleting `available_step > c` produces byte-identical forecasts; static check proves zero truth imports in `blackout_predict.ts`; CSV schema/bounds/non-burnable zeros verified for 61,440 rows in `submission/predictions_all.csv`).
 
-## Key verified findings (synthetic data — full tables in `reports/`)
+## Key verified findings — active PS1 Blackout world (`source: real`, `risk: heuristic`, brief notes "Synthetic benchmark only")
 
-- **Multi-terrain robustness** (`[7, 11, 21, 42, 99]`, 5 seeds/terrain, pooled MPC vs stronger `front` baseline, Holm-Bonferroni `p_adj`):
-  - `default`: **-59%** (`p_adj = 0.002`)
-  - `wind_shift`: **-67%** (`p_adj = 0.002`)
-  - `reduced_fleet`: **-61%** (`p_adj = 0.004`)
-  - `dry_extreme`: **-41%** (`p_adj = 0.008`)
-  - `multi_ignition`: **-25%** (`p_adj = 0.039`)
-- **Exported synthetic ML world** (20 paired seeds, `reports/RESULTS.md`):
-  - `mpc` vs `front`: `default` 107 vs 412 ha (-74%, `p_adj=0.007`), `multi_ignition` 244 vs 720 ha (-66%, `p_adj=0.027`), `wind_shift` 363 vs 624 ha (-42%, `p_adj=0.513`), `reduced_fleet` 711 vs 1422 ha (-50%, `p_adj=0.110`), `dry_extreme` 1878 vs 2235 ha (-16%, `p_adj=1.000`).
-- **Stale vs live-threat plan-once ablation (critical finding):** `mpc_noreplan` (stale expired forecast) burned 877 ha in `default`, whereas `mpc_noreplan_live` (same plan-once targets, live threat refresh) burned 139 ha (`p_adj = 1.000` vs full `mpc` 107 ha). The earlier large replanning gap was largely an artifact of the expired forecast horizon.
-- **Counterfactual CRN dispatch (`cf`):** verified feasible, deterministic, non-negative `MB`, and CRN variance-reducing — **however, `cf` did not beat `mpc`** (burned more in `default` 868 vs 107 ha, `p_adj=0.041`; `dry_extreme` 2832 vs 1878 ha, `p_adj=0.010`; `multi_ignition` 965 vs 244 ha, `p_adj=0.007`), due to shorter horizon/replan cadence (`Kc=8, Ke=10, H=8, R=6`), no local retargeting between replans, and holding distant crews in reserve when `MB < 0`.
-- **Ensemble & firebreak ablations (`reports/ablations.md`, 50 seeds):**
-  - Ensemble forecast shows **no significant gain** over static risk scoring in `wind_shift` (persistence: 356.9 vs 293.4 ha, `p=0.530`; known weather: 448.0 vs 293.4 ha, `p=0.150`) or `dry_extreme` (1926.0 vs 1925.8 ha, `p=0.988`).
-  - Firebreak min-cut planner built `>0` cells in **0/50** `default` runs (terrain 7); settlements stayed below `burnProb < 0.03` within 12 steps in **200/201 checks** on unsuppressed `default`/`wind_shift`/`reduced_fleet` fires. Kept behind `useFirebreaks: false`.
-- **Calibration (`reports/validation.md`):** synthetic recovery passed (`pBase` 21.5%, `kWind` 0.4%, `kSlope` 2.1% error vs 25% threshold). Real calibration awaits `data/export/history.json`.
-- **Python synthetic dry-run (`reports/ignition_metrics.json`):** 163,840 rows (1.53% positive); LightGBM temporal holdout calibrated Brier `0.0203`, ROC-AUC `0.7851`, PR-AUC `0.0736` vs logistic baseline PR-AUC `0.1033` (expected on logistic synthetic labels).
+- **5-scenario paired evaluation** (20 seeds, `reports/RESULTS.md`, Holm-Bonferroni `p_adj`):
+  - `default`: `none 2178` · `front 107` · `mpc 101` (`-5%` vs `front`, `p_adj=1.000`; `-95%` vs `none`) · `mpc_noreplan` (stale) `873` · `mpc_noreplan_live` `93` · `cf 1012`
+  - `wind_shift`: `none 1307` · `front 390` · `mpc 171` (`-56%` vs `front`, `p_adj=0.065`; `-59%` vs `greedy`, `p_adj=0.046`) · `mpc_noens 207` · `cf 955`
+  - `reduced_fleet`: `none 2178` · `front 1208` · `mpc 501` (**`-59%` vs `front`, `p_adj=0.035`**) · `mpc_noens 453` · `cf 1763`
+  - `dry_extreme`: `none 2833` · `front 1781` · `mpc 896` (`-50%` vs `front`, `p_adj=0.062`) · `mpc_noens 997` · `cf 2518`
+  - `multi_ignition`: `none 2814` · `front 1072` · `mpc 560`
+- **Real-world ignition-location robustness (`reports/blackout/ignition_robustness.json`, 5 sites x 5 seeds):** `front 84 ha` vs `mpc 79 ha` (`-6%`, `p_adj=0.455`, not significant with 6 corner/edge bases and no settlements).
+- **Ensemble & firebreak ablations (`reports/ablations.md`, 20 seeds):**
+  - Ensemble forecast shows **no significant gain** over static risk scoring in `wind_shift` (persistence: `170.9 vs 207.3 ha`, `p=0.492`; known weather: `142.2 vs 207.3 ha`, `p=0.185`) or `dry_extreme` (`895.8 vs 996.7 ha`, `p=0.717`).
+  - Firebreak min-cut planner built `>0` cells in **0/20** `default` runs (procedural terrain 7); settlements stayed below `burnProb < 0.03` in **85/85 checks** for `default`, `wind_shift`, and `reduced_fleet`. Kept behind `useFirebreaks: false`.
+- **Multi-terrain robustness** (`[7, 11, 21, 42, 99]`, 5 seeds/terrain, procedural worlds, pooled MPC vs `front`): see `reports/RESULTS.md`.
+- **Calibration (`reports/validation.md`):** synthetic recovery passed (`pBase` 21.5%, `kWind` 0.4%, `kSlope` 2.1% error vs 25% threshold). Real-footprint calibration awaits `data/export/history.json`.
+- **Data quality & Phase A dry-run (`reports/data_quality.json`):** top-level report now serves all 6 real PS1 Blackout datasets. PS1 has no cell-level daily ignition labels (`risk_source: heuristic` defined in `python/configs/blackout.yaml`); the Phase A LightGBM dry-run (`reports/ignition_metrics.json`, `source: synthetic`) is kept clearly labelled synthetic and never presented as real PS1 accuracy.
 
 ## Deployment (optional public URL)
 

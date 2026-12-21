@@ -1,21 +1,53 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T17:31:48.150Z",
-  "gitCommit": "65219da",
-  "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
-  "source": "synthetic",
-  "riskSource": "model",
+  "generatedAt": "2026-12-21T09:50:04.530Z",
+  "gitCommit": "920c42b",
+  "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+  "source": "real",
+  "riskSource": "heuristic",
   "inputs": [
     {
-      "name": "training_table.parquet",
-      "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+      "name": "calibration_truth.csv",
+      "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
     },
     {
-      "name": "ignition_model.joblib",
-      "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+      "name": "checkpoints.csv",
+      "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+    },
+    {
+      "name": "core_reference/historical_transitions.csv",
+      "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+    },
+    {
+      "name": "core_reference/resources.csv",
+      "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+    },
+    {
+      "name": "core_reference/terrain.csv",
+      "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+    },
+    {
+      "name": "core_reference/weather.csv",
+      "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+    },
+    {
+      "name": "scenario_catalog.csv",
+      "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+    },
+    {
+      "name": "sensor_sources.csv",
+      "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+    },
+    {
+      "name": "thermal_packets.csv",
+      "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+    },
+    {
+      "name": "weather_packets.csv",
+      "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
     }
   ],
-  "totalBytes": 1928845,
+  "totalBytes": 3668515,
   "replays": [
     {
       "scenario": "default",
@@ -26,22 +58,54 @@
         "crew": 3
       },
       "file": "default__greedy__101.json",
-      "bytes": 16475,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 26240,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "default",
@@ -52,22 +116,54 @@
         "crew": 3
       },
       "file": "default__front__101.json",
-      "bytes": 16434,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 24579,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "default",
@@ -78,22 +174,54 @@
         "crew": 3
       },
       "file": "default__mpc__101.json",
-      "bytes": 51073,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 159312,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "default",
@@ -104,22 +232,54 @@
         "crew": 3
       },
       "file": "default__cf__101.json",
-      "bytes": 49165,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 309516,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "wind_shift",
@@ -130,22 +290,54 @@
         "crew": 2
       },
       "file": "wind_shift__greedy__101.json",
-      "bytes": 15906,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 50732,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "wind_shift",
@@ -156,22 +348,54 @@
         "crew": 2
       },
       "file": "wind_shift__front__101.json",
-      "bytes": 15748,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 46232,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "wind_shift",
@@ -182,22 +406,54 @@
         "crew": 2
       },
       "file": "wind_shift__mpc__101.json",
-      "bytes": 62632,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 376397,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "wind_shift",
@@ -208,22 +464,54 @@
         "crew": 2
       },
       "file": "wind_shift__cf__101.json",
-      "bytes": 48543,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 192897,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "reduced_fleet",
@@ -234,22 +522,54 @@
         "crew": 1
       },
       "file": "reduced_fleet__greedy__101.json",
-      "bytes": 15735,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 68888,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "reduced_fleet",
@@ -260,22 +580,54 @@
         "crew": 1
       },
       "file": "reduced_fleet__front__101.json",
-      "bytes": 15416,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 72601,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "reduced_fleet",
@@ -286,22 +638,54 @@
         "crew": 1
       },
       "file": "reduced_fleet__mpc__101.json",
-      "bytes": 60023,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 506689,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "reduced_fleet",
@@ -312,22 +696,54 @@
         "crew": 1
       },
       "file": "reduced_fleet__cf__101.json",
-      "bytes": 47674,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 296436,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "dry_extreme",
@@ -338,22 +754,54 @@
         "crew": 3
       },
       "file": "dry_extreme__greedy__101.json",
-      "bytes": 98438,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 104024,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "dry_extreme",
@@ -364,22 +812,54 @@
         "crew": 3
       },
       "file": "dry_extreme__front__101.json",
-      "bytes": 84309,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 98206,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "dry_extreme",
@@ -390,22 +870,54 @@
         "crew": 3
       },
       "file": "dry_extreme__mpc__101.json",
-      "bytes": 581089,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 366234,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "dry_extreme",
@@ -416,22 +928,54 @@
         "crew": 3
       },
       "file": "dry_extreme__cf__101.json",
-      "bytes": 296252,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 319824,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "multi_ignition",
@@ -442,22 +986,54 @@
         "crew": 3
       },
       "file": "multi_ignition__greedy__101.json",
-      "bytes": 51358,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 62804,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "multi_ignition",
@@ -468,22 +1044,54 @@
         "crew": 3
       },
       "file": "multi_ignition__front__101.json",
-      "bytes": 49359,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 60623,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "multi_ignition",
@@ -494,22 +1102,54 @@
         "crew": 3
       },
       "file": "multi_ignition__mpc__101.json",
-      "bytes": 119335,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 267407,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     },
     {
       "scenario": "multi_ignition",
@@ -520,22 +1160,54 @@
         "crew": 3
       },
       "file": "multi_ignition__cf__101.json",
-      "bytes": 233881,
-      "source": "synthetic",
-      "riskSource": "model",
-      "worldHash": "f22e2d054efcf54007b3bbcad9d884ad1e667166ede6744f7e8b454a392307f1",
+      "bytes": 258874,
+      "source": "real",
+      "riskSource": "heuristic",
+      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
       "inputs": [
         {
-          "name": "training_table.parquet",
-          "sha256": "4f65b823e4b38c38c5c5f7b41eea571ebb31eb523c655e057ec5e4be9e19aca7"
+          "name": "calibration_truth.csv",
+          "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa"
         },
         {
-          "name": "ignition_model.joblib",
-          "sha256": "078711904894b613c6f2a20573e50dc9da09cd860d52e03a909e8e5173cb49ee"
+          "name": "checkpoints.csv",
+          "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77"
+        },
+        {
+          "name": "core_reference/historical_transitions.csv",
+          "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744"
+        },
+        {
+          "name": "core_reference/resources.csv",
+          "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b"
+        },
+        {
+          "name": "core_reference/terrain.csv",
+          "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca"
+        },
+        {
+          "name": "core_reference/weather.csv",
+          "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab"
+        },
+        {
+          "name": "scenario_catalog.csv",
+          "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166"
+        },
+        {
+          "name": "sensor_sources.csv",
+          "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975"
+        },
+        {
+          "name": "thermal_packets.csv",
+          "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071"
+        },
+        {
+          "name": "weather_packets.csv",
+          "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-20T17:31:48.150Z",
-      "gitCommit": "65219da"
+      "generatedAt": "2026-12-21T09:50:04.530Z",
+      "gitCommit": "920c42b"
     }
   ]
 }
