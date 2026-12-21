@@ -37,13 +37,27 @@ export async function GET(req: Request) {
       return Response.json({ error: wsRes.error }, { status: 400, headers: { "Cache-Control": "no-store" } });
     }
 
-    const yRaw = numParam(url, "y", -1, 0, GRID - 1);
-    const xRaw = numParam(url, "x", -1, 0, GRID - 1);
-    if (yRaw === null || xRaw === null || url.searchParams.get("y") === null || url.searchParams.get("x") === null) {
-      return Response.json({ error: "Parameters y and x in [0, 63] are required." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+    const yStr = url.searchParams.get("y");
+    const xStr = url.searchParams.get("x");
+    const yParsed = yStr !== null ? Number(yStr) : NaN;
+    const xParsed = xStr !== null ? Number(xStr) : NaN;
+    if (
+      !Number.isFinite(yParsed) ||
+      !Number.isFinite(xParsed) ||
+      !Number.isInteger(yParsed) ||
+      !Number.isInteger(xParsed) ||
+      yParsed < 0 ||
+      xParsed < 0 ||
+      yParsed >= GRID ||
+      xParsed >= GRID
+    ) {
+      return Response.json(
+        { error: "Parameters y and x must be integers in [0, 63]." },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
     }
-    const y = Math.floor(yRaw);
-    const x = Math.floor(xRaw);
+    const y = yParsed;
+    const x = xParsed;
     const baseScn = getScenario(scnRes.value);
     const scn = wsRes.value ? { ...baseScn, worldSource: wsRes.value } : baseScn;
 
