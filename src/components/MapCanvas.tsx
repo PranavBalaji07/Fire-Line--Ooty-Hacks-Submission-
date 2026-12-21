@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { setCursorReadout, useFx } from "./fx";
 import {
   CELL_COUNT,
   forecastAtFrame,
@@ -7,6 +8,8 @@ import {
   type LayerConfig,
   type PlaybackDerived,
 } from "./map/mapHelpers";
+import { MapContextMenu, type ContextMenuState } from "./map/MapOverlays";
+import { useCellSpreadCache, type CellSpreadResponse } from "./map/useCellSpread";
 import type { Playback, WorldData } from "./types";
 import { compass, UNIT_STATUS_META } from "./ui";
 
@@ -54,6 +57,7 @@ interface Props {
   badgeText?: string;
   onCell: (cell: number) => void;
   onUnit: (id: number) => void;
+  onSetIgnition?: (y: number, x: number) => void;
   className?: string;
   /** When true, omits the internal tooltip (e.g. for bottom layer of swipe stack). */
   hideTooltip?: boolean;
@@ -154,9 +158,11 @@ export default function MapCanvas({
   badgeText,
   onCell,
   onUnit,
+  onSetIgnition,
   className = "",
   hideTooltip = false,
 }: Props) {
+  const { quality, reduceEffects } = useFx();
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -164,7 +170,26 @@ export default function MapCanvas({
   const dynRef = useRef<HTMLCanvasElement | null>(null);
   const sizeRef = useRef<{ css: number; dpr: number }>({ css: 512, dpr: 1 });
   const localHoverRef = useRef<number | null>(null);
+  const hoverPxRef = useRef<{ x: number; y: number } | null>(null);
+  const hoveredUnitRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
+  const qualityRef = useRef(quality);
+  const spreadRef = useRef<CellSpreadResponse | null>(null);
+  const viewRef = useRef({ zoom: 1, panX: 0, panY: 0, panVx: 0, panVy: 0 });
+  const dragRef = useRef<null | { kind: "pan" | "measure"; startX: number; startY: number; startPanX: number; startPanY: number; startCell: number; curCell: number }>(null);
+  const measureRef = useRef<null | { a: number; b: number }>(null);
+  const kbdCellRef = useRef<number>(32 * G + 32);
+  const [ctxMenu, setCtxMenu] = useState<ContextMenuState | null>(null);
+  const cellSpread = useCellSpreadCache(world.scenario.id, world.scenario.worldSource);
+
+  // Pre-allocated wind particle pool (zero allocations per frame)
+  const windPoolRef = useRef<Array<{ x: number; y: number; life: number }>>(
+    Array.from({ length: 36 }, (_, i) => ({
+      x: ((i * 19) % 64) / 64,
+      y: ((i * 37) % 64) / 64,
+      life: (i % 12) / 12,
+    })),
+  );
 
   // Keep latest props in refs so rAF / frameBus callbacks never trigger React re-renders
   const propsRef = useRef({
@@ -203,16 +228,17 @@ export default function MapCanvas({
     };
   });
 
-  // Track prefers-reduced-motion
+  // Track prefers-reduced-motion & FX context
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reducedMotionRef.current = mq.matches;
+    reducedMotionRef.current = mq.matches || reduceEffects;
+    qualityRef.current = quality;
     const onChange = (e: MediaQueryListEvent) => {
-      reducedMotionRef.current = e.matches;
+      reducedMotionRef.current = e.matches || reduceEffects;
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, []);
+  }, [reduceEffects, quality]);
 
   // Recompute static offscreen canvas ONLY when world or static layers/opacities change
   useEffect(() => {
@@ -262,6 +288,18 @@ export default function MapCanvas({
 
       ctx.save();
       ctx.scale(dpr, dpr);
+
+      const view = viewRef.current;
+      const clampPan = () => {
+        const maxPan = Math.max(0, cssSize * (view.zoom - 1));
+        view.panX = Math.max(-maxPan, Math.min(0, view.panX));
+        view.panY = Math.max(-maxPan, Math.min(0, view.panY));
+      };
+      clampPan();
+
+      ctx.save();
+      ctx.translate(view.panX, view.panY);
+      ctx.scale(view.zoom, view.zoom);
 
       const cellPx = cssSize / G;
       const rawF = fBus ? fBus.getFrame() : propF;
@@ -395,7 +433,20 @@ export default function MapCanvas({
         }
         ctx.stroke();
 
-        // Subtle animated ember core & soft glow for burning cells
+        // Subtle animated ember core & heat-shimmer bloom (degraded on medium/low tiers)
+        const showBloom = !reducedMotionRef.current && qualityRef.current === "high";
+        if (showBloom) {
+          ctx.fillStyle = `rgba(242, 106, 46, ${0.14 + 0.1 * pulse})`;
+          for (let i = 0; i < CELL_COUNT; i++) {
+            if (state[i] === 1) {
+              const x = ((i % G) + 0.5) * cellPx;
+              const y = (((i / G) | 0) + 0.5) * cellPx;
+              ctx.beginPath();
+              ctx.arc(x, y, Math.max(2.4, cellPx * (0.72 + 0.25 * pulse)), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
         ctx.fillStyle = `rgba(255, 237, 213, ${0.42 + 0.3 * pulse})`;
         for (let i = 0; i < CELL_COUNT; i++) {
           if (state[i] === 1) {
@@ -406,6 +457,25 @@ export default function MapCanvas({
             ctx.fill();
           }
         }
+        ctx.restore();
+      }
+
+      // 2b. Ensemble uncertainty shading (muted-violet diagonal ticks where forecast CV > 0.35)
+      if (ly.forecast && fc && state && fc.uncertainty > 0.35) {
+        ctx.save();
+        const uAlpha = Math.min(0.45, (fc.uncertainty - 0.25) * 0.48);
+        ctx.strokeStyle = `rgba(155, 130, 243, ${uAlpha.toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.6, cellPx * 0.1);
+        ctx.beginPath();
+        for (let i = 0; i < CELL_COUNT; i += 2) {
+          if (state[i] === 0 && fc.data[i] > 28 && fc.data[i] < 190) {
+            const x = (i % G) * cellPx;
+            const y = ((i / G) | 0) * cellPx;
+            ctx.moveTo(x, y + cellPx);
+            ctx.lineTo(x + cellPx, y);
+          }
+        }
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -682,13 +752,16 @@ export default function MapCanvas({
           const py = ((y0 + (y1 - y0) * frac) + 0.5) * cellPx;
           const tpx = (tx + 0.5) * cellPx;
           const tpy = (ty + 0.5) * cellPx;
-          const isSel = selU === u.id;
+          const isSel = selU === u.id || hoveredUnitRef.current === u.id;
 
           ctx.save();
           ctx.strokeStyle = isSel ? "#ffffff" : "rgba(248, 250, 252, 0.45)";
           ctx.fillStyle = isSel ? "#ffffff" : "rgba(248, 250, 252, 0.55)";
-          ctx.lineWidth = isSel ? 2 : 1.2;
+          ctx.lineWidth = isSel ? 2.1 : 1.2;
           ctx.setLineDash([4, 3]);
+          if (isSel && !reducedMotionRef.current) {
+            ctx.lineDashOffset = -(timeMs * 0.028);
+          }
           ctx.beginPath();
           ctx.moveTo(px, py);
           ctx.lineTo(tpx, tpy);
@@ -795,24 +868,168 @@ export default function MapCanvas({
         });
       }
 
-      // 11. Selected & mirrored hovered cell highlights
+      // 11. Selected & mirrored hovered cell highlights + spread-probability arrows + wind particles + measure line
+      // 11a. Pooled wind-flow particles bending gently around cursor obstacle
+      if (ly.wind && p && !reducedMotionRef.current && qualityRef.current !== "low") {
+        const wxList = p.res.recording.weather;
+        const wNow = wxList[Math.min(f, wxList.length - 1)];
+        const rad = (wNow.dir * Math.PI) / 180;
+        const vx = Math.sin(rad) * (0.0007 + wNow.speed * 0.00018);
+        const vy = -Math.cos(rad) * (0.0007 + wNow.speed * 0.00018);
+        const obs = hoverPxRef.current;
+        const pool = windPoolRef.current;
+        ctx.save();
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.34)";
+        ctx.lineWidth = 1.05 / Math.sqrt(view.zoom);
+        ctx.beginPath();
+        for (let k = 0; k < pool.length; k++) {
+          const pt = pool[k];
+          let dx = vx;
+          let dy = vy;
+          if (obs) {
+            const ox = pt.x - obs.x / cssSize;
+            const oy = pt.y - obs.y / cssSize;
+            const d2 = ox * ox + oy * oy;
+            if (d2 > 1e-5 && d2 < 0.016) {
+              const rep = (0.016 - d2) * 0.045;
+              const d = Math.sqrt(d2);
+              dx += (ox / d) * rep;
+              dy += (oy / d) * rep;
+            }
+          }
+          const px0 = pt.x * cssSize;
+          const py0 = pt.y * cssSize;
+          pt.x = (pt.x + dx + 1) % 1;
+          pt.y = (pt.y + dy + 1) % 1;
+          pt.life += 0.01;
+          const px1 = px0 + dx * cssSize * 8;
+          const py1 = py0 + dy * cssSize * 8;
+          if (Math.hypot(px1 - px0, py1 - py0) < 36) {
+            ctx.moveTo(px0, py0);
+            ctx.lineTo(px1, py1);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
       const hovC = hBus ? hBus.getCell() : localHoverRef.current;
       if (hovC !== null) {
         const hy = (hovC / G) | 0;
         const hx = hovC % G;
         ctx.save();
         ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.5 / Math.sqrt(view.zoom);
         ctx.strokeRect(hx * cellPx, hy * cellPx, cellPx, cellPx);
         ctx.restore();
+
+        // 11b. Eight real outgoing spread-probability arrows from /api/cell-spread
+        const sp = spreadRef.current;
+        if (sp && sp.cell.y === hy && sp.cell.x === hx) {
+          const cx = (hx + 0.5) * cellPx;
+          const cy = (hy + 0.5) * cellPx;
+          ctx.save();
+          for (const nb of sp.neighbours) {
+            if (!nb.inBounds || nb.p <= 0.002) continue;
+            const len = Math.max(cellPx * 0.45, Math.min(cellPx * 2.1, cellPx * (0.45 + nb.p * 3.4)));
+            const dirLen = Math.hypot(nb.dx, nb.dy);
+            const ux = nb.dx / dirLen;
+            const uy = nb.dy / dirLen;
+            const ex = cx + ux * len;
+            const ey = cy + uy * len;
+            ctx.strokeStyle = nb.p > 0.25 ? "#f26a2e" : nb.p > 0.1 ? "#e5a93c" : "#4ea1d9";
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.lineWidth = Math.max(1.1, (1.1 + nb.p * 2.4) / Math.sqrt(view.zoom));
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(ex, ey, Math.max(1.5, 2.2 / Math.sqrt(view.zoom)), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
       }
+
+      // 11c. Rubber-band measurement tool (Shift+drag)
+      const ms = measureRef.current;
+      if (ms) {
+        const ay = (ms.a / G) | 0;
+        const ax = ms.a % G;
+        const by = (ms.b / G) | 0;
+        const bx = ms.b % G;
+        const x1 = (ax + 0.5) * cellPx;
+        const y1 = (ay + 0.5) * cellPx;
+        const x2 = (bx + 0.5) * cellPx;
+        const y2 = (by + 0.5) * cellPx;
+        const distCells = Math.hypot(bx - ax, by - ay);
+        const distM = Math.round(distCells * (w.meta?.cell_m ?? 100));
+        const engSteps = (distCells / (w.unitTypes.engine?.speed ?? 5)).toFixed(1);
+        const crewSteps = (distCells / (w.unitTypes.crew?.speed ?? 2.5)).toFixed(1);
+        ctx.save();
+        ctx.strokeStyle = "#38b8a6";
+        ctx.lineWidth = 2 / Math.sqrt(view.zoom);
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#38b8a6";
+        ctx.beginPath();
+        ctx.arc(x1, y1, 3.5 / Math.sqrt(view.zoom), 0, Math.PI * 2);
+        ctx.arc(x2, y2, 3.5 / Math.sqrt(view.zoom), 0, Math.PI * 2);
+        ctx.fill();
+
+        const label = `${distM} m | eng ${engSteps}st | crew ${crewSteps}st`;
+        ctx.font = `600 ${Math.max(9, 10 / Math.sqrt(view.zoom))}px ui-monospace, monospace`;
+        const tw = ctx.measureText(label).width;
+        const mx = (x1 + x2) / 2 - tw / 2 - 4;
+        const my = (y1 + y2) / 2 - 18;
+        ctx.fillStyle = "rgba(8, 10, 15, 0.9)";
+        ctx.strokeStyle = "#38b8a6";
+        ctx.lineWidth = 1 / Math.sqrt(view.zoom);
+        ctx.beginPath();
+        ctx.roundRect(mx, my, tw + 8, 15, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#adf3e8";
+        ctx.fillText(label, mx + 4, my + 11);
+        ctx.restore();
+      }
+
       if (selC !== null) {
         const sy = (selC / G) | 0;
         const sx = selC % G;
         ctx.save();
         ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.2 / Math.sqrt(view.zoom);
         ctx.strokeRect(sx * cellPx - 1, sy * cellPx - 1, cellPx + 2, cellPx + 2);
+        ctx.restore();
+      }
+
+      // Restore world transform before drawing screen-space HUD (compass, scale, minimap)
+      ctx.restore();
+
+      // Minimap viewport rectangle when zoomed > 1.05x
+      if (view.zoom > 1.05) {
+        const mm = Math.min(84, cssSize * 0.18);
+        const mx = cssSize - mm - 10;
+        const my = cssSize - mm - 34;
+        ctx.save();
+        ctx.fillStyle = "rgba(8, 10, 15, 0.85)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.fillRect(mx, my, mm, mm);
+        ctx.drawImage(staticCv, mx, my, mm, mm);
+        ctx.strokeRect(mx, my, mm, mm);
+        const vw = mm / view.zoom;
+        const vx = mx + (-view.panX / (cssSize * view.zoom)) * mm;
+        const vy = my + (-view.panY / (cssSize * view.zoom)) * mm;
+        ctx.strokeStyle = "#f26a2e";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(vx, vy, vw, vw);
         ctx.restore();
       }
 
@@ -962,16 +1179,20 @@ export default function MapCanvas({
     return () => unsubs.forEach((fn) => fn());
   }, [frameBus, hoverBus]);
 
-  // Lightweight canvas animation loop for ember flicker / suppressing pulse when visible
+  // Lightweight canvas animation loop for ember flicker / wind particles / route dash when visible
   useEffect(() => {
     let rafId = 0;
     const hasBurning = pb ? pb.burning[Math.min(frame, pb.burning.length - 1)] > 0 : false;
-    const shouldAnimate = !reducedMotionRef.current && Boolean(pb) && (hasBurning || frameBus?.isPlaying());
+    const shouldAnimate =
+      !reducedMotionRef.current &&
+      quality !== "low" &&
+      Boolean(pb) &&
+      (hasBurning || layers.wind || hoveredUnitRef.current !== null || frameBus?.isPlaying());
     if (!shouldAnimate) return;
 
     let last = 0;
     const loop = (ts: number) => {
-      if (ts - last >= 50) { // ~20fps ambient glow when paused; frameBus drives 60fps during playback
+      if (!document.hidden && ts - last >= 45) {
         last = ts;
         if (!frameBus?.isPlaying()) drawRef.current(ts);
       }
@@ -979,15 +1200,26 @@ export default function MapCanvas({
     };
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, [pb, frame, frameBus]);
+  }, [pb, frame, frameBus, layers.wind, quality]);
 
-  const cellFromEvent = (e: React.MouseEvent<HTMLCanvasElement>): { px: number; py: number; cell: number } => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = ((e.clientX - r.left) / r.width) * G;
-    const py = ((e.clientY - r.top) / r.height) * G;
+  const cellFromClient = (clientX: number, clientY: number): { px: number; py: number; cell: number; lx: number; ly: number } => {
+    const r = canvasRef.current!.getBoundingClientRect();
+    const view = viewRef.current;
+    const lx = clientX - r.left;
+    const ly = clientY - r.top;
+    const worldX = (lx - view.panX) / view.zoom;
+    const worldY = (ly - view.panY) / view.zoom;
+    const px = (worldX / r.width) * G;
+    const py = (worldY / r.height) * G;
     const cx = Math.max(0, Math.min(G - 1, Math.floor(px)));
     const cy = Math.max(0, Math.min(G - 1, Math.floor(py)));
-    return { px, py, cell: cy * G + cx };
+    return { px, py, cell: cy * G + cx, lx, ly };
+  };
+
+  const resetView = () => {
+    viewRef.current = { zoom: 1, panX: 0, panY: 0, panVx: 0, panVy: 0 };
+    measureRef.current = null;
+    drawRef.current(performance.now());
   };
 
   const updateTooltip = (cell: number | null, clientX?: number, clientY?: number) => {
@@ -996,6 +1228,7 @@ export default function MapCanvas({
     if (!tip || !wrap) return;
     if (cell === null || hideTooltip || clientX === undefined || clientY === undefined) {
       tip.style.opacity = "0";
+      setCursorReadout("");
       return;
     }
     const { world: w, pb: p, frameBus: fBus, frame: propF } = propsRef.current;
@@ -1004,40 +1237,137 @@ export default function MapCanvas({
     const x = cell % G;
     const fc = p ? forecastAtFrame(p, f) : null;
     const stName = p ? w.stateNames[p.frames[f][cell]] : "unburned";
-    const bp = fc ? `${Math.round((fc.data[cell] / 255) * 100)}%` : "–";
+    const fuelName = w.fuelNames[w.layers.fuel[cell]];
+    const bp = fc ? `${Math.round((fc.data[cell] / 255) * 100)}%` : "-";
     const arrRaw = fc?.arrival?.[cell];
     const arrTxt =
-      arrRaw === undefined ? "–" : arrRaw === 255 ? ">H" : `${Math.round(arrRaw)} min`;
+      arrRaw === undefined ? "-" : arrRaw === 255 ? ">H" : `${Math.round(arrRaw)} min`;
+
+    setCursorReadout(`(${y},${x}) ${Math.round(w.layers.elevation[cell])}m ${fuelName}`);
 
     tip.textContent =
-      `(${y}, ${x}) · ${w.fuelNames[w.layers.fuel[cell]]} · ${stName}\n` +
-      `elev ${w.layers.elevation[cell]} m · slope ${w.layers.slope[cell]}° · flam ${w.layers.flam[cell].toFixed(2)}\n` +
+      `(${y}, ${x}) · ${fuelName} · ${stName}\n` +
+      `elev ${w.layers.elevation[cell]} m · slope ${w.layers.slope[cell]} deg · flam ${w.layers.flam[cell].toFixed(2)}\n` +
       `risk ${w.layers.risk[cell].toFixed(2)} · burnProb ${bp} · arr ${arrTxt}`;
 
     const wr = wrap.getBoundingClientRect();
-    const ox = Math.min(wr.width - 230, Math.max(6, clientX - wr.left + 12));
-    const oy = Math.min(wr.height - 64, Math.max(6, clientY - wr.top + 12));
+    const ox = Math.min(wr.width - 240, Math.max(6, clientX - wr.left + 14));
+    const oy = Math.min(wr.height - 64, Math.max(6, clientY - wr.top + 14));
     tip.style.transform = `translate(${ox}px, ${oy}px)`;
     tip.style.opacity = "1";
   };
 
   const handleMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const { cell } = cellFromEvent(e);
+    const { px, py, cell, lx, ly } = cellFromClient(e.clientX, e.clientY);
+    hoverPxRef.current = { x: lx, y: ly };
     localHoverRef.current = cell;
+
+    // Handle active drag (pan or measure)
+    const drag = dragRef.current;
+    if (drag) {
+      if (drag.kind === "pan") {
+        viewRef.current.panX = drag.startPanX + (e.clientX - drag.startX);
+        viewRef.current.panY = drag.startPanY + (e.clientY - drag.startY);
+      } else {
+        drag.curCell = cell;
+        measureRef.current = { a: drag.startCell, b: cell };
+      }
+      drawRef.current(performance.now());
+      return;
+    }
+
+    // Check unit hover for animated route highlight
+    const { pb: p, layers: lyCfg, frameBus: fBus, frame: propF, world: w } = propsRef.current;
+    const f = p ? Math.min(p.frames.length - 1, Math.floor(fBus ? fBus.getFrame() : propF)) : 0;
+    let hUnit: number | null = null;
+    if (p && lyCfg.units) {
+      const tr = p.res.recording.track[Math.min(f, p.res.recording.track.length - 1)];
+      let bd = 1.4;
+      p.res.recording.units.forEach((u, i) => {
+        const d = Math.hypot(tr[i * 5 + 1] + 0.5 - px, tr[i * 5] + 0.5 - py);
+        if (d < bd) { bd = d; hUnit = u.id; }
+      });
+    }
+    hoveredUnitRef.current = hUnit;
+
     if (hoverBus) hoverBus.setCell(cell);
     else drawRef.current(performance.now());
     updateTooltip(cell, e.clientX, e.clientY);
+
+    // Request real 8-neighbour spread probabilities for hovered cell (cached + debounced)
+    const wx = p?.res.recording.weather[Math.min(f, p.res.recording.weather.length - 1)] ?? w.scenario.weather;
+    const cy = (cell / G) | 0;
+    const cx = cell % G;
+    cellSpread.request(cy, cx, wx, (res) => {
+      spreadRef.current = res;
+      drawRef.current(performance.now());
+    });
   };
 
   const handleLeave = () => {
     localHoverRef.current = null;
+    hoverPxRef.current = null;
+    hoveredUnitRef.current = null;
+    dragRef.current = null;
+    spreadRef.current = null;
+    cellSpread.cancel();
     if (hoverBus) hoverBus.setCell(null);
     else drawRef.current(performance.now());
     updateTooltip(null);
   };
 
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    const { cell } = cellFromClient(e.clientX, e.clientY);
+    if (e.shiftKey) {
+      dragRef.current = {
+        kind: "measure",
+        startX: e.clientX,
+        startY: e.clientY,
+        startPanX: viewRef.current.panX,
+        startPanY: viewRef.current.panY,
+        startCell: cell,
+        curCell: cell,
+      };
+      measureRef.current = { a: cell, b: cell };
+      drawRef.current(performance.now());
+      return;
+    }
+    if (viewRef.current.zoom > 1.05) {
+      dragRef.current = {
+        kind: "pan",
+        startX: e.clientX,
+        startY: e.clientY,
+        startPanX: viewRef.current.panX,
+        startPanY: viewRef.current.panY,
+        startCell: cell,
+        curCell: cell,
+      };
+    }
+  };
+
+  const handleMouseUp = () => {
+    dragRef.current = null;
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
+    if (!canvasRef.current) return;
+    e.preventDefault();
+    const r = canvasRef.current.getBoundingClientRect();
+    const lx = e.clientX - r.left;
+    const ly = e.clientY - r.top;
+    const v = viewRef.current;
+    const nextZoom = Math.max(1, Math.min(5, v.zoom * (e.deltaY < 0 ? 1.18 : 0.85)));
+    const scale = nextZoom / v.zoom;
+    v.panX = lx - (lx - v.panX) * scale;
+    v.panY = ly - (ly - v.panY) * scale;
+    v.zoom = nextZoom;
+    drawRef.current(performance.now());
+  };
+
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const { px, py, cell } = cellFromEvent(e);
+    if (e.shiftKey) return;
+    const { px, py, cell } = cellFromClient(e.clientX, e.clientY);
     const { pb: p, layers: ly, frameBus: fBus, frame: propF } = propsRef.current;
     const f = p ? Math.min(p.frames.length - 1, Math.floor(fBus ? fBus.getFrame() : propF)) : 0;
     if (p && ly.units && !pickMode) {
@@ -1056,35 +1386,117 @@ export default function MapCanvas({
         return;
       }
     }
+    kbdCellRef.current = cell;
     onCell(cell);
+  };
+
+  const handleContextMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    const { cell } = cellFromClient(e.clientX, e.clientY);
+    setCtxMenu({
+      screenX: e.clientX,
+      screenY: e.clientY,
+      cellY: (cell / G) | 0,
+      cellX: cell % G,
+    });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const c = kbdCellRef.current;
+    let cy = (c / G) | 0;
+    let cx = c % G;
+    if (e.key === "ArrowUp") cy = Math.max(0, cy - 1);
+    else if (e.key === "ArrowDown") cy = Math.min(G - 1, cy + 1);
+    else if (e.key === "ArrowLeft") cx = Math.max(0, cx - 1);
+    else if (e.key === "ArrowRight") cx = Math.min(G - 1, cx + 1);
+    else if (e.key === "+" || e.key === "=") {
+      viewRef.current.zoom = Math.min(5, viewRef.current.zoom * 1.25);
+      drawRef.current(performance.now());
+      e.preventDefault();
+      return;
+    } else if (e.key === "-") {
+      viewRef.current.zoom = Math.max(1, viewRef.current.zoom * 0.8);
+      drawRef.current(performance.now());
+      e.preventDefault();
+      return;
+    } else if (e.key === "0") {
+      resetView();
+      e.preventDefault();
+      return;
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onCell(c);
+      return;
+    } else if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+      e.preventDefault();
+      const r = canvasRef.current?.getBoundingClientRect();
+      setCtxMenu({
+        screenX: (r?.left ?? 100) + ((cx + 0.5) / G) * (r?.width ?? 300),
+        screenY: (r?.top ?? 100) + ((cy + 0.5) / G) * (r?.height ?? 300),
+        cellY: cy,
+        cellX: cx,
+      });
+      return;
+    } else if (e.key === "Escape") {
+      measureRef.current = null;
+      setCtxMenu(null);
+      drawRef.current(performance.now());
+      return;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    const next = cy * G + cx;
+    kbdCellRef.current = next;
+    localHoverRef.current = next;
+    if (hoverBus) hoverBus.setCell(next);
+    else drawRef.current(performance.now());
   };
 
   return (
     <div
       ref={wrapRef}
-      className={`relative aspect-square w-full overflow-hidden rounded-[10px] border border-slate-700/90 bg-slate-950 ${className}`}
+      data-cursor="map"
+      className={`relative aspect-square w-full overflow-hidden rounded-[10px] border border-white/15 bg-[#07090e] ${className}`}
       style={accentColor ? { boxShadow: `inset 0 0 0 1px ${accentColor}44` } : undefined}
     >
       <canvas
         ref={canvasRef}
+        tabIndex={0}
         onClick={handleClick}
+        onDoubleClick={resetView}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
         onMouseMove={handleMove}
         onMouseLeave={handleLeave}
-        aria-label={badgeText ? `Wildfire simulation map for ${badgeText}` : "Wildfire simulation map"}
-        role="img"
-        className={`block h-full w-full ${pickMode ? "cursor-crosshair" : "cursor-pointer"}`}
+        onWheel={handleWheel}
+        onContextMenu={handleContextMenu}
+        onKeyDown={handleKeyDown}
+        aria-label={badgeText ? `Wildfire simulation map for ${badgeText}. Use arrow keys to inspect cells, plus/minus to zoom, zero to reset, Shift+drag to measure.` : "Wildfire simulation map"}
+        role="application"
+        className={`block h-full w-full focus:outline-none ${pickMode ? "cursor-crosshair" : "cursor-pointer"}`}
       />
       {!hideTooltip && (
         <div
           ref={tooltipRef}
-          className="pointer-events-none absolute top-0 left-0 z-20 rounded-[8px] border border-slate-600/90 bg-slate-950/92 px-2.5 py-1.5 font-mono text-[11px] leading-snug whitespace-pre text-slate-100 opacity-0 shadow-xl transition-opacity duration-75"
+          className="pointer-events-none absolute top-0 left-0 z-20 rounded-[8px] border border-white/15 bg-[#080a0f]/94 px-2.5 py-1.5 font-mono text-[11px] leading-snug whitespace-pre text-slate-100 opacity-0 shadow-xl backdrop-blur-sm transition-opacity duration-75"
         />
       )}
       {ghostFrame && ghostLabel && (
-        <div className="pointer-events-none absolute top-2 right-14 z-10 rounded border border-white/50 bg-slate-950/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-100">
+        <div className="pointer-events-none absolute top-2 right-14 z-10 rounded border border-white/50 bg-[#080a0f]/85 px-1.5 py-0.5 text-[11px] font-medium text-slate-100">
           -- {ghostLabel}
         </div>
       )}
+      <MapContextMenu
+        menu={ctxMenu}
+        onClose={() => setCtxMenu(null)}
+        onInspect={(y, x) => onCell(y * G + x)}
+        onSetIgnition={onSetIgnition}
+        onCopyCoords={(y, x) => {
+          navigator.clipboard?.writeText(`(${y}, ${x})`).catch(() => {});
+        }}
+        onResetZoom={resetView}
+      />
     </div>
   );
 }

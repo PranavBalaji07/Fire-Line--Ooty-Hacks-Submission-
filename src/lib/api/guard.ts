@@ -198,10 +198,18 @@ export function hashCacheKey(payload: unknown, worldMtimeMs: number, version = A
 const g = globalThis as typeof globalThis & {
   __flSimLimiter?: TokenBucketLimiter;
   __flEvalLimiter?: TokenBucketLimiter;
+  __flCellLimiter?: TokenBucketLimiter;
   __flSimGate?: ConcurrencyGate;
   __flSimCache?: ByteLruCache;
   __flEvalRunning?: boolean;
 };
+
+export function getCellSpreadLimiter(): TokenBucketLimiter {
+  if (!g.__flCellLimiter) {
+    g.__flCellLimiter = new TokenBucketLimiter(envInt("CELL_SPREAD_RATE_LIMIT_PER_MIN", 180, 1, 2000));
+  }
+  return g.__flCellLimiter;
+}
 
 export function getSimLimiter(): TokenBucketLimiter {
   if (!g.__flSimLimiter) {

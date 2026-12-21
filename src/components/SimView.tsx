@@ -718,6 +718,7 @@ export default function SimView({
           badgeText={`${key} · ${STRATEGY_LABELS[strat] ?? strat}`}
           onCell={onCell}
           onUnit={onUnit}
+          onSetIgnition={(y, x) => setIgnitions((prev) => [...prev.slice(-2), [y, x]])}
         />
 
         <div className="grid grid-cols-4 gap-2 text-center">
