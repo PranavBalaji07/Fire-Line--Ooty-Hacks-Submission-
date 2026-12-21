@@ -7,7 +7,24 @@ import OverviewView from "./OverviewView";
 import ResultsView from "./ResultsView";
 import SimView, { type SimHandle } from "./SimView";
 import type { LastRunSnapshot, ResultsApiResponse, RunStatus, TabId, WorldData } from "./types";
-import { Badge, Modal, Tabs, ToastStack, type TabItem, type ToastMessage } from "./ui";
+import { useFx, type QualityOverride } from "./fx";
+import {
+  Badge,
+  ContourBackdrop,
+  IconCommand,
+  IconContrast,
+  IconDot,
+  IconFlame,
+  IconPresenter,
+  IconSpark,
+  IconTriangle,
+  Modal,
+  Tabs,
+  ToastStack,
+  withViewTransition,
+  type TabItem,
+  type ToastMessage,
+} from "./ui";
 
 const TABS: ReadonlyArray<TabItem<TabId>> = [
   { id: "overview", label: "Overview" },
@@ -39,17 +56,9 @@ function notifyHash() {
 
 function FirelineLogo() {
   return (
-    <svg width={28} height={28} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
-      <rect x={1} y={1} width={30} height={30} rx={8} fill="#0f172a" stroke="#f97316" strokeWidth={1.5} />
-      <path
-        d="M16 5.5c2.2 3.2 6.5 6.4 6.5 11.4a6.5 6.5 0 1 1-13 0c0-2.5 1.3-4.6 2.8-6.4-.1 1.7.7 3 1.8 3.6.3-3.1 1-5.8 1.9-8.6Z"
-        fill="#f97316"
-      />
-      <path
-        d="M16 14.5c1.1 1.5 2.7 3 2.7 4.8a2.7 2.7 0 0 1-5.4 0c0-1.6 1.2-3.2 2.7-4.8Z"
-        fill="#fef3c7"
-      />
-    </svg>
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-[#f26a2e]/55 bg-[#12151f] text-[#f26a2e] shadow-[0_0_16px_-6px_rgba(242,106,46,0.65)]">
+      <IconFlame size={18} />
+    </div>
   );
 }
 
@@ -62,6 +71,7 @@ const STATUS_BADGE = {
 
 export default function Dashboard() {
   const tab = useSyncExternalStore(subscribeHash, readHashTab, () => "overview" as TabId);
+  const { theme, setTheme, reduceEffects, setReduceEffects, quality, qualityOverride, setQualityOverride } = useFx();
   const [meta, setMeta] = useState<{ source: "real" | "synthetic"; riskSource: "model" | "heuristic"; db: string }>({
     source: "synthetic",
     riskSource: "heuristic",
@@ -103,13 +113,15 @@ export default function Dashboard() {
 
   const navigate = useCallback((next: TabId) => {
     if (typeof window !== "undefined") {
-      const target = `#${next}`;
-      if (window.location.hash !== target) {
-        window.history.replaceState(null, "", target);
-      }
-      notifyHash();
+      withViewTransition(() => {
+        const target = `#${next}`;
+        if (window.location.hash !== target) {
+          window.history.replaceState(null, "", target);
+        }
+        notifyHash();
+      }, reduceEffects);
     }
-  }, []);
+  }, [reduceEffects]);
 
   useEffect(() => {
     let alive = true;
@@ -280,30 +292,38 @@ export default function Dashboard() {
   const stBadge = STATUS_BADGE[runStatus];
 
   return (
-    <div className={`min-h-screen ${presenter ? "presenter-mode" : ""}`}>
-      <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1700px] flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+    <div className={`relative min-h-screen ${presenter ? "presenter-mode" : ""}`}>
+      <ContourBackdrop
+        elevation={world?.layers.elevation}
+        opacity={theme === "high-contrast" ? 0.08 : 0.14}
+        parallaxStrength={12}
+        reduceEffects={reduceEffects || quality === "low"}
+        className="pointer-events-none fixed inset-0 h-full w-full"
+      />
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080a0f]/82 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1720px] flex-col gap-2.5 px-4 py-2.5 lg:flex-row lg:items-center lg:justify-between lg:px-6">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <button
               type="button"
+              data-magnetic="true"
               onClick={() => navigate("overview")}
-              className="flex items-center gap-2 text-left"
+              className="flex items-center gap-2.5 text-left"
               aria-label="FIRELINE Home"
             >
               <FirelineLogo />
               <div className="leading-tight">
-                <span className="block text-[16px] font-bold tracking-tight text-slate-100">
-                  FIRE<span className="text-orange-400">LINE</span>
+                <span className="block text-[15px] font-semibold tracking-[0.06em] text-[var(--ea-text)] uppercase">
+                  Fire<span className="text-[#f26a2e]">line</span>
                 </span>
-                <span className="hidden text-[12px] text-slate-400 sm:block">
-                  Containment Intelligence
+                <span className="hidden text-[11px] tracking-wider text-[var(--ea-text-muted)] uppercase sm:block">
+                  Containment Observatory
                 </span>
               </div>
             </button>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge tone={isReal ? "real" : "synthetic"} className="font-bold tracking-wide uppercase">
-                <span aria-hidden="true">{isReal ? "●" : "▲"}</span>
+              <Badge tone={isReal ? "real" : "synthetic"} className="font-bold tracking-wider uppercase">
+                {isReal ? <IconDot size={9} /> : <IconTriangle size={9} />}
                 {isReal ? "REAL DATA" : "SYNTHETIC DATA"}
               </Badge>
               <Badge tone={meta.riskSource === "model" ? "purple" : "neutral"}>
@@ -312,7 +332,11 @@ export default function Dashboard() {
               <Badge tone="neutral" title="Active scenario">
                 {scenarioName}
               </Badge>
-              <Badge tone={stBadge.tone} title="Simulation run status">
+              <Badge
+                tone={stBadge.tone}
+                title="Simulation run status"
+                className={runStatus === "running" ? "ea-live-glow" : ""}
+              >
                 <span className={`h-1.5 w-1.5 rounded-full ${stBadge.dot}`} aria-hidden="true" />
                 {stBadge.label}
               </Badge>
@@ -321,11 +345,12 @@ export default function Dashboard() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
             <Tabs items={TABS} value={tab} onChange={navigate} />
-            <div className="no-print flex items-center gap-1.5">
+            <div className="no-print flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                data-magnetic="true"
                 onClick={startTour}
-                className="rounded-[8px] border border-orange-500/60 bg-orange-950/50 px-2.5 py-1.5 text-[12px] font-semibold text-orange-200 transition hover:bg-orange-900/60"
+                className="rounded-[8px] border border-[#f26a2e]/55 bg-[#29140c]/75 px-2.5 py-1.5 text-[12px] font-medium text-[#ffd2bc] transition hover:bg-[#3a1c10]"
               >
                 Tour
               </button>
@@ -333,30 +358,72 @@ export default function Dashboard() {
                 type="button"
                 aria-pressed={presenter}
                 onClick={() => setPresenter((p) => !p)}
-                title="Enlarge fonts and hide editing controls"
-                className={`rounded-[8px] border px-2.5 py-1.5 text-[12px] font-medium transition ${
+                title="Enlarge typography and hide editing controls"
+                className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-1.5 text-[12px] font-medium transition ${
                   presenter
-                    ? "border-teal-500/70 bg-teal-950/80 text-teal-200"
-                    : "border-slate-700 bg-slate-900 text-slate-300 hover:text-white"
+                    ? "border-[#38b8a6]/70 bg-[#0b2321]/80 text-[#a9f2e6]"
+                    : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                Presenter
+                <IconPresenter size={13} />
+                <span className="hidden xl:inline">Presenter</span>
               </button>
+              <button
+                type="button"
+                aria-pressed={reduceEffects}
+                onClick={() => setReduceEffects(!reduceEffects)}
+                title="Disable cursor FX, tilt, parallax, blur and particles"
+                className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-1.5 text-[12px] font-medium transition ${
+                  reduceEffects
+                    ? "border-[#e5a93c]/70 bg-[#261d0b]/80 text-[#fbe2b1]"
+                    : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <IconSpark size={13} />
+                <span className="hidden xl:inline">{reduceEffects ? "Effects off" : "Effects"}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme === "high-contrast"}
+                onClick={() => setTheme(theme === "high-contrast" ? "dark" : "high-contrast")}
+                aria-label="Toggle high-contrast theme"
+                title={theme === "high-contrast" ? "Switch to dark theme" : "Switch to high-contrast theme"}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-[8px] border transition ${
+                  theme === "high-contrast"
+                    ? "border-white/70 bg-white text-black"
+                    : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <IconContrast size={14} />
+              </button>
+              <select
+                aria-label="Graphics quality tier"
+                title="Graphics quality tier (auto downgrades when p95 > 24 ms)"
+                value={qualityOverride}
+                onChange={(e) => setQualityOverride(e.target.value as QualityOverride)}
+                className="h-8 rounded-[8px] border border-white/15 bg-[#0e1119] px-1.5 font-mono text-[11px] text-slate-300"
+              >
+                <option value="auto">Q: {quality} (auto)</option>
+                <option value="high">Q: high</option>
+                <option value="medium">Q: medium</option>
+                <option value="low">Q: low</option>
+              </select>
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
                 aria-label="Open command palette"
                 title="Command palette (Ctrl/Cmd+K)"
-                className="rounded-[8px] border border-slate-700 bg-slate-900 px-2 py-1.5 text-[12px] font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+                className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-white/15 bg-white/5 px-2 text-[11px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
               >
-                ⌘K
+                <IconCommand size={13} />
+                <span>K</span>
               </button>
               <button
                 type="button"
                 onClick={() => setHelpOpen(true)}
                 aria-label="Keyboard shortcuts help"
                 title="Keyboard shortcuts (?)"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-slate-700 bg-slate-900 text-[13px] font-bold text-slate-300 transition hover:border-slate-500 hover:text-white"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-white/15 bg-white/5 text-[12px] font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"
               >
                 ?
               </button>
@@ -365,7 +432,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1700px] p-4 lg:px-6">
+      <main className="mx-auto max-w-[1720px] p-4 lg:px-6">
         <div className={tab === "overview" ? "" : "hidden"}>
           <OverviewView
             world={world}
@@ -397,10 +464,10 @@ export default function Dashboard() {
           <span>
             64×64 grid · 100 m cells · 10-min steps · offline mode ({meta.db})
           </span>
-          <span>
+          <span className="inline-flex items-center gap-1">
             {isReal
-              ? "Active dataset marked REAL DATA"
-              : "▲ SYNTHETIC DATA active — all metrics are dry-run pipeline outputs"}
+              ? <><IconDot size={9} /> Active dataset marked REAL DATA</>
+              : <><IconTriangle size={9} /> SYNTHETIC DATA active - all metrics are dry-run pipeline outputs</>}
           </span>
         </div>
       </footer>
