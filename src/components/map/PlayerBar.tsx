@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TimelineEvent } from "./mapHelpers";
 import type { Playback } from "../types";
 import {
@@ -53,19 +53,56 @@ export default function PlayerBar({
   onLoopToggle,
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const previewCvRef = useRef<HTMLCanvasElement>(null);
   const [hoverInfo, setHoverInfo] = useState<{ pct: number; step: number; event?: TimelineEvent } | null>(null);
   const disabled = !pbA && !pbB;
   const safeMax = Math.max(1, maxFrame);
   const clampedFrame = Math.min(frame, maxFrame);
   const pctNow = (clampedFrame / safeMax) * 100;
 
+  // Lazy preview thumbnail rendered directly from recorded frame pixels
+  useEffect(() => {
+    const cv = previewCvRef.current;
+    const refPb = pbB ?? pbA;
+    if (!cv || !hoverInfo || !refPb) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const st = refPb.frames[Math.min(hoverInfo.step, refPb.frames.length - 1)];
+    const img = ctx.createImageData(64, 64);
+    const d = img.data;
+    for (let i = 0; i < 4096; i++) {
+      const s = st[i];
+      const o = i * 4;
+      if (s === 1) { d[o] = 242; d[o + 1] = 106; d[o + 2] = 46; }
+      else if (s === 2) { d[o] = 52; d[o + 1] = 56; d[o + 2] = 66; }
+      else if (s === 3) { d[o] = 78; d[o + 1] = 161; d[o + 2] = 217; }
+      else if (s === 4) { d[o] = 225; d[o + 1] = 229; d[o + 2] = 235; }
+      else { d[o] = 20; d[o + 1] = 26; d[o + 2] = 36; }
+      d[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }, [hoverInfo, pbA, pbB]);
+
   const onTrackMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (disabled || !trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const step = Math.round(ratio * maxFrame);
-    const nearEvent = events.find((ev) => Math.abs(ev.t - step) <= Math.max(1, Math.round(maxFrame * 0.018)));
+    const snapTol = Math.max(1, Math.round(maxFrame * 0.018));
+    const nearEvent = events.find((ev) => Math.abs(ev.t - step) <= snapTol);
     setHoverInfo({ pct: ratio * 100, step, event: nearEvent });
+  };
+
+  const handleScrub = (rawStep: number, shiftKey = false) => {
+    if (!shiftKey && events.length > 0) {
+      const snapTol = Math.max(1, Math.round(maxFrame * 0.015));
+      const near = events.find((ev) => Math.abs(ev.t - rawStep) <= snapTol);
+      if (near) {
+        onSeek(Math.min(maxFrame, Math.max(0, near.t)));
+        return;
+      }
+    }
+    onSeek(rawStep);
   };
 
   return (
@@ -157,20 +194,34 @@ export default function PlayerBar({
         onMouseMove={onTrackMove}
         onMouseLeave={() => setHoverInfo(null)}
       >
-        {/* Hover preview tooltip */}
+        {/* Hover preview thumbnail + telemetry tooltip */}
         {hoverInfo && !disabled && (
           <div
-            className="pointer-events-none absolute -top-7 z-20 -translate-x-1/2 rounded-[6px] border border-slate-600 bg-slate-950/95 px-2 py-0.5 text-[11px] whitespace-nowrap text-slate-100 shadow-lg"
-            style={{ left: `${Math.max(8, Math.min(92, hoverInfo.pct))}%` }}
+            className="pointer-events-none absolute -top-20 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[8px] border border-white/15 bg-[#090b10]/96 p-1.5 text-[11px] whitespace-nowrap text-slate-100 shadow-2xl backdrop-blur-md"
+            style={{ left: `${Math.max(14, Math.min(86, hoverInfo.pct))}%` }}
           >
-            <span className="tnum font-semibold">t={hoverInfo.step}</span> ({hhmm(hoverInfo.step)})
-            {pbA && <span className="ml-1.5 text-sky-300">A:{pbA.burned[Math.min(hoverInfo.step, pbA.burned.length - 1)]}</span>}
-            {pbB && <span className="ml-1 text-orange-300">B:{pbB.burned[Math.min(hoverInfo.step, pbB.burned.length - 1)]}</span>}
-            {hoverInfo.event && (
-              <span className="ml-1.5 font-medium" style={{ color: hoverInfo.event.color }}>
-                · {hoverInfo.event.label}
-              </span>
-            )}
+            <canvas
+              ref={previewCvRef}
+              width={64}
+              height={64}
+              aria-hidden="true"
+              className="h-12 w-12 shrink-0 rounded-[4px] border border-white/15"
+              style={{ imageRendering: "pixelated" }}
+            />
+            <div className="space-y-0.5 pr-1">
+              <div className="tnum font-mono font-semibold">
+                t={hoverInfo.step} ({hhmm(hoverInfo.step)})
+              </div>
+              <div className="tnum flex gap-2 text-[10px]">
+                {pbA && <span className="text-[#4ea1d9]">A: {pbA.burned[Math.min(hoverInfo.step, pbA.burned.length - 1)]} ha</span>}
+                {pbB && <span className="text-[#f26a2e]">B: {pbB.burned[Math.min(hoverInfo.step, pbB.burned.length - 1)]} ha</span>}
+              </div>
+              {hoverInfo.event && (
+                <div className="text-[10px] font-medium" style={{ color: hoverInfo.event.color }}>
+                  snap: {hoverInfo.event.label}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -187,7 +238,7 @@ export default function PlayerBar({
             max={maxFrame}
             value={clampedFrame}
             disabled={disabled}
-            onChange={(e) => onSeek(Number(e.target.value))}
+            onChange={(e) => handleScrub(Number(e.target.value), false)}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           />
           {/* Playhead thumb */}

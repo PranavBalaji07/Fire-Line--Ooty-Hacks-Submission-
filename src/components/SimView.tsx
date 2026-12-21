@@ -29,6 +29,7 @@ import {
   Badge,
   Card,
   compass,
+  DockLayout,
   EmptyState,
   hhmm,
   IconActivity,
@@ -1091,8 +1092,9 @@ export default function SimView({
                 style={{ left: `${swipePct}%` }}
                 aria-hidden="true"
               >
-                <div className="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-slate-900 text-[12px] font-bold text-white shadow-lg">
-                  ⇔
+                <div className="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-0.5 rounded-full border-2 border-white bg-[#0a0c12] text-white shadow-lg">
+                  <IconPrev size={10} />
+                  <IconNext size={10} />
                 </div>
               </div>
               <input
@@ -1108,30 +1110,45 @@ export default function SimView({
           </Card>
         )}
 
-        {/* Live telemetry charts, Gantt & sortable summary */}
-        <TelemetryPanel
-          pbA={pbA}
-          pbB={pbB}
-          derivedA={derivedA}
-          derivedB={derivedB}
-          stratA={stratA}
-          stratB={stratB}
-          frame={frame}
-          source={pbB?.res.source ?? pbA?.res.source ?? world.source ?? "synthetic"}
-          onSeek={(s) => seekTo(s, true)}
-          onSelectUnit={onUnit}
-        />
-
-        {/* Decision intelligence (UI-4) */}
-        <DecisionPanel
-          world={world}
-          pbA={pbA}
-          pbB={pbB}
-          stratA={stratA}
-          stratB={stratB}
-          frame={frame}
-          onSeek={(s) => seekTo(s, true)}
-          onSelectUnit={onUnit}
+        {/* Rearrangeable workspace dock (saved in localStorage) */}
+        <DockLayout
+          storageKey="fireline.sim.dock.v1"
+          items={[
+            {
+              id: "telemetry",
+              label: "Telemetry & Unit Gantt",
+              content: (
+                <TelemetryPanel
+                  pbA={pbA}
+                  pbB={pbB}
+                  derivedA={derivedA}
+                  derivedB={derivedB}
+                  stratA={stratA}
+                  stratB={stratB}
+                  frame={frame}
+                  source={pbB?.res.source ?? pbA?.res.source ?? world.source ?? "synthetic"}
+                  onSeek={(s) => seekTo(s, true)}
+                  onSelectUnit={onUnit}
+                />
+              ),
+            },
+            {
+              id: "decisions",
+              label: "Decision Intelligence",
+              content: (
+                <DecisionPanel
+                  world={world}
+                  pbA={pbA}
+                  pbB={pbB}
+                  stratA={stratA}
+                  stratB={stratB}
+                  frame={frame}
+                  onSeek={(s) => seekTo(s, true)}
+                  onSelectUnit={onUnit}
+                />
+              ),
+            },
+          ]}
         />
 
         {/* Pinned cell inspector card */}

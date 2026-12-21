@@ -1,7 +1,7 @@
 "use client";
 import React, { useRef } from "react";
 import { exportCsv, exportSvgPng } from "./exportUtils";
-import { SyntheticMark } from "../ui";
+import { IconDot, IconTriangle, SyntheticMark } from "../ui";
 
 export interface CsvExportSpec {
   headers: string[];
@@ -41,8 +41,8 @@ export default function ChartFrame({
         </div>
         <div className="no-print flex flex-wrap items-center gap-1.5">
           {!isReal && (
-            <span className="rounded bg-amber-950/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase border border-amber-500/40">
-              ▲ SYNTHETIC
+            <span className="inline-flex items-center gap-1 rounded border border-[#e5a93c]/40 bg-[#271c08]/85 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[#fce1ad] uppercase">
+              <IconTriangle size={8} /> SYNTHETIC
             </span>
           )}
           {controls}
@@ -69,13 +69,15 @@ export default function ChartFrame({
 
       {legend && <div>{legend}</div>}
 
-      <div className="relative min-w-0">
+      <div className="relative min-w-0" data-cursor="chart">
         {children(svgRef)}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-1.5 text-[11px] text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-1.5 text-[11px] text-[var(--ea-text-muted)]">
         {isReal ? (
-          <span className="text-teal-300/90">● REAL DATA</span>
+          <span className="inline-flex items-center gap-1 text-[#38b8a6]">
+            <IconDot size={8} /> REAL DATA
+          </span>
         ) : (
           <SyntheticMark source={source} />
         )}
