@@ -121,7 +121,7 @@ export default function GuidedTour({ open, step, onStepChange, onClose }: Props)
       <p className="mt-1.5 text-[12px] text-slate-400">{cur.detail}</p>
 
       <div className="mt-4 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-slate-500">Keys: ← / → navigate · Esc exit</span>
+        <span className="text-[11px] text-slate-400">Keys: Left / Right navigate · Esc exit</span>
         <div className="flex gap-2">
           <button
             type="button"

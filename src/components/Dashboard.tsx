@@ -459,7 +459,7 @@ export default function Dashboard() {
         {tab === "method" && <MethodView />}
       </main>
 
-      <footer className="no-print mx-auto max-w-[1700px] px-4 py-4 text-[12px] text-slate-500 lg:px-6">
+      <footer className="no-print mx-auto max-w-[1700px] px-4 py-4 text-[12px] text-[var(--ea-text-muted)] lg:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
           <span>
             64×64 grid · 100 m cells · 10-min steps · offline mode ({meta.db})
@@ -508,8 +508,16 @@ export default function Dashboard() {
             <dd>Toggle map layers panel</dd>
             <dt><kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">1</kbd> / <kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">2</kbd></dt>
             <dd>Focus strategy A or B panel</dd>
+            <dt><kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">Arrows</kbd></dt>
+            <dd>Move cell cursor across focused 64x64 map</dd>
+            <dt><kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">+</kbd> / <kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">-</kbd> / <kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">0</kbd></dt>
+            <dd>Zoom map in, zoom out, or reset view</dd>
+            <dt><kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">Shift+Drag</kbd></dt>
+            <dd>Measure distance and unit travel steps on map (or bypass timeline snap)</dd>
+            <dt><kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">Shift+F10</kbd></dt>
+            <dd>Open cell context menu (same as right-click)</dd>
             <dt><kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[12px]">Esc</kbd></dt>
-            <dd>Close dialog, command palette, guided tour, or ignition pick mode</dd>
+            <dd>Close dialog, command palette, context menu, tour, or ignition pick mode</dd>
           </dl>
         </div>
       </Modal>

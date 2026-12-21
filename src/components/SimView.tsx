@@ -772,7 +772,7 @@ export default function SimView({
           <div className="mb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
             Dispatch log (up to t={f})
           </div>
-          {decisions.length === 0 && <div className="text-slate-500">No decisions yet</div>}
+          {decisions.length === 0 && <div className="text-slate-400">No decisions yet</div>}
           {decisions
             .slice(-10)
             .reverse()
@@ -783,7 +783,7 @@ export default function SimView({
                 onClick={() => onUnit(d.unitId)}
                 className="block w-full rounded px-1 py-0.5 text-left hover:bg-slate-800/80 hover:text-white"
               >
-                <span className="tnum mr-1 text-slate-500">t={d.t}</span>
+                <span className="tnum mr-1 text-slate-400">t={d.t}</span>
                 {d.reason}
               </button>
             ))}

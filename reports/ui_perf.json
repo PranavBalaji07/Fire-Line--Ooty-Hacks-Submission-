@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-12-21T04:23:21.106Z",
+  "source": "synthetic",
+  "riskSource": "model",
+  "measurementNote": "Headless Node CPU benchmark for 144-step simulation, frame expansion, and playback derivation. GPU compositor FPS and INP require a live browser run.",
+  "bundle": {
+    "available": true,
+    "jsFiles": [
+      {
+        "file": "310vm2bl3xxpt.js",
+        "rawBytes": 5364,
+        "gzipBytes": 1969
+      },
+      {
+        "file": "1wnov70f88xjy.js",
+        "rawBytes": 29127,
+        "gzipBytes": 7633
+      },
+      {
+        "file": "39_j1bdzreq0m.js",
+        "rawBytes": 229288,
+        "gzipBytes": 71586
+      },
+      {
+        "file": "0c1ad7rcpjghx.js",
+        "rawBytes": 169437,
+        "gzipBytes": 46314
+      },
+      {
+        "file": "turbopack-077hmtqrhcoji.js",
+        "rawBytes": 11199,
+        "gzipBytes": 4354
+      },
+      {
+        "file": "0vlrh2kisz8-r.js",
+        "rawBytes": 22103,
+        "gzipBytes": 6516
+      },
+      {
+        "file": "0of_z1mx0-ifc.js",
+        "rawBytes": 25336,
+        "gzipBytes": 7663
+      },
+      {
+        "file": "1lyx_-2g6f34g.js",
+        "rawBytes": 205077,
+        "gzipBytes": 57214
+      },
+      {
+        "file": "0cz1d0mv5g_q7.js",
+        "rawBytes": 112594,
+        "gzipBytes": 39520
+      }
+    ],
+    "cssFiles": [
+      {
+        "file": "2q58fgrf9uu_1.css",
+        "rawBytes": 62461,
+        "gzipBytes": 12670
+      }
+    ],
+    "initialJsRawBytes": 809525,
+    "initialJsGzipBytes": 242769,
+    "initialJsGzipKB": 237.1,
+    "initialCssRawBytes": 62461,
+    "initialCssGzipBytes": 12670,
+    "budgetKB": 400,
+    "withinBudget": true
+  },
+  "playbackBench": {
+    "steps": 144,
+    "single": {
+      "strategy": "mpc",
+      "frames": 20,
+      "events": 5,
+      "simAndRecordMs": 106.6,
+      "expandAndDeriveMs": 7.92,
+      "frameScanP50Ms": 0.102,
+      "frameScanP95Ms": 0.165,
+      "frameScanMaxMs": 0.862
+    },
+    "sideBySide": {
+      "strategies": [
+        "front",
+        "mpc"
+      ],
+      "frames": 20,
+      "events": 6,
+      "simAndRecordMs": 75.5,
+      "expandAndDeriveMs": 7.22,
+      "frameScanP50Ms": 0.088,
+      "frameScanP95Ms": 0.145,
+      "frameScanMaxMs": 0.146
+    }
+  },
+  "wcagContrast": [
+    {
+      "theme": "dark",
+      "label": "primary text / ground",
+      "fg": "#eef1f6",
+      "bg": "#080a0f",
+      "ratio": 17.49,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "muted text / ground",
+      "fg": "#9aa5b6",
+      "bg": "#080a0f",
+      "ratio": 7.95,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "muted text / card",
+      "fg": "#9aa5b6",
+      "bg": "#10131c",
+      "ratio": 7.45,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "ember / ground",
+      "fg": "#f26a2e",
+      "bg": "#080a0f",
+      "ratio": 6.48,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "steel blue / ground",
+      "fg": "#4ea1d9",
+      "bg": "#080a0f",
+      "ratio": 7,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "violet / ground",
+      "fg": "#9b82f3",
+      "bg": "#080a0f",
+      "ratio": 6.49,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "teal / ground",
+      "fg": "#38b8a6",
+      "bg": "#080a0f",
+      "ratio": 8.08,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "amber / ground",
+      "fg": "#e5a93c",
+      "bg": "#080a0f",
+      "ratio": 9.5,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "dark",
+      "label": "rose / ground",
+      "fg": "#d96b96",
+      "bg": "#080a0f",
+      "ratio": 6.12,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "high-contrast",
+      "label": "primary text / black",
+      "fg": "#ffffff",
+      "bg": "#000000",
+      "ratio": 21,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "high-contrast",
+      "label": "muted text / black",
+      "fg": "#d6dce6",
+      "bg": "#000000",
+      "ratio": 15.24,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "high-contrast",
+      "label": "ember / black",
+      "fg": "#ff8547",
+      "bg": "#000000",
+      "ratio": 8.7,
+      "passAA": true,
+      "passAALarge": true
+    },
+    {
+      "theme": "high-contrast",
+      "label": "steel blue / black",
+      "fg": "#6cc4ff",
+      "bg": "#000000",
+      "ratio": 10.98,
+      "passAA": true,
+      "passAALarge": true
+    }
+  ],
+  "allContrastPassAA": true
+}

@@ -15,7 +15,7 @@ export default function Sparkline({
   fill?: boolean;
   label?: string;
 }) {
-  if (!values.length) return <span className="text-[11px] text-slate-500">–</span>;
+  if (!values.length) return <span className="text-[11px] text-slate-400">–</span>;
   const max = Math.max(...values, 1);
   const min = Math.min(...values, 0);
   const range = Math.max(1e-6, max - min);
