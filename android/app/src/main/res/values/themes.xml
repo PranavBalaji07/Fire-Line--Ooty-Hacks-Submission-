@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.FirelineOffline" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/ea_bg</item>
+        <item name="android:statusBarColor">@color/ea_bg</item>
+        <item name="android:navigationBarColor">@color/ea_bg</item>
+    </style>
+</resources>

@@ -28,3 +28,10 @@ python/__pycache__/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Android generated builds and assets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/web/

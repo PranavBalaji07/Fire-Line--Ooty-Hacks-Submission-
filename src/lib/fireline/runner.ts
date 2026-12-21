@@ -53,6 +53,13 @@ export interface RunResult {
 
 const STATUS_CODE = { idle: 0, moving: 1, suppressing: 2, cooldown: 3 } as const;
 
+function bytesToBase64(bytes: Uint8Array): string {
+  if (typeof Buffer !== "undefined") return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
 /** Seed-determined initial conditions: identical for every strategy. */
 export function initialIgnitions(scn: Scenario, seed: number, user?: Array<[number, number]>, worldArg?: World): number[] {
   const world = worldArg ?? buildWorld(scn.terrainSeed);
@@ -110,8 +117,8 @@ export function runEpisode(opt: RunOptions): RunResult {
       }
       rec.forecasts.push({
         t,
-        b64: Buffer.from(q).toString("base64"),
-        arrivalB64: Buffer.from(arr).toString("base64"),
+        b64: bytesToBase64(q),
+        arrivalB64: bytesToBase64(arr),
         horizon: H,
         meanNew: strategy.forecast.meanNew,
         uncertainty: strategy.forecast.uncertainty,

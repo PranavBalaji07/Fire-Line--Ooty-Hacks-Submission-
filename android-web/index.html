@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=yes" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';" />
+  <meta name="theme-color" content="#080a0f" />
+  <title>Fireline Offline</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.4 2.8c1.7 2.2 4.6 4.4 4.6 8.1a5 5 0 1 1-10 0c0-1.9 1-3.4 2-4.6-.1 1.2.5 2 1.2 2.4.2-2.2.9-4.1 2.2-5.9Z" />
+        <path d="M10 11.2c.8 1 1.7 2 1.7 3.1a1.7 1.7 0 0 1-3.4 0c0-1 .9-2 1.7-3.1Z" />
+      </svg>
+      <div>
+        <div class="brand-title">FIRE<span>LINE</span></div>
+        <div class="brand-sub">Offline Observatory</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span id="source-badge" class="badge badge-neutral">LOADING</span>
+      <span class="badge badge-offline">AIR-GAPPED</span>
+    </div>
+  </header>
+
+  <main id="app-main" class="main">
+    <section id="tab-sim" class="tab-panel active" aria-label="Simulation">
+      <div class="card controls-card">
+        <div class="control-grid">
+          <label>Scenario
+            <select id="sim-scenario"></select>
+          </label>
+          <label>Seed
+            <input id="sim-seed" type="number" min="1" max="99999" value="101" />
+          </label>
+          <label>Strategy A
+            <select id="sim-strat-a"></select>
+          </label>
+          <label>Strategy B
+            <select id="sim-strat-b"></select>
+          </label>
+        </div>
+        <div class="action-row">
+          <button id="sim-run" class="btn btn-primary" type="button">Run A vs B</button>
+          <button id="sim-shift-btn" class="btn" type="button">Wind +45 deg at t</button>
+          <span id="sim-status" class="status-text">Ready</span>
+        </div>
+      </div>
+
+      <div class="maps-grid">
+        <div class="card map-card">
+          <div class="map-head">
+            <span class="map-tag tag-a">A: <span id="label-a">front</span></span>
+            <span id="stat-a" class="mono small">-</span>
+          </div>
+          <canvas id="canvas-a" width="384" height="384" aria-label="Strategy A fire map"></canvas>
+        </div>
+        <div class="card map-card">
+          <div class="map-head">
+            <span class="map-tag tag-b">B: <span id="label-b">mpc</span></span>
+            <span id="stat-b" class="mono small">-</span>
+          </div>
+          <canvas id="canvas-b" width="384" height="384" aria-label="Strategy B fire map"></canvas>
+        </div>
+      </div>
+
+      <div class="card player-card">
+        <div class="player-row">
+          <button id="play-prev" class="btn btn-icon" type="button" aria-label="Previous step">-</button>
+          <button id="play-toggle" class="btn btn-primary btn-play" type="button">Play</button>
+          <button id="play-next" class="btn btn-icon" type="button" aria-label="Next step">+</button>
+          <span id="frame-readout" class="mono frame-text">t=0 / 0</span>
+        </div>
+        <input id="frame-slider" type="range" min="0" max="0" value="0" aria-label="Simulation timeline step" />
+        <div id="weather-readout" class="mono small muted">Wind: -</div>
+        <div id="cell-readout" class="mono small readout-box">Tap either map to inspect cell terrain, fuel, risk, and fire state.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Run comparison (identical CRN dice)</h2>
+        <div id="sim-compare-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-blackout" class="tab-panel" aria-label="Blackout">
+      <div class="card notice-card">
+        <div class="notice-head">
+          <h2>PS1 The Blackout: Wind Shift</h2>
+          <span class="badge badge-warn">Brief: synthetic benchmark only</span>
+        </div>
+        <p class="small muted">Causal cutoff filter enforced (available_step &lt;= cutoff_step). Predictions load offline from bundled submission slices.</p>
+      </div>
+
+      <div class="card">
+        <div class="control-grid three">
+          <label>Scenario
+            <select id="bo-scenario">
+              <option value="CAL01">CAL01 (truth)</option>
+              <option value="BLIND01">BLIND01 (blind)</option>
+              <option value="BLIND02">BLIND02 (blind)</option>
+            </select>
+          </label>
+          <label>Cutoff
+            <select id="bo-cutoff">
+              <option value="18">t=18 (180m)</option>
+              <option value="30">t=30 (300m)</option>
+              <option value="42" selected>t=42 (420m)</option>
+              <option value="54">t=54 (540m)</option>
+              <option value="66">t=66 (660m)</option>
+            </select>
+          </label>
+          <label>Layer
+            <select id="bo-layer">
+              <option value="p_burning_now">P(burning now)</option>
+              <option value="p_affected_now">P(affected now)</option>
+              <option value="p_new_affected_3">P(new +30m)</option>
+              <option value="p_new_affected_6">P(new +60m)</option>
+              <option value="truth_affected">Truth affected (CAL01)</option>
+              <option value="truth_burning">Truth burning (CAL01)</option>
+            </select>
+          </label>
+        </div>
+        <div class="bo-canvas-wrap">
+          <canvas id="canvas-bo" width="384" height="384" aria-label="Blackout probability map"></canvas>
+          <div id="bo-map-caption" class="mono small muted">Loading...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">CAL01 six-method evaluation (in-sample calibrated)</h2>
+        <p id="bo-eval-note" class="small muted"></p>
+        <div id="bo-eval-table" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Simulated 6-unit dispatch on CAL01 (bo-7)</h2>
+        <p class="small muted">Simulated using resources.csv U1..U6 under cleaned CAL01 weather.</p>
+        <div id="bo-dispatch-table" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Per-source reliability &amp; quality_hint</h2>
+        <div id="bo-obs-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-results" class="tab-panel" aria-label="Results">
+      <div class="card notice-card">
+        <div class="notice-head">
+          <h2>5-scenario benchmark evaluation</h2>
+          <span class="badge badge-warn">SYNTHETIC DATA</span>
+        </div>
+        <p class="small muted">Loaded from reports/summary.json generated on the earlier synthetic world (kept separate from PS1 Blackout real benchmark).</p>
+      </div>
+      <div class="card">
+        <h2 class="sec-title">MPC vs baselines (mean burned ha)</h2>
+        <div id="res-table" class="table-wrap"></div>
+      </div>
+      <div class="card">
+        <h2 class="sec-title">Multi-terrain robustness</h2>
+        <div id="res-mt-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-about" class="tab-panel" aria-label="About">
+      <div class="card">
+        <h2 class="sec-title">Offline operation</h2>
+        <p class="small">This APK requests zero network permissions. The full TypeScript simulation engine (CA physics, ensemble forecaster, Hungarian MPC, counterfactual CRN dispatch) runs locally inside the device WebView against embedded data assets.</p>
+      </div>
+      <div class="card">
+        <h2 class="sec-title">Active world provenance</h2>
+        <div id="about-meta" class="mono small"></div>
+      </div>
+      <div class="card">
+        <h2 class="sec-title">Honest limitations</h2>
+        <ul class="small list">
+          <li>64x64 grid, 100 m cells, 10-minute steps; no crown fire, road routing, water refill logistics, or fire-induced winds.</li>
+          <li>Official PS 01 Blackout brief marks the benchmark "Synthetic benchmark only."</li>
+          <li>CAL01 is the sole scenario with ground truth; BLIND01 and BLIND02 have no measured accuracy scores.</li>
+          <li>On CAL01, bo-7 firefighting reductions are simulated counterfactuals (truth has no suppression actions).</li>
+          <li>Ensemble forecast and firebreak min-cut ablations showed no significant burned-area gain over static-risk MPC in the 50-seed synthetic test.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary">
+    <button type="button" class="nav-btn active" data-tab="sim">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.4 2.8c1.7 2.2 4.6 4.4 4.6 8.1a5 5 0 1 1-10 0c0-1.9 1-3.4 2-4.6-.1 1.2.5 2 1.2 2.4.2-2.2.9-4.1 2.2-5.9Z" /></svg>
+      <span>Simulate</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="blackout">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3.5 17 7.5l-7 4-7-4 7-4Z" /><path d="M3 10.5l7 4 7-4" /><path d="M3 13.5l7 4 7-4" /></svg>
+      <span>Blackout</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="results">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 16.5h13M5.5 13.5V9M10 13.5V5M14.5 13.5v-3" /></svg>
+      <span>Results</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="about">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7" /><path d="M10 9.2v4.3M10 6.8h.01" /></svg>
+      <span>About</span>
+    </button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
