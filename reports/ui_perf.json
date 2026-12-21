@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T04:23:21.106Z",
+  "generatedAt": "2026-12-21T04:41:52.843Z",
   "source": "synthetic",
   "riskSource": "model",
   "measurementNote": "Headless Node CPU benchmark for 144-step simulation, frame expansion, and playback derivation. GPU compositor FPS and INP require a live browser run.",
@@ -42,9 +42,9 @@
         "gzipBytes": 7663
       },
       {
-        "file": "1lyx_-2g6f34g.js",
-        "rawBytes": 205077,
-        "gzipBytes": 57214
+        "file": "0otzels0jq34i.js",
+        "rawBytes": 206858,
+        "gzipBytes": 57804
       },
       {
         "file": "0cz1d0mv5g_q7.js",
@@ -54,16 +54,16 @@
     ],
     "cssFiles": [
       {
-        "file": "2q58fgrf9uu_1.css",
-        "rawBytes": 62461,
-        "gzipBytes": 12670
+        "file": "3peb1r6e0irqs.css",
+        "rawBytes": 62358,
+        "gzipBytes": 12661
       }
     ],
-    "initialJsRawBytes": 809525,
-    "initialJsGzipBytes": 242769,
-    "initialJsGzipKB": 237.1,
-    "initialCssRawBytes": 62461,
-    "initialCssGzipBytes": 12670,
+    "initialJsRawBytes": 811306,
+    "initialJsGzipBytes": 243359,
+    "initialJsGzipKB": 237.7,
+    "initialCssRawBytes": 62358,
+    "initialCssGzipBytes": 12661,
     "budgetKB": 400,
     "withinBudget": true
   },
@@ -73,11 +73,11 @@
       "strategy": "mpc",
       "frames": 20,
       "events": 5,
-      "simAndRecordMs": 106.6,
-      "expandAndDeriveMs": 7.92,
-      "frameScanP50Ms": 0.102,
-      "frameScanP95Ms": 0.165,
-      "frameScanMaxMs": 0.862
+      "simAndRecordMs": 110.2,
+      "expandAndDeriveMs": 5.88,
+      "frameScanP50Ms": 0.159,
+      "frameScanP95Ms": 0.292,
+      "frameScanMaxMs": 0.293
     },
     "sideBySide": {
       "strategies": [
@@ -86,11 +86,11 @@
       ],
       "frames": 20,
       "events": 6,
-      "simAndRecordMs": 75.5,
-      "expandAndDeriveMs": 7.22,
-      "frameScanP50Ms": 0.088,
-      "frameScanP95Ms": 0.145,
-      "frameScanMaxMs": 0.146
+      "simAndRecordMs": 74.1,
+      "expandAndDeriveMs": 10.36,
+      "frameScanP50Ms": 0.137,
+      "frameScanP95Ms": 0.146,
+      "frameScanMaxMs": 0.156
     }
   },
   "wcagContrast": [

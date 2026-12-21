@@ -124,7 +124,7 @@ export function exportSvgPng(
       ctx.fillStyle = "#fde68a";
       ctx.font = "700 10px ui-sans-serif, system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("▲ SYNTHETIC DATA", canvasW - padX - badgeW / 2, 23.5);
+      ctx.fillText("SYNTHETIC DATA", canvasW - padX - badgeW / 2, 23.5);
       ctx.restore();
     }
 
@@ -134,7 +134,7 @@ export function exportSvgPng(
     ctx.fillText(
       isReal
         ? "FIRELINE · REAL DATA export"
-        : "FIRELINE · ▲ SYNTHETIC DATA — illustrative dry-run output",
+        : "FIRELINE · SYNTHETIC DATA — illustrative dry-run output",
       padX,
       canvasH - 12,
     );

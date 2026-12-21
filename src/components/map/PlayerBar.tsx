@@ -194,10 +194,10 @@ export default function PlayerBar({
         onMouseMove={onTrackMove}
         onMouseLeave={() => setHoverInfo(null)}
       >
-        {/* Hover preview thumbnail + telemetry tooltip */}
+        {/* Hover preview thumbnail + telemetry tooltip (below track so step/wind readout stays unobstructed) */}
         {hoverInfo && !disabled && (
           <div
-            className="pointer-events-none absolute -top-20 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[8px] border border-white/15 bg-[#090b10]/96 p-1.5 text-[11px] whitespace-nowrap text-slate-100 shadow-2xl backdrop-blur-md"
+            className="pointer-events-none absolute top-full z-40 mt-1 flex -translate-x-1/2 items-center gap-2 rounded-[8px] border border-white/15 bg-[#090b10]/96 p-1.5 text-[11px] whitespace-nowrap text-slate-100 shadow-2xl backdrop-blur-md"
             style={{ left: `${Math.max(14, Math.min(86, hoverInfo.pct))}%` }}
           >
             <canvas

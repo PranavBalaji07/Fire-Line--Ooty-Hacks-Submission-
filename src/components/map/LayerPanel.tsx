@@ -5,6 +5,7 @@ import { Legend, Slider, Toggle, UNIT_STATUS_META, type LegendItem } from "../ui
 interface Props {
   layers: LayerConfig;
   riskSource?: "model" | "heuristic";
+  riskRange?: [number, number];
   onChange: (next: LayerConfig) => void;
 }
 
@@ -20,12 +21,12 @@ const LAYER_META: ReadonlyArray<{
   { key: "forecast", label: "Forecast burn-prob", opacityKey: "forecast", swatch: "#c084fc" },
   { key: "arrival", label: "Arrival contours", opacityKey: "arrival", swatch: "#38bdf8" },
   { key: "fire", label: "Fire & suppression", opacityKey: "fire", swatch: "#f97316" },
-  { key: "wind", label: "Wind arrows", swatch: "#f8fafc" },
+  { key: "wind", label: "Wind flow field", swatch: "#f8fafc" },
   { key: "units", label: "Units & paths", swatch: "#fbbf24" },
   { key: "grid", label: "Coordinate grid", swatch: "#64748b" },
 ];
 
-export default function LayerPanel({ layers, riskSource, onChange }: Props) {
+export default function LayerPanel({ layers, riskSource, riskRange, onChange }: Props) {
   const toggle = (key: keyof Omit<LayerConfig, "opacity">) => {
     onChange({ ...layers, [key]: !layers[key] });
   };
@@ -55,8 +56,8 @@ export default function LayerPanel({ layers, riskSource, onChange }: Props) {
   }
   if (layers.units) {
     legendItems.push(
-      { label: "Engine ●", color: "#e2e8f0", shape: "circle" },
-      { label: "Crew ◆", color: "#e2e8f0", shape: "diamond" },
+      { label: "Engine", color: "#e2e8f0", shape: "circle" },
+      { label: "Crew", color: "#e2e8f0", shape: "diamond" },
     );
   }
   legendItems.push({ label: "Settlement", color: "#f472b6", shape: "circle" });
@@ -97,6 +98,28 @@ export default function LayerPanel({ layers, riskSource, onChange }: Props) {
           );
         })}
       </div>
+
+      {/* Normalised risk legend bar showing both display scale and true probability range */}
+      {layers.risk && (
+        <div className="fl-card-subtle space-y-1 p-2">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+            <span>{riskSource === "model" ? "ML risk (normalised)" : "Heuristic risk (norm.)"}</span>
+            <span className="tnum text-slate-400">0–100% range</span>
+          </div>
+          <div
+            className="h-2 w-full rounded-full"
+            style={{
+              background: "linear-gradient(90deg, #e5be3c 0%, #ea8f45 50%, #f2508e 100%)",
+            }}
+            aria-hidden="true"
+          />
+          <div className="tnum flex justify-between text-[10px] text-slate-400">
+            <span>p = {(riskRange?.[0] ?? 0).toFixed(4)}</span>
+            <span>true range</span>
+            <span>p = {(riskRange?.[1] ?? 1).toFixed(4)}</span>
+          </div>
+        </div>
+      )}
 
       {/* Continuous burn-prob legend ramp when active */}
       {layers.forecast && (

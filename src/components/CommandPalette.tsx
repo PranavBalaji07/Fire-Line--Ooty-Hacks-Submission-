@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { IconCommand } from "./ui";
 
 export interface PaletteAction {
   id: string;
@@ -67,7 +68,7 @@ export default function CommandPalette({ open, onClose, onSelect, actions }: Pro
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center border-b border-slate-700/80 px-3 py-2.5">
-          <span className="mr-2 text-slate-400" aria-hidden="true">⌘</span>
+          <span className="mr-2 text-slate-400" aria-hidden="true"><IconCommand size={13} /></span>
           <input
             ref={inputRef}
             type="text"

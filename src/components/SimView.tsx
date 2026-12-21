@@ -580,6 +580,21 @@ export default function SimView({
     return { c: selCell, ex: explainCell(L, world.physics, wx, selCell), wx };
   }, [world, selCell, weatherNow]);
 
+  const riskRange = useMemo<[number, number] | undefined>(() => {
+    if (!world) return undefined;
+    let mn = Infinity;
+    let mx = -Infinity;
+    const { fuel, risk } = world.layers;
+    for (let i = 0; i < risk.length; i++) {
+      if (fuel[i] !== 0) {
+        if (risk[i] < mn) mn = risk[i];
+        if (risk[i] > mx) mx = risk[i];
+      }
+    }
+    if (!Number.isFinite(mn) || !Number.isFinite(mx)) return undefined;
+    return [mn, mx];
+  }, [world]);
+
   // Live difference ribbon text
   const diffRibbon = useMemo(() => {
     if (!pbA || !pbB) return null;
@@ -660,44 +675,50 @@ export default function SimView({
           isFocused ? (key === "A" ? "border-sky-500/70" : "border-orange-500/70") : ""
         }`}
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={key === "A" ? "a" : "b"} className="font-bold">
-            {label}
-          </Badge>
-          <select
-            aria-label={`Strategy ${key}`}
-            className={`${inp} min-w-0 flex-1`}
-            value={strat}
-            onChange={(e) => setStrat(e.target.value)}
-          >
-            {Object.entries(world.strategies).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-          {effectivePb?.res.replayMeta?.isReplay && (
-            <Badge
-              tone="neutral"
-              title={`Loaded from precomputed /replays (generated ${effectivePb.res.replayMeta.generatedAt}, commit ${effectivePb.res.replayMeta.gitCommit})`}
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <Badge tone={key === "A" ? "a" : "b"} className="shrink-0 font-bold">
+              {label}
+            </Badge>
+            <select
+              aria-label={`Strategy ${key}`}
+              className={`${inp} min-w-0 flex-1 truncate py-1`}
+              value={strat}
+              onChange={(e) => setStrat(e.target.value)}
             >
-              <span className="inline-flex items-center gap-1">
-                <IconActivity size={11} /> instant replay · {new Date(effectivePb.res.replayMeta.generatedAt).toLocaleDateString()}
-              </span>
-            </Badge>
-          )}
-          {effectivePb?.res.replayMeta?.isReplay && (
-            <Badge tone={effectivePb.res.source === "real" ? "real" : "synthetic"}>
-              {effectivePb.res.source === "real" ? "REAL" : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC</span>}
-            </Badge>
-          )}
-          {key === "B" && wiGhostOn && wiRes && (
-            <Badge tone="purple">What-if active</Badge>
-          )}
-          {fcNow && (
-            <Badge tone="purple" title="Ensemble forecast coefficient of variation">
-              CV {(fcNow.uncertainty * 100).toFixed(0)}%
-            </Badge>
+              {Object.entries(world.strategies).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </div>
+          {(effectivePb?.res.replayMeta?.isReplay || (key === "B" && wiGhostOn && wiRes) || fcNow) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {effectivePb?.res.replayMeta?.isReplay && (
+                <Badge
+                  tone="neutral"
+                  title={`Loaded from precomputed /replays (generated ${effectivePb.res.replayMeta.generatedAt}, commit ${effectivePb.res.replayMeta.gitCommit})`}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <IconActivity size={11} /> instant replay · {new Date(effectivePb.res.replayMeta.generatedAt).toLocaleDateString()}
+                  </span>
+                </Badge>
+              )}
+              {effectivePb?.res.replayMeta?.isReplay && (
+                <Badge tone={effectivePb.res.source === "real" ? "real" : "synthetic"}>
+                  {effectivePb.res.source === "real" ? "REAL" : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC</span>}
+                </Badge>
+              )}
+              {key === "B" && wiGhostOn && wiRes && (
+                <Badge tone="purple">What-if active</Badge>
+              )}
+              {fcNow && (
+                <Badge tone="purple" title="Ensemble forecast coefficient of variation">
+                  CV {(fcNow.uncertainty * 100).toFixed(0)}%
+                </Badge>
+              )}
+            </div>
           )}
         </div>
 
@@ -768,26 +789,28 @@ export default function SimView({
           </div>
         )}
 
-        <div className="max-h-32 overflow-auto rounded-[8px] border border-slate-800 bg-slate-950/90 p-2 text-[12px] leading-snug text-slate-300">
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-            Dispatch log (up to t={f})
+        <details className="rounded-[8px] border border-white/10 bg-[#080a0f]/75 p-2 text-[12px] leading-snug text-slate-300">
+          <summary className="cursor-pointer text-[11px] font-semibold tracking-wide text-slate-400 uppercase select-none">
+            Dispatch log (up to t={f} · {decisions.length})
+          </summary>
+          <div className="mt-1.5 max-h-32 overflow-auto">
+            {decisions.length === 0 && <div className="text-slate-400">No decisions yet</div>}
+            {decisions
+              .slice(-10)
+              .reverse()
+              .map((d, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => onUnit(d.unitId)}
+                  className="block w-full rounded px-1 py-0.5 text-left hover:bg-slate-800/80 hover:text-white"
+                >
+                  <span className="tnum mr-1 text-slate-400">t={d.t}</span>
+                  {d.reason}
+                </button>
+              ))}
           </div>
-          {decisions.length === 0 && <div className="text-slate-400">No decisions yet</div>}
-          {decisions
-            .slice(-10)
-            .reverse()
-            .map((d, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => onUnit(d.unitId)}
-                className="block w-full rounded px-1 py-0.5 text-left hover:bg-slate-800/80 hover:text-white"
-              >
-                <span className="tnum mr-1 text-slate-400">t={d.t}</span>
-                {d.reason}
-              </button>
-            ))}
-        </div>
+        </details>
       </Card>
     );
   };
@@ -961,6 +984,7 @@ export default function SimView({
               <LayerPanel
                 layers={layers}
                 riskSource={world.riskSource}
+                riskRange={riskRange}
                 onChange={updateStoredLayers}
               />
             </div>
@@ -1221,11 +1245,12 @@ export default function SimView({
           </Card>
         )}
 
-        {/* Counterfactual what-if (enhanced with ghost perimeter overlay in UI-4) */}
-        <Card className="presenter-hide space-y-2 text-[13px]">
-          <div className="font-semibold text-slate-100">
-            What-if (counterfactual replay of candidate B on the same seed)
-          </div>
+        {/* Collapsible Counterfactual what-if (enhanced with ghost perimeter overlay) */}
+        <details open={Boolean(wiRes)} className="fl-card presenter-hide p-3.5 text-[13px]">
+          <summary className="cursor-pointer font-semibold text-slate-100 select-none">
+            What-if counterfactual replay (candidate B on the same seed)
+          </summary>
+          <div className="mt-2.5 space-y-2">
           <div className="flex flex-wrap items-end gap-3">
             <Field label="+ engines">
               <input className={`${inp} tnum w-20`} type="number" min={0} max={8} value={wi.addEngine} onChange={(e) => setWi({ ...wi, addEngine: Number(e.target.value) })} />
@@ -1301,7 +1326,8 @@ export default function SimView({
           <p className="text-[12px] text-slate-400">
             Single-seed counterfactual: fire is chaotic, so a single delta is illustrative, not statistically meaningful. Use Results for paired statistics.
           </p>
-        </Card>
+          </div>
+        </details>
       </section>
     </div>
   );

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { AreaChart, Gantt, LineChart, Sparkline, type GanttUnit } from "./charts";
 import type { PlaybackDerived } from "./map/mapHelpers";
 import type { Playback } from "./types";
-import { Badge, Card, hhmm, SegmentedControl, STRATEGY_COLORS, STRATEGY_LABELS } from "./ui";
+import { Badge, Card, hhmm, IconTriangle, SegmentedControl, STRATEGY_COLORS, STRATEGY_LABELS } from "./ui";
 
 type SortKey = "label" | "burnedHa" | "peakFire" | "containmentStep" | "travelKm" | "actions" | "cellsTreated" | "valueLost";
 
@@ -268,7 +268,7 @@ export default function TelemetryPanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-[14px] font-semibold text-slate-100">Strategy run summary</h4>
           <Badge tone={source === "real" ? "real" : "synthetic"}>
-            {source === "real" ? "REAL DATA" : "▲ SYNTHETIC DATA"}
+            {source === "real" ? "REAL DATA" : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC DATA</span>}
           </Badge>
         </div>
         <div className="overflow-x-auto">

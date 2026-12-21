@@ -26,11 +26,11 @@ export interface HoverBus {
 }
 
 const FUEL_RGB: ReadonlyArray<readonly [number, number, number]> = [
-  [82, 96, 114],   // 0 non-burnable (slate rock/water)
-  [178, 184, 88],  // 1 grass
-  [118, 144, 78],  // 2 shrub
-  [44, 94, 58],    // 3 forest
-  [184, 132, 206], // 4 settlement
+  [36, 44, 58],    // 0 non-burnable (slate rock/water)
+  [92, 102, 76],   // 1 grass (restrained sage)
+  [60, 78, 64],    // 2 shrub (muted pine-olive)
+  [36, 62, 56],    // 3 forest (deep pine-slate)
+  [122, 86, 134],  // 4 settlement (muted plum)
 ];
 
 const ISOCHRONES = [
@@ -73,43 +73,58 @@ function buildStaticCanvas(world: WorldData, layers: LayerConfig): HTMLCanvasEle
 
   let emin = Infinity;
   let emax = -Infinity;
+  let rmin = Infinity;
+  let rmax = -Infinity;
   for (let i = 0; i < CELL_COUNT; i++) {
     const ev = L.elevation[i];
     if (ev < emin) emin = ev;
     if (ev > emax) emax = ev;
+    if (L.fuel[i] !== 0) {
+      const rv = L.risk[i];
+      if (rv < rmin) rmin = rv;
+      if (rv > rmax) rmax = rv;
+    }
+  }
+  if (!Number.isFinite(rmin) || !Number.isFinite(rmax)) {
+    rmin = 0;
+    rmax = 1;
   }
   const eRange = Math.max(1, emax - emin);
+  const rRange = Math.max(1e-6, rmax - rmin);
+
+  const CONTOUR_BANDS = 10;
 
   for (let i = 0; i < CELL_COUNT; i++) {
     const y = (i / G) | 0;
     const x = i % G;
     const e = (L.elevation[i] - emin) / eRange;
 
-    // Soft NW-lit hillshade using central differences
+    // Restrained NW-lit hillshade using central differences
     const xl = x > 0 ? L.elevation[i - 1] : L.elevation[i];
     const xr = x < G - 1 ? L.elevation[i + 1] : L.elevation[i];
     const yu = y > 0 ? L.elevation[i - G] : L.elevation[i];
     const yd = y < G - 1 ? L.elevation[i + G] : L.elevation[i];
     const gx = (xr - xl) * 0.5;
     const gy = (yd - yu) * 0.5;
-    const shade = 0.8 + Math.max(-0.32, Math.min(0.32, (-gx - gy) / 38));
+    const shade = 0.88 + Math.max(-0.34, Math.min(0.34, (-gx - gy) / 30));
 
-    let r = 24;
-    let g = 34;
-    let b = 50;
+    let r = 20;
+    let g = 26;
+    let b = 36;
 
     if (layers.terrain) {
       const ta = layers.opacity.terrain;
-      const tr = (54 + 124 * e) * shade;
-      const tg = (66 + 114 * e) * shade;
-      const tb = (62 + 94 * e) * shade;
+      // Restrained hypsometric slate-stone ramp: deep charcoal valley -> mineral ridge
+      const tr = (30 + 114 * e) * shade;
+      const tg = (38 + 116 * e) * shade;
+      const tb = (50 + 112 * e) * shade;
       r = r * (1 - ta) + tr * ta;
       g = g * (1 - ta) + tg * ta;
       b = b * (1 - ta) + tb * ta;
     }
 
     if (layers.fuel) {
-      const fa = layers.opacity.fuel;
+      const fa = layers.opacity.fuel * 0.68;
       const [fr, fg, fb] = FUEL_RGB[L.fuel[i]] ?? FUEL_RGB[0];
       const sh = layers.terrain ? shade : 1;
       r = r * (1 - fa) + fr * sh * fa;
@@ -117,13 +132,27 @@ function buildStaticCanvas(world: WorldData, layers: LayerConfig): HTMLCanvasEle
       b = b * (1 - fa) + fb * sh * fa;
     }
 
-    if (layers.risk) {
-      const rk = L.risk[i];
-      const ra = Math.min(0.9, rk * layers.opacity.risk);
-      // Colour-blind-safe warm amber-to-magenta susceptibility ramp
-      const rr = 250;
-      const rg = 204 - 148 * rk;
-      const rb = 36 + 74 * rk * rk;
+    // Subtle topographic contour lines directly from elevation strata
+    if (layers.terrain) {
+      const band = Math.floor(e * CONTOUR_BANDS);
+      const bandW = x > 0 ? Math.floor(((L.elevation[i - 1] - emin) / eRange) * CONTOUR_BANDS) : band;
+      const bandN = y > 0 ? Math.floor(((L.elevation[i - G] - emin) / eRange) * CONTOUR_BANDS) : band;
+      if (band !== bandW || band !== bandN) {
+        const ca = 0.16 * layers.opacity.terrain;
+        r = r * (1 - ca) + 218 * ca;
+        g = g * (1 - ca) + 226 * ca;
+        b = b * (1 - ca) + 236 * ca;
+      }
+    }
+
+    if (layers.risk && L.fuel[i] !== 0) {
+      // Normalise risk to its own burnable range so small probabilities (e.g. 0..0.04) stay legible
+      const rn = Math.max(0, Math.min(1, (L.risk[i] - rmin) / rRange));
+      const ra = Math.min(0.88, (0.14 + 0.72 * rn) * layers.opacity.risk);
+      // Colour-blind-safe amber -> ember -> rose ramp
+      const rr = 229 + 13 * rn;
+      const rg = 190 - 110 * rn;
+      const rb = 60 + 82 * rn * rn;
       r = r * (1 - ra) + rr * ra;
       g = g * (1 - ra) + rg * ra;
       b = b * (1 - ra) + rb * ra;
@@ -184,10 +213,10 @@ export default function MapCanvas({
 
   // Pre-allocated wind particle pool (zero allocations per frame)
   const windPoolRef = useRef<Array<{ x: number; y: number; life: number }>>(
-    Array.from({ length: 36 }, (_, i) => ({
-      x: ((i * 19) % 64) / 64,
-      y: ((i * 37) % 64) / 64,
-      life: (i % 12) / 12,
+    Array.from({ length: 64 }, (_, i) => ({
+      x: ((i * 19 + 7) % 64) / 64,
+      y: ((i * 37 + 13) % 64) / 64,
+      life: (i % 16) / 16,
     })),
   );
 
@@ -433,27 +462,27 @@ export default function MapCanvas({
         }
         ctx.stroke();
 
-        // Subtle animated ember core & heat-shimmer bloom (degraded on medium/low tiers)
+        // Animated ember core & visible glow so early small fires read at a glance
         const showBloom = !reducedMotionRef.current && qualityRef.current === "high";
-        if (showBloom) {
-          ctx.fillStyle = `rgba(242, 106, 46, ${0.14 + 0.1 * pulse})`;
-          for (let i = 0; i < CELL_COUNT; i++) {
-            if (state[i] === 1) {
-              const x = ((i % G) + 0.5) * cellPx;
-              const y = (((i / G) | 0) + 0.5) * cellPx;
-              ctx.beginPath();
-              ctx.arc(x, y, Math.max(2.4, cellPx * (0.72 + 0.25 * pulse)), 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-        ctx.fillStyle = `rgba(255, 237, 213, ${0.42 + 0.3 * pulse})`;
+        ctx.fillStyle = showBloom
+          ? `rgba(242, 106, 46, ${0.24 + 0.14 * pulse})`
+          : "rgba(242, 106, 46, 0.22)";
         for (let i = 0; i < CELL_COUNT; i++) {
           if (state[i] === 1) {
             const x = ((i % G) + 0.5) * cellPx;
             const y = (((i / G) | 0) + 0.5) * cellPx;
             ctx.beginPath();
-            ctx.arc(x, y, Math.max(1.2, cellPx * (0.22 + 0.08 * pulse)), 0, Math.PI * 2);
+            ctx.arc(x, y, Math.max(3.6, cellPx * (showBloom ? 0.92 + 0.28 * pulse : 0.85)), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.fillStyle = `rgba(255, 237, 213, ${0.52 + 0.28 * pulse})`;
+        for (let i = 0; i < CELL_COUNT; i++) {
+          if (state[i] === 1) {
+            const x = ((i % G) + 0.5) * cellPx;
+            const y = (((i / G) | 0) + 0.5) * cellPx;
+            ctx.beginPath();
+            ctx.arc(x, y, Math.max(1.6, cellPx * (0.28 + 0.08 * pulse)), 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -689,46 +718,7 @@ export default function MapCanvas({
         ctx.restore();
       }
 
-      // 9. Wind arrows field (larger sparse arrows scaled by speed)
-      if (ly.wind && p) {
-        const wxList = p.res.recording.weather;
-        const wNow = wxList[Math.min(f, wxList.length - 1)];
-        const wNxt = wxList[Math.min(nextF, wxList.length - 1)];
-        // Smooth shortest-arc wind interpolation during playback
-        const dAng = ((((wNxt.dir - wNow.dir) % 360) + 540) % 360) - 180;
-        const dirDeg = wNow.dir + dAng * frac;
-        const spd = wNow.speed + (wNxt.speed - wNow.speed) * frac;
-        const rad = (dirDeg * Math.PI) / 180;
-        const dx = Math.sin(rad);
-        const dy = -Math.cos(rad);
-        const len = Math.max(12, Math.min(34, 10 + spd * 2.1));
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.72)";
-        ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
-        ctx.lineWidth = 1.6;
-        for (let gy = 10; gy < G; gy += 15) {
-          for (let gx = 10; gx < G; gx += 15) {
-            const cx = gx * cellPx;
-            const cy = gy * cellPx;
-            const sx0 = cx - (dx * len) / 2;
-            const sy0 = cy - (dy * len) / 2;
-            const ex = cx + (dx * len) / 2;
-            const ey = cy + (dy * len) / 2;
-            ctx.beginPath();
-            ctx.moveTo(sx0, sy0);
-            ctx.lineTo(ex, ey);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(ex, ey);
-            ctx.lineTo(ex - dx * 6.5 + dy * 3.8, ey - dy * 6.5 - dx * 3.8);
-            ctx.lineTo(ex - dx * 6.5 - dy * 3.8, ey - dy * 6.5 + dx * 3.8);
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
-        ctx.restore();
-      }
+      // 9. Wind flow streamlines (uniform arrow grid removed; flowing particles rendered in step 11a)
 
       // 10. Units (icons, status ring, glyph, cooldown arc, dashed path + arrowhead, suppressing pulse)
       if (ly.units && p) {
@@ -819,79 +809,90 @@ export default function MapCanvas({
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.arc(px, py, 13, 0, Math.PI * 2);
+            ctx.arc(px, py, 15.5, 0, Math.PI * 2);
             ctx.stroke();
           }
 
           // Cooldown radial arc
           if (cdFrac > 0) {
-            ctx.strokeStyle = "#a78bfa";
-            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = "#9b82f3";
+            ctx.lineWidth = 2.6;
             ctx.beginPath();
-            ctx.arc(px, py, 10.5, -Math.PI / 2, -Math.PI / 2 + cdFrac * Math.PI * 2);
+            ctx.arc(px, py, 12.6, -Math.PI / 2, -Math.PI / 2 + cdFrac * Math.PI * 2);
             ctx.stroke();
           }
 
-          // Unit body (engine = circle, crew = diamond)
+          // Unit body (engine = circle, crew = diamond; enlarged for early-run legibility)
           ctx.fillStyle = stMeta.color;
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#080a0f";
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
           if (u.type === "engine") {
-            ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+            ctx.arc(px, py, 9.2, 0, Math.PI * 2);
           } else {
-            ctx.moveTo(px, py - 8.5);
-            ctx.lineTo(px + 8.5, py);
-            ctx.lineTo(px, py + 8.5);
-            ctx.lineTo(px - 8.5, py);
+            ctx.moveTo(px, py - 10.6);
+            ctx.lineTo(px + 10.6, py);
+            ctx.lineTo(px, py + 10.6);
+            ctx.lineTo(px - 10.6, py);
             ctx.closePath();
           }
           ctx.fill();
           ctx.stroke();
 
           // Unit ID label
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "800 9px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = "#080a0f";
+          ctx.font = "800 9.5px ui-sans-serif, system-ui, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(String(u.id), px, py + 0.5);
 
           // Tiny status glyph badge on corner
-          ctx.fillStyle = "#0f172a";
+          ctx.fillStyle = "#080a0f";
           ctx.beginPath();
-          ctx.arc(px + 7.5, py - 7.5, 4.5, 0, Math.PI * 2);
+          ctx.arc(px + 9, py - 9, 4.8, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = stMeta.color;
           ctx.font = "700 7px ui-sans-serif, system-ui, sans-serif";
-          ctx.fillText(stMeta.short, px + 7.5, py - 7.2);
+          ctx.fillText(stMeta.short, px + 9, py - 8.7);
           ctx.restore();
         });
       }
 
       // 11. Selected & mirrored hovered cell highlights + spread-probability arrows + wind particles + measure line
-      // 11a. Pooled wind-flow particles bending gently around cursor obstacle
-      if (ly.wind && p && !reducedMotionRef.current && qualityRef.current !== "low") {
+      // 11a. Pooled wind-flow particle field (density + speed follow wind; bends around cursor)
+      if (ly.wind && p) {
         const wxList = p.res.recording.weather;
         const wNow = wxList[Math.min(f, wxList.length - 1)];
-        const rad = (wNow.dir * Math.PI) / 180;
-        const vx = Math.sin(rad) * (0.0007 + wNow.speed * 0.00018);
-        const vy = -Math.cos(rad) * (0.0007 + wNow.speed * 0.00018);
+        const wNxt = wxList[Math.min(nextF, wxList.length - 1)];
+        const dAng = ((((wNxt.dir - wNow.dir) % 360) + 540) % 360) - 180;
+        const dirDeg = wNow.dir + dAng * frac;
+        const spd = wNow.speed + (wNxt.speed - wNow.speed) * frac;
+        const rad = (dirDeg * Math.PI) / 180;
+        const stepMag = 0.0008 + spd * 0.00024;
+        const vx = Math.sin(rad) * stepMag;
+        const vy = -Math.cos(rad) * stepMag;
         const obs = hoverPxRef.current;
         const pool = windPoolRef.current;
+        const animateWind = !reducedMotionRef.current && qualityRef.current !== "low";
+        const activeCount = Math.min(pool.length, Math.max(18, Math.round(16 + spd * 4.5)));
+        const trailMul = Math.max(8, Math.min(18, 7 + spd * 1.1));
+
         ctx.save();
-        ctx.strokeStyle = "rgba(186, 230, 253, 0.34)";
-        ctx.lineWidth = 1.05 / Math.sqrt(view.zoom);
+        ctx.strokeStyle = animateWind ? "rgba(210, 236, 255, 0.56)" : "rgba(210, 236, 255, 0.42)";
+        ctx.fillStyle = "rgba(226, 244, 255, 0.72)";
+        ctx.lineWidth = Math.max(1.05, 1.3 / Math.sqrt(view.zoom));
+        ctx.lineCap = "round";
         ctx.beginPath();
-        for (let k = 0; k < pool.length; k++) {
+        for (let k = 0; k < activeCount; k++) {
           const pt = pool[k];
           let dx = vx;
           let dy = vy;
-          if (obs) {
+          if (animateWind && obs) {
             const ox = pt.x - obs.x / cssSize;
             const oy = pt.y - obs.y / cssSize;
             const d2 = ox * ox + oy * oy;
-            if (d2 > 1e-5 && d2 < 0.016) {
-              const rep = (0.016 - d2) * 0.045;
+            if (d2 > 1e-5 && d2 < 0.018) {
+              const rep = (0.018 - d2) * 0.055;
               const d = Math.sqrt(d2);
               dx += (ox / d) * rep;
               dy += (oy / d) * rep;
@@ -899,17 +900,29 @@ export default function MapCanvas({
           }
           const px0 = pt.x * cssSize;
           const py0 = pt.y * cssSize;
-          pt.x = (pt.x + dx + 1) % 1;
-          pt.y = (pt.y + dy + 1) % 1;
-          pt.life += 0.01;
-          const px1 = px0 + dx * cssSize * 8;
-          const py1 = py0 + dy * cssSize * 8;
-          if (Math.hypot(px1 - px0, py1 - py0) < 36) {
+          if (animateWind) {
+            pt.x = (pt.x + dx + 1) % 1;
+            pt.y = (pt.y + dy + 1) % 1;
+            pt.life += 0.01;
+          }
+          const px1 = px0 + dx * cssSize * trailMul;
+          const py1 = py0 + dy * cssSize * trailMul;
+          if (Math.hypot(px1 - px0, py1 - py0) < 42) {
             ctx.moveTo(px0, py0);
             ctx.lineTo(px1, py1);
           }
         }
         ctx.stroke();
+        // Tiny dot heads show flow direction without a uniform arrow grid
+        ctx.beginPath();
+        for (let k = 0; k < activeCount; k++) {
+          const pt = pool[k];
+          const hx = pt.x * cssSize + vx * cssSize * (animateWind ? trailMul - 1 : trailMul);
+          const hy = pt.y * cssSize + vy * cssSize * (animateWind ? trailMul - 1 : trailMul);
+          ctx.moveTo(hx + 1.4, hy);
+          ctx.arc(hx, hy, 1.35 / Math.sqrt(view.zoom), 0, Math.PI * 2);
+        }
+        ctx.fill();
         ctx.restore();
       }
 
@@ -1248,7 +1261,7 @@ export default function MapCanvas({
     tip.textContent =
       `(${y}, ${x}) · ${fuelName} · ${stName}\n` +
       `elev ${w.layers.elevation[cell]} m · slope ${w.layers.slope[cell]} deg · flam ${w.layers.flam[cell].toFixed(2)}\n` +
-      `risk ${w.layers.risk[cell].toFixed(2)} · burnProb ${bp} · arr ${arrTxt}`;
+      `risk ${w.layers.risk[cell].toFixed(4)} · burnProb ${bp} · arr ${arrTxt}`;
 
     const wr = wrap.getBoundingClientRect();
     const ox = Math.min(wr.width - 240, Math.max(6, clientX - wr.left + 14));
