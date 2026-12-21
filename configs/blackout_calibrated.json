@@ -1,0 +1,255 @@
+{
+  "burnDuration": 6,
+  "speedScale": -0.2,
+  "windUncertaintyScale": 1,
+  "obsTempering": 0.25,
+  "windStepStdDeg": 18.436,
+  "windStepStdSpeed": 0.275,
+  "calibratedOn": "CAL01 (single scenario; PS 01 synthetic benchmark)",
+  "note": "Parameters tuned on CAL01 only (1 scenario, 5 cutoffs). This is a small calibration set; LOCO-CV scores are reported separately from in-sample scores. obsTempering is provisional in bo-5 and tuned against the particle filter in bo-6.",
+  "inSampleScore": {
+    "meanLogLoss": 0.1638,
+    "meanBrier": 0.0466,
+    "meanRocAucAff": 0.9805,
+    "meanRocAucBurn": 0.9183,
+    "meanRocAucNew3": 0.8916,
+    "meanRocAucNew6": 0.9052,
+    "byCutoff": {
+      "18": {
+        "llBurn": 0.0389,
+        "llAff": 0.033,
+        "llNew3": 0.0447,
+        "llNew6": 0.066,
+        "llMean": 0.0456,
+        "brierMean": 0.0142,
+        "aucAff": 0.9963,
+        "aucBurn": 0.9882,
+        "aucNew3": 0.9712,
+        "aucNew6": 0.9829,
+        "areaPredAff": 156,
+        "areaTrueAff": 170,
+        "areaPredBurn": 98,
+        "areaTrueBurn": 94,
+        "burntPred": 58,
+        "burntTrue": 76
+      },
+      "30": {
+        "llBurn": 0.0989,
+        "llAff": 0.0759,
+        "llNew3": 0.0856,
+        "llNew6": 0.1382,
+        "llMean": 0.0997,
+        "brierMean": 0.0298,
+        "aucAff": 0.9933,
+        "aucBurn": 0.9631,
+        "aucNew3": 0.9425,
+        "aucNew6": 0.9473,
+        "areaPredAff": 565,
+        "areaTrueAff": 569,
+        "areaPredBurn": 230,
+        "areaTrueBurn": 209,
+        "burntPred": 335,
+        "burntTrue": 360
+      },
+      "42": {
+        "llBurn": 0.1925,
+        "llAff": 0.1771,
+        "llNew3": 0.1882,
+        "llNew6": 0.2887,
+        "llMean": 0.2116,
+        "brierMean": 0.0542,
+        "aucAff": 0.9801,
+        "aucBurn": 0.9169,
+        "aucNew3": 0.8699,
+        "aucNew6": 0.8543,
+        "areaPredAff": 1183,
+        "areaTrueAff": 1211,
+        "areaPredBurn": 338,
+        "areaTrueBurn": 338,
+        "burntPred": 845,
+        "burntTrue": 873
+      },
+      "54": {
+        "llBurn": 0.2509,
+        "llAff": 0.2379,
+        "llNew3": 0.1969,
+        "llNew6": 0.2683,
+        "llMean": 0.2385,
+        "brierMean": 0.0723,
+        "aucAff": 0.9662,
+        "aucBurn": 0.8543,
+        "aucNew3": 0.8047,
+        "aucNew6": 0.8367,
+        "areaPredAff": 2076,
+        "areaTrueAff": 2060,
+        "areaPredBurn": 471,
+        "areaTrueBurn": 404,
+        "burntPred": 1606,
+        "burntTrue": 1656
+      },
+      "66": {
+        "llBurn": 0.2461,
+        "llAff": 0.2183,
+        "llNew3": 0.1954,
+        "llNew6": 0.2349,
+        "llMean": 0.2237,
+        "brierMean": 0.0623,
+        "aucAff": 0.9666,
+        "aucBurn": 0.8688,
+        "aucNew3": 0.8696,
+        "aucNew6": 0.9047,
+        "areaPredAff": 2920,
+        "areaTrueAff": 2920,
+        "areaPredBurn": 390,
+        "areaTrueBurn": 398,
+        "burntPred": 2530,
+        "burntTrue": 2522
+      }
+    }
+  },
+  "locoCvScore": {
+    "meanLogLoss": 0.1675,
+    "meanBrier": 0.0472,
+    "meanRocAucAff": 0.9796,
+    "meanRocAucBurn": 0.9159,
+    "meanRocAucNew3": 0.8862,
+    "meanRocAucNew6": 0.9031,
+    "folds": [
+      {
+        "heldOutCutoff": 18,
+        "chosen": {
+          "burnDuration": 6,
+          "speedScale": -0.2,
+          "windUncertaintyScale": 1
+        },
+        "trainMeanLl": 0.1934,
+        "heldOut": {
+          "llBurn": 0.0389,
+          "llAff": 0.033,
+          "llNew3": 0.0447,
+          "llNew6": 0.066,
+          "llMean": 0.0456,
+          "brierMean": 0.0142,
+          "aucAff": 0.9963,
+          "aucBurn": 0.9882,
+          "aucNew3": 0.9712,
+          "aucNew6": 0.9829,
+          "areaPredAff": 156,
+          "areaTrueAff": 170,
+          "areaPredBurn": 98,
+          "areaTrueBurn": 94,
+          "burntPred": 58,
+          "burntTrue": 76
+        }
+      },
+      {
+        "heldOutCutoff": 30,
+        "chosen": {
+          "burnDuration": 6,
+          "speedScale": -0.2,
+          "windUncertaintyScale": 0.65
+        },
+        "trainMeanLl": 0.1797,
+        "heldOut": {
+          "llBurn": 0.1009,
+          "llAff": 0.0776,
+          "llNew3": 0.0882,
+          "llNew6": 0.1377,
+          "llMean": 0.1011,
+          "brierMean": 0.0308,
+          "aucAff": 0.9929,
+          "aucBurn": 0.9608,
+          "aucNew3": 0.936,
+          "aucNew6": 0.9449,
+          "areaPredAff": 564,
+          "areaTrueAff": 569,
+          "areaPredBurn": 231,
+          "areaTrueBurn": 209,
+          "burntPred": 333,
+          "burntTrue": 360
+        }
+      },
+      {
+        "heldOutCutoff": 42,
+        "chosen": {
+          "burnDuration": 6,
+          "speedScale": -0.2,
+          "windUncertaintyScale": 1
+        },
+        "trainMeanLl": 0.1519,
+        "heldOut": {
+          "llBurn": 0.1925,
+          "llAff": 0.1771,
+          "llNew3": 0.1882,
+          "llNew6": 0.2887,
+          "llMean": 0.2116,
+          "brierMean": 0.0542,
+          "aucAff": 0.9801,
+          "aucBurn": 0.9169,
+          "aucNew3": 0.8699,
+          "aucNew6": 0.8543,
+          "areaPredAff": 1183,
+          "areaTrueAff": 1211,
+          "areaPredBurn": 338,
+          "areaTrueBurn": 338,
+          "burntPred": 845,
+          "burntTrue": 873
+        }
+      },
+      {
+        "heldOutCutoff": 54,
+        "chosen": {
+          "burnDuration": 6,
+          "speedScale": -0.2,
+          "windUncertaintyScale": 1
+        },
+        "trainMeanLl": 0.1452,
+        "heldOut": {
+          "llBurn": 0.2509,
+          "llAff": 0.2379,
+          "llNew3": 0.1969,
+          "llNew6": 0.2683,
+          "llMean": 0.2385,
+          "brierMean": 0.0723,
+          "aucAff": 0.9662,
+          "aucBurn": 0.8543,
+          "aucNew3": 0.8047,
+          "aucNew6": 0.8367,
+          "areaPredAff": 2076,
+          "areaTrueAff": 2060,
+          "areaPredBurn": 471,
+          "areaTrueBurn": 404,
+          "burntPred": 1606,
+          "burntTrue": 1656
+        }
+      },
+      {
+        "heldOutCutoff": 66,
+        "chosen": {
+          "burnDuration": 6,
+          "speedScale": -0.2,
+          "windUncertaintyScale": 0
+        },
+        "trainMeanLl": 0.1463,
+        "heldOut": {
+          "llBurn": 0.2574,
+          "llAff": 0.2429,
+          "llNew3": 0.2187,
+          "llNew6": 0.2432,
+          "llMean": 0.2405,
+          "brierMean": 0.0643,
+          "aucAff": 0.9624,
+          "aucBurn": 0.8595,
+          "aucNew3": 0.8491,
+          "aucNew6": 0.8965,
+          "areaPredAff": 2899,
+          "areaTrueAff": 2920,
+          "areaPredBurn": 390,
+          "areaTrueBurn": 398,
+          "burntPred": 2509,
+          "burntTrue": 2522
+        }
+      }
+    ]
+  }
+}
