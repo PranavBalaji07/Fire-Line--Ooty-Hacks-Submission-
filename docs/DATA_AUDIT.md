@@ -1,32 +1,75 @@
-# Data audit
+# Data Audit — PS1 The Blackout: Wind Shift (`source: real`)
 
-## Result of Phase 0 inspection
+Generated directly from `data/raw/blackout/` (no values copied from prompt text).
+Generated at: `2026-12-21T00:00:00Z`
 
-| Item | Finding |
+## Written Problem Statement / Rubric Check
+
+No written PS1 Blackout problem statement or rubric file exists in this repository.
+Assumptions in section 3 of the integration prompt apply until the official rubric is supplied.
+
+## File Inventory & SHA-256 Hashes
+
+| File | SHA-256 (first 16 hex) |
 |---|---|
-| `data/raw/` | **Does not exist / empty.** No core dataset (terrain, vegetation, weather, historical fires) was supplied. |
-| `data/supplementary/` | Not present. No FIRMS, ERA5, WorldCover, DEM, OSM or NDWS data was fetched (the core pipeline must not download anything). |
-| Dataset specification (brief §9) | Placeholder `[PASTE DATASET SPECIFICATION HERE]` was never filled in. |
+| `calibration_truth.csv` | `714e413e4e30ccad...` |
+| `checkpoints.csv` | `822e009f9234b89c...` |
+| `core_reference/historical_transitions.csv` | `6d9e1701bd7a789b...` |
+| `core_reference/resources.csv` | `97c6b4686413ea65...` |
+| `core_reference/terrain.csv` | `8429997840ac8ef9...` |
+| `core_reference/weather.csv` | `0754c27a5d2428b8...` |
+| `scenario_catalog.csv` | `540100748f91166c...` |
+| `sensor_sources.csv` | `89c02ed44e4312fc...` |
+| `thermal_packets.csv` | `1ab771d23b1eb62f...` |
+| `weather_packets.csv` | `038e5ea616394e53...` |
 
-Per the brief ("Never fabricate data … do not invent data for anything beyond the dry run") no dataset was invented or presented as real. Instead, the platform runs on a **clearly-labelled synthetic world** so that the simulator, forecaster, dispatcher and statistics can be built, tested and compared end to end.
+## Measured Data-Quality Findings vs Prompt Reference
 
-## The synthetic world (`src/lib/fireline/world.ts`)
+| Dataset | Issue | Measured (raw) | Cleaned / Flagged | Prompt ref | Note |
+|---|---|---:|---:|---:|---|
+| terrain | total rows -> unique cells | 4186 | 4096 | 4,186 -> 4,096 | 90 duplicated cells asserted identical |
+| terrain | duplicates removed | 90 | kept 1 each | 90 cells / 180 rows | Exact match |
+| terrain | elevation in ft | 186 | 180 unique | 186 | Multiplied by 0.3048; range [1482.14, 2343.32] m |
+| terrain | fuel_density = -999 | 71 | 70 imputed | 71 | Land-cover median + boolean flag |
+| terrain | fuel_moisture missing | 134 | 130 imputed | 134 | Land-cover median + boolean flag |
+| terrain | land_cover == rock | 213 | 206 unique | 213 (206 unique) | Non-burnable; matches `burnable == 0`: `True` |
+| core weather | duplicates / missing speed | 35 / 75 | 75 imputed | 35 / 75 | Mixed units: 815 km/h, 756 m/s |
+| historical transitions | duplicates / missing moisture | 120 / 303 | 300 imputed | 120 / 303 | Positive rate: 0.1967 across 120 scenarios |
+| weather packets | duplicates removed | 171 | 3916 rows kept | 171 | Content-based dedupe |
+| weather packets | -999 sentinels (spd/dir/temp/rh) | 54 / 58 / 59 / 63 | masked NaN | 54 / 58 / 59 / 63 | Valid fields retained per packet |
+| weather packets | wind_from_deg >= 360 / < 0 | 90 / 46 | rejected (not wrapped) | 90 / 46 | Corrupt angles masked to NaN |
+| weather packets | wind speed > 40 m/s / < 0 non-sentinel | 82 / 45 | masked NaN | 82 / (not listed) | Mixed units: 2063 km/h, 2024 m/s |
+| weather packets | humidity > 100 / < 0 | 56 / 41 | masked NaN | 56 / 41 | Masked to NaN |
+| weather packets | any field missing/invalid | 1170 | 1113 (deduped) | 871 | Includes 674 NaN rows + 45 negative wind speeds (valid sibling fields kept) |
+| weather packets | latency (steps) | med 1.0 / p90 5.0 / max 12 | enforced `available_step <= c` | med 1 / p90 5 / max 12 | No leakage allowed |
+| thermal packets | duplicates removed | 1354 | 54167 valid kept | 1,354 | Content-based dedupe |
+| thermal packets | -999 / NaN / other negative | 2102 / 1977 / 364 | dropped | 2,102 / 1,977 / 364 | Corrupt readings removed |
+| thermal packets | over range (frac > 1 / pct > 100) | 349 / 353 | dropped | 349 / 353 | Corrupt readings removed |
+| thermal packets | units (fraction / pct) | 32755 / 27778 | normalised to [0, 1] | 32,755 / 27,778 | pct divided by 100 |
+| thermal packets | latency (steps) | med 2.0 / p90 6.0 / max 12 | enforced `available_step <= c` | med 2 / p90 6 / max 12 | Evaluated at `event_step` |
 
-| Layer | How it is generated | Unit / range |
-|---|---|---|
-| elevation | 4-octave seeded value noise, scaled 400–1050 m; lowest 3.5 % = water, top 1.5 % = bare rock (both non-burnable) | m |
-| slope, aspect | central differences of elevation over 100 m | deg, 0–60 / 0–360 |
-| fuel type | thresholds on a second noise field: grass / shrub / forest; 3 fixed settlements; 2 fixed bases | class 0–4 |
-| fuel load, flammability | per-type base × noise | 0–1 |
-| value at risk | 10 in settlements, 0.1–0.5 elsewhere (fuel-load proxy) | relative |
-| risk index | flammability × (0.6+0.4·load) × (1+slope/45), normalised | 0–1 (heuristic, not ML) |
-| weather | scenario-defined: wind speed/direction (with ramped shifts), temperature, RH; fuel moisture derived from RH and temperature | m/s, deg, °C, % |
+## Calibration Truth Consistency (`CAL01`, 20480 rows)
 
-Automatic checks (run in `scripts/selftest.ts` and shown in the dashboard "Data, method & limits" tab): no NaN/Inf in any layer, slope/aspect/flammability/risk ranges valid, bases on burnable ground, slope table antisymmetry.
+- Cutoffs: `[18, 30, 42, 54, 66]`
+- Total burnable cells: `3890` of 4,096
+- `burning_now <= affected_now`: `True`
+- `new_affected_3 <= new_affected_6`: `True`
+- New cells never already affected: `True`
+- Affected cells always burnable: `True`
+- `burnable` matches non-rock terrain exactly: `True`
 
-## Current status after Phase A–B (synthetic dry-run wired end-to-end)
+| Cutoff | Burning now | Affected now | New in +3 steps | New in +6 steps |
+|---:|---:|---:|---:|---:|
+| 18 | 94 | 170 | 73 | 172 |
+| 30 | 209 | 569 | 127 | 275 |
+| 42 | 338 | 1211 | 229 | 415 |
+| 54 | 404 | 2060 | 226 | 422 |
+| 66 | 398 | 2920 | 242 | 409 |
 
-The Python pipeline (`python/fireline_data/` + verbatim PART 2 training kit) and deterministic world-contract exporter (`data/export/{world,weather}.json`) are now implemented and tested on a **synthetic 40-day × 64×64 dry-run table** (`meta.source = "synthetic"`, `meta.risk_source = "model"`). `data/raw/` is still absent, so **Phase C (real-data audit and ingestion) remains pending**. No synthetic numbers are presented as real.
+## Cleaned Wind Summary by Scenario (Circular Mean `wind_from_deg`)
 
-## What a real-data audit will need (Phase C, pending)
-Per dataset: format, CRS, resolution, units, time span, missing rate, duplicates, outliers; mapping to the 64×64 / 100 m / 10-min grid (area-weighted means for continuous layers, mode for categorical, linear/circular time interpolation + flagged forward fill for weather); imputation flags; manifest with checksums; and before/after counts written to `reports/data_quality.json` and `docs/DATA_QUALITY.md`.
+| Scenario | Deduped packets | Early (0-17) | Mid (24-47) | Late (54-72) |
+|---|---:|---|---|---|
+| `BLIND01` | 1300 | 76.6 deg @ 6.99 m/s | 240.5 deg @ 9.65 m/s | 148.3 deg @ 7.71 m/s |
+| `BLIND02` | 1302 | 75.4 deg @ 7.16 m/s | 318.9 deg @ 9.8 m/s | 171.7 deg @ 7.81 m/s |
+| `CAL01` | 1314 | 72.8 deg @ 6.87 m/s | 190.1 deg @ 9.98 m/s | 27.1 deg @ 7.74 m/s |

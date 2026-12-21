@@ -1,22 +1,14 @@
-# Data Quality Report
+# Data Quality Report — PS1 The Blackout: Wind Shift (`source: real`)
 
-> **STATUS: SYNTHETIC DRY-RUN ONLY (Phase C pending real dataset arrival in `data/raw/`).**
-
-When the organisers' core dataset arrives in `data/raw/`, `python/fireline_data/` (`ingest.py` → `clean.py` → `grid.py` → `features.py` → `build_training_table.py`) will populate this document and `reports/data_quality.json` with exact before/after counts per dataset (duplicates removed, outliers flagged, values imputed, missing rates).
-
-## Current synthetic dry-run summary (`reports/data_quality.json`)
+Generated at: `2026-12-21T00:00:00Z`
 
 | Dataset | Rows before | Rows after | Missing before | Missing after | Duplicates removed | Outliers flagged | Values imputed |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `training_table.parquet` (synthetic 40-day × 64×64) | 163,840 | 163,840 | 3,315 (2.0% injected in `rh`) | 3,315* | 0 | 0 | 0* |
+| `core_reference/terrain.csv` | 4186 | 4096 | 205 | 0 | 90 | 70 | 200 |
+| `core_reference/weather.csv` | 1571 | 1536 | 75 | 0 | 35 | 0 | 75 |
+| `core_reference/historical_transitions.csv` | 12120 | 12000 | 303 | 0 | 120 | 0 | 300 |
+| `weather_packets.csv` | 4087 | 3916 | 721 | 1257 | 171 | 572 | 0 |
+| `thermal_packets.csv` | 60533 | 54167 | 4079 | 0 | 1354 | 3089 | 0 |
+| `core_reference/resources.csv` | 6 | 6 | 0 | 0 | 0 | 0 | 0 |
 
-\* The verbatim PART 2 training kit (`train_ignition.py`) imputes missing values inside its logistic baseline pipeline (`SimpleImputer(strategy="median")`) while LightGBM handles NaNs natively; `export_world.py` applies median fill inside the `(64, 64, F)` snapshot cube before calling `predict_risk_map()`. No rows are dropped silently.
-
-## World contract checks (enforced in both Python and TypeScript)
-
-- `schema_version === 1`, `grid === 64`, `cell_m === 100`, `dt_min === 10`.
-- All 7 layers (`elevation`, `fuel_type`, `fuel_load`, `flammability`, `value`, `risk`, `non_burnable`) have length 4,096 with zero NaN/Inf.
-- `fuel_load`, `flammability`, `risk` strictly in `[0, 1]`; `fuel_type` integers in `0..4`; `non_burnable` in `{0, 1}`.
-- Every base lies on burnable ground (`fuel_type !== 0`).
-- Terrain derivatives (`slope`, `aspect`, `tan`) recomputed in TypeScript with verified antisymmetry.
-- Export is byte-deterministic: running `export_world.py` twice on identical inputs produces byte-identical `world.json` and `weather.json` (verified in `python/tests/test_pipeline.py`).
+All cleaning operations preserve immutable raw CSVs, append boolean flag columns for every correction/mask/imputation, reject corrupted out-of-range wind directions without wrapping, and retain valid sibling fields inside partially corrupted weather packets.
