@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { DecisionLog } from "@/lib/fireline/runner";
 import { forecastAtFrame, GRID_SIZE as G } from "./map/mapHelpers";
 import type { Playback, WorldData } from "./types";
-import { Badge, Card, EmptyState, hhmm, SegmentedControl, STRATEGY_COLORS, STRATEGY_LABELS } from "./ui";
+import { Badge, Card, EmptyState, hhmm, IconInfo, SegmentedControl, STRATEGY_COLORS, STRATEGY_LABELS } from "./ui";
 
 interface ParsedCF {
   D0: number;
@@ -383,7 +383,7 @@ export default function DecisionPanel({
         </div>
       ) : (
         <EmptyState
-          icon="◌"
+          icon={<IconInfo size={20} />}
           title="No dispatch decisions recorded"
           description="Either the selected strategy performs no intervention or all units stayed idle."
         />
@@ -392,7 +392,7 @@ export default function DecisionPanel({
       {/* Selected replan cards */}
       {activeT !== null && (
         mode === "compare" ? (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="ea-spotlight-grid grid gap-4 xl:grid-cols-2">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge tone="a" className="font-bold">A · {STRATEGY_LABELS[stratA] ?? stratA} at t={activeT} ({hhmm(activeT)})</Badge>

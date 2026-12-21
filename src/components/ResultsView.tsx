@@ -278,7 +278,7 @@ export default function ResultsView() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="ea-enter space-y-5">
       {/* Control header */}
       <Card className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -477,7 +477,7 @@ export default function ResultsView() {
             <h3 className="px-1 text-[16px] font-semibold text-slate-100">
               Per-scenario burned area (mean ha with 95% bootstrap CI)
             </h3>
-            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="ea-spotlight-grid grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {data.map((s) => (
                 <BarChart
                   key={s.scenario}
@@ -528,7 +528,7 @@ export default function ResultsView() {
             </div>
 
             {selectedSummary && (
-              <div className="grid gap-4 xl:grid-cols-2">
+              <div className="ea-spotlight-grid grid gap-4 xl:grid-cols-2">
                 <BarChart
                   title={`Component ablation (${selectedSummary.scenario})`}
                   subtitle="Burned area (ha) removing ensemble, replanning, or adding firebreaks / counterfactual dispatch"

@@ -1,9 +1,11 @@
 "use client";
 import { useMemo } from "react";
+import { EmberTrail, useFx } from "./fx";
 import type { LastRunSnapshot, ResultsApiResponse, TabId, WorldData } from "./types";
 import {
   Badge,
   Card,
+  ContourBackdrop,
   EmptyState,
   IconInfo,
   IconLayout,
@@ -84,6 +86,7 @@ export default function OverviewView({
   onRunDemo,
   onNavigate,
 }: Props) {
+  const { reduceEffects, quality } = useFx();
   const source = lastRun?.source ?? world?.source ?? results?.source ?? "synthetic";
   const isReal = source === "real";
 
@@ -198,14 +201,31 @@ export default function OverviewView({
     : 1;
 
   return (
-    <div className="space-y-4">
-      {/* Hero / quick-start strip */}
-      <Card className="flex flex-col gap-4 border-slate-700/90 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-2xl space-y-1.5">
+    <div className="ea-enter space-y-4">
+      {/* Hero with real elevation contours + pooled ember drift */}
+      <Card
+        spotlight={false}
+        className="relative flex flex-col gap-4 overflow-hidden border-white/15 p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6"
+      >
+        <ContourBackdrop
+          elevation={world?.layers.elevation}
+          opacity={0.28}
+          parallaxStrength={10}
+          reduceEffects={reduceEffects || quality === "low"}
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        />
+        <EmberTrail
+          windDirDeg={world?.scenario.weather.dir ?? 90}
+          windSpeed={world?.scenario.weather.speed ?? 6}
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080a0f]/82 via-[#080a0f]/58 to-[#080a0f]/75"
+        />
+        <div className="relative z-10 max-w-2xl space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[20px] font-bold tracking-tight text-slate-100">
-              Mission Control Overview
-            </h2>
+            <span className="ea-label text-[#ff8c42]">Ember Atlas Observatory</span>
             <Badge tone={isReal ? "real" : "synthetic"}>
               {isReal ? "REAL WORLD CONTRACT" : "SYNTHETIC DRY-RUN"}
             </Badge>
@@ -215,31 +235,37 @@ export default function OverviewView({
               </Badge>
             )}
           </div>
+          <h2 className="text-[24px] font-semibold tracking-tight text-[var(--ea-text)] lg:text-[28px]">
+            Wildfire Containment Intelligence
+          </h2>
           <p className="text-[13px] text-slate-300">
             Compare baseline dispatch against rolling-horizon ensemble MPC and counterfactual CRN
             allocation on identical seeds, weather and per-cell random numbers. Every metric below
-            is read directly from the API or <code className="text-slate-200">reports/</code>.
+            is read directly from the API or <code className="text-slate-100">reports/</code>.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative z-10 flex flex-wrap items-center gap-2">
           <button
             type="button"
+            data-magnetic="true"
             onClick={onRunDemo}
-            className="inline-flex items-center gap-2 rounded-[8px] bg-orange-500 px-4 py-2 text-[14px] font-semibold text-slate-950 shadow-sm transition hover:bg-orange-400"
+            className="inline-flex items-center gap-2 rounded-[8px] bg-[#f26a2e] px-4 py-2.5 text-[13px] font-semibold text-[#080a0f] shadow-[0_0_24px_-6px_rgba(242,106,46,0.55)] transition hover:brightness-110"
           >
             <IconPlay size={13} /> Run demo
           </button>
           <button
             type="button"
+            data-magnetic="true"
             onClick={() => onNavigate("sim")}
-            className="rounded-[8px] border border-slate-600 bg-slate-800 px-3 py-2 text-[13px] font-medium text-slate-100 transition hover:bg-slate-700"
+            className="rounded-[8px] border border-white/15 bg-white/8 px-3.5 py-2.5 text-[13px] font-medium text-slate-100 backdrop-blur-sm transition hover:bg-white/14"
           >
             Open Simulation
           </button>
           <button
             type="button"
+            data-magnetic="true"
             onClick={() => onNavigate("results")}
-            className="rounded-[8px] border border-slate-700 bg-slate-900 px-3 py-2 text-[13px] font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            className="rounded-[8px] border border-white/12 bg-black/35 px-3.5 py-2.5 text-[13px] font-medium text-slate-200 transition hover:bg-white/10 hover:text-white"
           >
             View Results
           </button>
@@ -274,7 +300,7 @@ export default function OverviewView({
             ))}
           </div>
         ) : summaryPair ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="ea-spotlight-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <KpiCard
               label="Burned area"
               value={summaryPair.burnedOpt.toFixed(0)}
@@ -343,7 +369,7 @@ export default function OverviewView({
       </section>
 
       {/* Baseline vs Optimised mini bar chart + Data provenance */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="ea-spotlight-grid grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col justify-between space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
