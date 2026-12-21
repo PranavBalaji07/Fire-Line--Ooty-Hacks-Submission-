@@ -70,7 +70,7 @@ export interface WorldData {
   physics: PhysicsParams;
   fuelNames: string[];
   stateNames: string[];
-  layers: { elevation: number[]; slope: number[]; fuel: number[]; flam: number[]; value: number[]; risk: number[]; load: number[]; tan: number[] };
+  layers: { elevation: number[]; slope: number[]; aspect?: number[]; fuel: number[]; flam: number[]; value: number[]; risk: number[]; load: number[]; tan: number[] };
   bases: Array<[number, number]>;
   settlements: Array<[number, number, number]>;
   quality: WorldQuality;

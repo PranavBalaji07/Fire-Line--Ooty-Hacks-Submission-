@@ -18,6 +18,9 @@ import { SCENARIOS } from "../src/lib/fireline/scenarios";
 import { wilcoxon, bootstrapCI, holmBonferroni } from "../src/lib/fireline/stats";
 import { hashU } from "../src/lib/fireline/rng";
 import { validateEvaluateBody, validateSimulateBody } from "../src/lib/api/validate";
+import { backingPxToCell, clientToCell } from "../src/components/fx/mapPointer";
+import { HoverIntentController, HOVER_TIMINGS } from "../src/components/fx/hoverIntent";
+import { computePopoverPlacement } from "../src/components/fx/popoverPlace";
 import { ByteLruCache, ConcurrencyGate, TokenBucketLimiter } from "../src/lib/api/guard";
 
 let passed = 0, failed = 0;
@@ -349,6 +352,147 @@ test("precomputed replay metrics equal a fresh episode run", () => {
   const w = resolveWorld(scn);
   const freshW = runEpisode({ scenario: scn, strategy: sample.strategy, seed: sample.seed, fleet: sample.fleet, world: w });
   assert.deepEqual(replay.metrics, freshW.metrics);
+});
+
+console.log("hover reactions");
+test("pointer-to-cell mapping holds across DPR 1, 1.5, 2 plus zoom and pan", () => {
+  const rect = { left: 100, top: 50, width: 512, height: 512 };
+  // Base mapping: cell (10, 20) center
+  const base = clientToCell(100 + (20.5 / 64) * 512, 50 + (10.5 / 64) * 512, rect, 1, 0, 0, 64);
+  assert.equal(base.cx, 20);
+  assert.equal(base.cy, 10);
+  assert.equal(base.cell, 10 * 64 + 20);
+  // Zoomed 2x + panned (-128, -64)
+  const z = 2;
+  const px = -128;
+  const py = -64;
+  const clientX = rect.left + px + (20.5 / 64) * rect.width * z;
+  const clientY = rect.top + py + (10.5 / 64) * rect.height * z;
+  const zoomed = clientToCell(clientX, clientY, rect, z, px, py, 64);
+  assert.equal(zoomed.cx, 20);
+  assert.equal(zoomed.cy, 10);
+  // Backing-store pixels across DPR 1, 1.5, 2
+  for (const dpr of [1, 1.5, 2]) {
+    const bx = (clientX - rect.left) * dpr;
+    const by = (clientY - rect.top) * dpr;
+    const mapped = backingPxToCell(bx, by, dpr, rect, z, px, py, 64);
+    assert.equal(mapped.cx, 20, `dpr=${dpr} cx`);
+    assert.equal(mapped.cy, 10, `dpr=${dpr} cy`);
+  }
+});
+test("HoverIntentController respects 40ms highlight, 280ms popup, fast-move suppression, adjacent swap, and 120ms leave grace", () => {
+  let now = 0;
+  let nextId = 1;
+  const queue = new Map<number, { at: number; fn: () => void }>();
+  const advance = (ms: number) => {
+    const target = now + ms;
+    while (true) {
+      let soonestId = -1;
+      let soonestAt = Infinity;
+      for (const [id, item] of queue) {
+        if (item.at <= target && item.at < soonestAt) {
+          soonestAt = item.at;
+          soonestId = id;
+        }
+      }
+      if (soonestId < 0) break;
+      const item = queue.get(soonestId)!;
+      queue.delete(soonestId);
+      now = item.at;
+      item.fn();
+    }
+    now = target;
+  };
+  const ctrl = new HoverIntentController<string>({
+    setTimeout: (fn, ms) => {
+      const id = nextId++;
+      queue.set(id, { at: now + ms, fn });
+      return id;
+    },
+    clearTimeout: (id) => {
+      queue.delete(id);
+    },
+    now: () => now,
+  });
+
+  ctrl.pointerMove(10, 10, 0);
+  ctrl.enter("a");
+  advance(HOVER_TIMINGS.highlightMs - 5);
+  assert.equal(ctrl.getState().highlightKey, null);
+  advance(10);
+  assert.equal(ctrl.getState().highlightKey, "a");
+  assert.equal(ctrl.getState().popupKey, null);
+  advance(HOVER_TIMINGS.popupMs);
+  assert.equal(ctrl.getState().popupKey, "a");
+
+  // Adjacent swap keeps popup open immediately
+  ctrl.enter("b", { adjacent: true });
+  assert.equal(ctrl.getState().popupKey, "b");
+
+  // Leave grace period cancelled when entering popup
+  ctrl.leave();
+  advance(60);
+  assert.equal(ctrl.getState().popupKey, "b");
+  ctrl.enterPopup();
+  advance(200);
+  assert.equal(ctrl.getState().popupKey, "b");
+  ctrl.leavePopup();
+  advance(HOVER_TIMINGS.leaveGraceMs + 5);
+  assert.equal(ctrl.getState().popupKey, null);
+
+  // Fast pointer (> 1.5 px/ms) suppresses popup opening until slowing down
+  ctrl.pointerMove(0, 0, now);
+  ctrl.pointerMove(400, 0, now + 100); // 4 px/ms
+  ctrl.enter("c");
+  advance(400);
+  assert.equal(ctrl.getState().highlightKey, "c");
+  assert.equal(ctrl.getState().popupKey, null);
+  ctrl.pointerMove(401, 0, now + 50); // slows to 0.02 px/ms
+  advance(HOVER_TIMINGS.popupMs + 5);
+  assert.equal(ctrl.getState().popupKey, "c");
+
+  // Pin survives forceCloseHover
+  ctrl.pin("c");
+  ctrl.forceCloseHover();
+  assert.equal(ctrl.getState().pinnedKey, "c");
+  ctrl.unpin();
+  assert.equal(ctrl.getState().pinnedKey, null);
+  ctrl.dispose();
+});
+test("computePopoverPlacement flips and shifts cleanly near all four viewport edges", () => {
+  const vp = { width: 1200, height: 800 };
+  const pop = { width: 280, height: 200 };
+  // Near right edge -> flips left
+  const rEdge = computePopoverPlacement({ left: 1120, top: 300, width: 32, height: 32 }, pop, vp, { preferred: "right" });
+  assert.equal(rEdge.side, "left");
+  assert.equal(rEdge.flipped, true);
+  assert.ok(rEdge.x >= 12 && rEdge.x + pop.width <= vp.width - 12);
+  // Near left edge -> flips right
+  const lEdge = computePopoverPlacement({ left: 10, top: 300, width: 32, height: 32 }, pop, vp, { preferred: "left" });
+  assert.equal(lEdge.side, "right");
+  assert.equal(lEdge.flipped, true);
+  assert.ok(lEdge.x >= 12);
+  // Near bottom edge -> stays inside viewport vertically
+  const bEdge = computePopoverPlacement({ left: 500, top: 760, width: 32, height: 32 }, pop, vp, { preferred: "bottom" });
+  assert.equal(bEdge.side, "top");
+  assert.ok(bEdge.y >= 12 && bEdge.y + pop.height <= vp.height - 12);
+  // Near top edge -> flips bottom
+  const tEdge = computePopoverPlacement({ left: 500, top: 10, width: 32, height: 32 }, pop, vp, { preferred: "top" });
+  assert.equal(tEdge.side, "bottom");
+  assert.ok(tEdge.y >= 12 && tEdge.y + pop.height <= vp.height - 12);
+});
+test("spread probabilities match bounds for cell-spread endpoint consistency", () => {
+  const scn = SCENARIOS[0];
+  const w = resolveWorld(scn);
+  const wx = { speed: scn.weather.speed, dir: scn.weather.dir, temp: scn.weather.temp, rh: scn.weather.rh, moisture: 0.1 };
+  const sim = new Simulator(w, scn.physics, 1, wx);
+  const wf = sim.windFactors(wx);
+  const mf = sim.moistureFactor(wx);
+  const cell = 32 * GRID + 14;
+  for (let k = 0; k < 8; k++) {
+    const p = sim.spreadProb(cell, k, wf, mf);
+    assert.ok(Number.isFinite(p) && p >= 0 && p <= 1, `dir ${k} p=${p}`);
+  }
 });
 
 (async () => {

@@ -1,5 +1,6 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { crossHighlightBus } from "../fx/hoverBus";
 import ChartFrame from "./ChartFrame";
 import { fmtP, Legend } from "../ui";
 
@@ -35,6 +36,11 @@ export default function ForestPlot({
   controls,
 }: Props) {
   const [focusIdx, setFocusIdx] = useState<number | null>(null);
+  const [linkedId, setLinkedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return crossHighlightBus.subscribe(() => setLinkedId(crossHighlightBus.getState().linkedId));
+  }, []);
 
   const [minX, maxX] = useMemo(() => {
     let lo = -50;
@@ -145,15 +151,24 @@ export default function ForestPlot({
               const sigPos = r.ci[0] > 0 && (r.pAdj === undefined || r.pAdj <= 0.05);
               const sigNeg = r.ci[1] < 0 && (r.pAdj === undefined || r.pAdj <= 0.05);
               const col = sigPos ? "#2dd4bf" : sigNeg ? "#f472b6" : "#94a3b8";
-              const active = focusIdx === i;
+              const active = focusIdx === i || linkedId === r.id;
+              const dimmed = (focusIdx !== null || linkedId !== null) && !active;
               const mx = scX(r.meanDiff);
               const loX = scX(r.ci[0]);
               const hiX = scX(r.ci[1]);
               return (
                 <g
                   key={r.id}
-                  onMouseEnter={() => setFocusIdx(i)}
-                  onMouseLeave={() => setFocusIdx(null)}
+                  opacity={dimmed ? 0.42 : 1}
+                  style={{ transition: "opacity 120ms ease" }}
+                  onMouseEnter={() => {
+                    setFocusIdx(i);
+                    crossHighlightBus.setLinkedId(r.id);
+                  }}
+                  onMouseLeave={() => {
+                    setFocusIdx(null);
+                    crossHighlightBus.setLinkedId(null);
+                  }}
                 >
                   {active && (
                     <rect x={0} y={cy - rowH / 2 + 1} width={W} height={rowH - 2} rx={3} fill="rgba(148,163,184,0.1)" />

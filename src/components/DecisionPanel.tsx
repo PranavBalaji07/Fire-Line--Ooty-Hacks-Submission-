@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DecisionLog } from "@/lib/fireline/runner";
+import { crossHighlightBus } from "./fx/hoverBus";
 import { forecastAtFrame, GRID_SIZE as G } from "./map/mapHelpers";
 import type { Playback, WorldData } from "./types";
 import { Badge, Card, EmptyState, hhmm, IconInfo, SegmentedControl, STRATEGY_COLORS, STRATEGY_LABELS } from "./ui";
@@ -183,7 +184,17 @@ function DecisionCard({
   const maxD = cf ? Math.max(cf.D0, cf.Da, 0.01) : 1;
 
   return (
-    <div className="fl-card-subtle flex gap-3 p-3">
+    <div
+      className="fl-card-subtle ea-row flex gap-3 p-3"
+      onMouseEnter={() => {
+        const tgts: Array<{ y: number; x: number; role: "chosen" | "alt" }> = [
+          { y: decision.y, x: decision.x, role: "chosen" },
+        ];
+        if (alt) tgts.push({ y: alt.y, x: alt.x, role: "alt" });
+        crossHighlightBus.setDecisionTargets(tgts);
+      }}
+      onMouseLeave={() => crossHighlightBus.clearDecisionTargets()}
+    >
       <MiniMapCrop world={world} pb={pb} decision={decision} alt={alt} accent={accent} />
       <div className="min-w-0 flex-1 space-y-1.5 text-[12px]">
         <div className="flex flex-wrap items-center justify-between gap-1.5">

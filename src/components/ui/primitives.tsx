@@ -1,5 +1,7 @@
 "use client";
 import React, { useEffect, useId, useRef, useState } from "react";
+import { HoverPopover } from "./HoverPopover";
+import { HoverIntentController } from "../fx/hoverIntent";
 import {
   IconArrowDown,
   IconArrowRight,
@@ -59,18 +61,60 @@ export function Badge({
   tone = "neutral",
   className = "",
   title,
+  popoverContent,
 }: {
   children: React.ReactNode;
   tone?: BadgeTone;
   className?: string;
   title?: string;
+  popoverContent?: React.ReactNode;
 }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const ctrlRef = useRef<HoverIntentController<string> | null>(null);
+  const [pop, setPop] = useState<{ open: boolean; anchor: DOMRect | null }>({ open: false, anchor: null });
+  const popId = useId();
+
+  useEffect(() => {
+    if (!popoverContent) return;
+    const c = new HoverIntentController<string>();
+    ctrlRef.current = c;
+    const unsub = c.subscribe((st) => {
+      const open = st.popupKey !== null || st.pinnedKey !== null;
+      setPop({ open, anchor: open && ref.current ? ref.current.getBoundingClientRect() : null });
+    });
+    return () => {
+      unsub();
+      c.dispose();
+    };
+  }, [popoverContent]);
+
   return (
     <span
-      title={title}
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-tight font-medium whitespace-nowrap ${BADGE_CLASSES[tone]} ${className}`}
+      ref={ref}
+      title={popoverContent ? undefined : title}
+      tabIndex={popoverContent ? 0 : undefined}
+      aria-describedby={popoverContent && pop.open ? popId : undefined}
+      onMouseEnter={popoverContent ? () => ctrlRef.current?.enter("badge") : undefined}
+      onMouseLeave={popoverContent ? () => ctrlRef.current?.leave() : undefined}
+      onFocus={popoverContent ? () => ctrlRef.current?.enter("badge", { immediate: true }) : undefined}
+      onBlur={popoverContent ? () => ctrlRef.current?.forceCloseHover() : undefined}
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-tight font-medium whitespace-nowrap ${BADGE_CLASSES[tone]} ${popoverContent ? "cursor-help" : ""} ${className}`}
     >
       {children}
+      {popoverContent && (
+        <HoverPopover
+          open={pop.open}
+          id={popId}
+          anchor={pop.anchor}
+          preferredSide="bottom"
+          width={290}
+          estimatedHeight={135}
+          onMouseEnter={() => ctrlRef.current?.enterPopup()}
+          onMouseLeave={() => ctrlRef.current?.leavePopup()}
+        >
+          {popoverContent}
+        </HoverPopover>
+      )}
     </span>
   );
 }
@@ -122,6 +166,7 @@ export function KpiCard({
   note,
   accent = "neutral",
   className = "",
+  hoverDetail,
 }: {
   label: string;
   value: string;
@@ -131,7 +176,26 @@ export function KpiCard({
   note?: string;
   accent?: "neutral" | "a" | "b" | "good";
   className?: string;
+  hoverDetail?: React.ReactNode;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const ctrlRef = useRef<HoverIntentController<string> | null>(null);
+  const [pop, setPop] = useState<{ open: boolean; anchor: DOMRect | null }>({ open: false, anchor: null });
+  const popId = useId();
+  useEffect(() => {
+    if (!hoverDetail && !delta?.sub) return;
+    const c = new HoverIntentController<string>();
+    ctrlRef.current = c;
+    const unsub = c.subscribe((st) => {
+      const open = st.popupKey !== null || st.pinnedKey !== null;
+      setPop({ open, anchor: open && cardRef.current ? cardRef.current.getBoundingClientRect() : null });
+    });
+    return () => {
+      unsub();
+      c.dispose();
+    };
+  }, [hoverDetail, delta?.sub]);
+
   const accentBar =
     accent === "a"
       ? "bg-[#4ea1d9]"
@@ -148,10 +212,18 @@ export function KpiCard({
       : delta?.direction === "up"
         ? IconArrowUp
         : IconArrowRight;
+  const hasPopup = Boolean(hoverDetail || delta?.sub);
 
   return (
     <div
+      ref={cardRef}
       data-tilt-card="true"
+      tabIndex={hasPopup ? 0 : undefined}
+      aria-describedby={hasPopup && pop.open ? popId : undefined}
+      onMouseEnter={hasPopup ? () => ctrlRef.current?.enter("kpi") : undefined}
+      onMouseLeave={hasPopup ? () => ctrlRef.current?.leave() : undefined}
+      onFocus={hasPopup ? () => ctrlRef.current?.enter("kpi", { immediate: true }) : undefined}
+      onBlur={hasPopup ? () => ctrlRef.current?.forceCloseHover() : undefined}
       className={`fl-card ea-spotlight-card relative flex flex-col justify-between overflow-hidden p-4 transition-transform duration-150 ${className}`}
     >
       <div className={`absolute top-0 left-0 h-0.5 w-full opacity-80 ${accentBar}`} aria-hidden="true" />
@@ -178,6 +250,27 @@ export function KpiCard({
           {note && <span className="text-[11px] text-[var(--ea-text-muted)]">{note}</span>}
         </div>
       )}
+      {hasPopup && (
+        <HoverPopover
+          open={pop.open}
+          id={popId}
+          anchor={pop.anchor}
+          title={label}
+          preferredSide="bottom"
+          width={256}
+          estimatedHeight={110}
+          onMouseEnter={() => ctrlRef.current?.enterPopup()}
+          onMouseLeave={() => ctrlRef.current?.leavePopup()}
+        >
+          {hoverDetail ?? (
+            <div className="space-y-1 text-[11px] text-slate-300">
+              {sparkline && <div className="mb-1">{sparkline}</div>}
+              <div><b>{value}</b> {unit ?? ""}</div>
+              {delta?.sub && <div className="text-[var(--ea-text-muted)]">{delta.sub}</div>}
+            </div>
+          )}
+        </HoverPopover>
+      )}
     </div>
   );
 }
@@ -202,7 +295,22 @@ export function Tabs<T extends string>({
   ariaLabel?: string;
   className?: string;
 }) {
+  const listRef = useRef<HTMLDivElement>(null);
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [pill, setPill] = useState<{ left: number; width: number }>({ left: 4, width: 0 });
+  const activeIdx = Math.max(0, items.findIndex((i) => i.id === value));
+  const targetIdx = hoverIdx !== null ? hoverIdx : activeIdx;
+
+  useEffect(() => {
+    const el = refs.current[targetIdx];
+    const list = listRef.current;
+    if (!el || !list) return;
+    const lr = list.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    setPill({ left: er.left - lr.left, width: er.width });
+  }, [targetIdx, items]);
+
   const onKeyDown = (e: React.KeyboardEvent, idx: number) => {
     let next = -1;
     if (e.key === "ArrowRight") next = (idx + 1) % items.length;
@@ -217,10 +325,23 @@ export function Tabs<T extends string>({
   };
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex flex-wrap gap-1 rounded-[10px] border border-white/10 bg-[#0d1017]/90 p-1 ${className}`}
+      onMouseLeave={() => setHoverIdx(null)}
+      className={`relative inline-flex flex-wrap gap-1 rounded-[10px] border border-white/10 bg-[#0d1017]/90 p-1 ${className}`}
     >
+      {pill.width > 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[7px] bg-[#f26a2e]/20 ring-1 ring-[#f26a2e]/45"
+          style={{
+            width: pill.width,
+            transform: `translate3d(${pill.left}px, 0, 0)`,
+            transition: "transform 180ms cubic-bezier(0.2, 0, 0, 1), width 180ms cubic-bezier(0.2, 0, 0, 1)",
+          }}
+        />
+      )}
       {items.map((item, idx) => {
         const active = item.id === value;
         return (
@@ -234,12 +355,15 @@ export function Tabs<T extends string>({
             data-magnetic="true"
             aria-selected={active}
             tabIndex={active ? 0 : -1}
+            onMouseEnter={() => setHoverIdx(idx)}
+            onFocus={() => setHoverIdx(idx)}
+            onBlur={() => setHoverIdx(null)}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => onKeyDown(e, idx)}
-            className={`inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition ${
+            className={`relative z-10 inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition ${
               active
                 ? "bg-[#f26a2e] text-[#090b0f] shadow-sm"
-                : "text-[var(--ea-text-muted)] hover:bg-white/5 hover:text-[var(--ea-text)]"
+                : "text-[var(--ea-text-muted)] hover:text-[var(--ea-text)]"
             }`}
           >
             <span>{item.label}</span>

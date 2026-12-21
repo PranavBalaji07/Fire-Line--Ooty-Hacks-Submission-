@@ -1,5 +1,6 @@
 "use client";
 import type { LayerConfig } from "./mapHelpers";
+import { crossHighlightBus, type LegendHighlightKind } from "../fx/hoverBus";
 import { Legend, Slider, Toggle, UNIT_STATUS_META, type LegendItem } from "../ui";
 
 interface Props {
@@ -144,12 +145,40 @@ export default function LayerPanel({ layers, riskSource, riskRange, onChange }: 
         </div>
       )}
 
-      {/* Dynamic legend */}
+      {/* Dynamic legend (hover an item to highlight matching cells on the map) */}
       <div className="fl-card-subtle space-y-2 p-2.5">
         <div className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-          Active legend
+          Active legend (hover to isolate)
         </div>
-        <Legend items={legendItems} />
+        <div className="flex flex-wrap gap-1.5">
+          {legendItems.map((it) => {
+            const kind: LegendHighlightKind =
+              it.label === "Burning"
+                ? "burning"
+                : it.label === "Burnt char"
+                  ? "burnt"
+                  : it.label === "Suppressed"
+                    ? "suppressed"
+                    : it.label === "Firebreak"
+                      ? "firebreak"
+                      : it.label === "Settlement"
+                        ? "settlement"
+                        : null;
+            return (
+              <span
+                key={it.label}
+                tabIndex={kind ? 0 : undefined}
+                onMouseEnter={kind ? () => crossHighlightBus.setLegend(kind) : undefined}
+                onMouseLeave={kind ? () => crossHighlightBus.setLegend(null) : undefined}
+                onFocus={kind ? () => crossHighlightBus.setLegend(kind) : undefined}
+                onBlur={kind ? () => crossHighlightBus.setLegend(null) : undefined}
+                className={kind ? "cursor-pointer rounded px-1 py-0.5 transition hover:bg-white/10" : ""}
+              >
+                <Legend items={[it]} />
+              </span>
+            );
+          })}
+        </div>
         {layers.units && (
           <div className="flex flex-wrap gap-x-2.5 gap-y-1 border-t border-slate-800 pt-1.5 text-[11px] text-slate-400">
             {UNIT_STATUS_META.map((s) => (

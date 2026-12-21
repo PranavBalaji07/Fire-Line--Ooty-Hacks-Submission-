@@ -322,11 +322,50 @@ export default function Dashboard() {
             </button>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge tone={isReal ? "real" : "synthetic"} className="font-bold tracking-wider uppercase">
+              <Badge
+                tone={isReal ? "real" : "synthetic"}
+                className="font-bold tracking-wider uppercase"
+                popoverContent={
+                  <div className="space-y-1.5 text-[11px]">
+                    <div className="font-semibold text-slate-100">
+                      {isReal ? "Verified real-world dataset" : "Synthetic dry-run dataset"}
+                    </div>
+                    <p className="text-[var(--ea-text-muted)]">
+                      {isReal
+                        ? "Loaded from data/export/world.json with source = real."
+                        : "Phase C is pending: data/raw/ has no real dataset yet. Outputs verify pipeline wiring and must not be cited as real wildfire accuracy."}
+                    </p>
+                    {world?.meta?.inputs && world.meta.inputs.length > 0 && (
+                      <div className="border-t border-white/10 pt-1 font-mono text-[10px] text-slate-300">
+                        <div className="mb-0.5 text-[var(--ea-text-muted)] uppercase">SHA-256 inputs</div>
+                        {world.meta.inputs.slice(0, 3).map((inp) => (
+                          <div key={inp.name} className="truncate">
+                            {inp.name}: {inp.sha256.slice(0, 12)}...
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                }
+              >
                 {isReal ? <IconDot size={9} /> : <IconTriangle size={9} />}
                 {isReal ? "REAL DATA" : "SYNTHETIC DATA"}
               </Badge>
-              <Badge tone={meta.riskSource === "model" ? "purple" : "neutral"}>
+              <Badge
+                tone={meta.riskSource === "model" ? "purple" : "neutral"}
+                popoverContent={
+                  <div className="space-y-1 text-[11px]">
+                    <div className="font-semibold text-slate-100">
+                      Risk source: {meta.riskSource === "model" ? "Calibrated ML model" : "Heuristic proxy"}
+                    </div>
+                    <p className="text-[var(--ea-text-muted)]">
+                      {meta.riskSource === "model"
+                        ? "LightGBM ignition probabilities calibrated with isotonic regression and exported to data/export/world.json."
+                        : "Deterministic susceptibility proxy used when no ignition training labels are supplied."}
+                    </p>
+                  </div>
+                }
+              >
                 risk: {meta.riskSource === "model" ? "ML model" : "heuristic"}
               </Badge>
               <Badge tone="neutral" title="Active scenario">

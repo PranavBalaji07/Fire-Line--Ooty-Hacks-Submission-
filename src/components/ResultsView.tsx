@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { StoredSummary } from "@/lib/fireline/store";
+import { crossHighlightBus } from "./fx/hoverBus";
 import { BarChart, exportCsv, ForestPlot, Heatmap, type ForestRow } from "./charts";
 import type { ResultsApiResponse } from "./types";
 import {
@@ -75,6 +76,11 @@ export default function ResultsView() {
   const [forestMode, setForestMode] = useState<"scenarios" | "methods">("methods");
   const [activeScn, setActiveScn] = useState<string>("default");
   const [heatMethod, setHeatMethod] = useState<"mpc" | "front" | "greedy" | "cf">("mpc");
+  const [linkedId, setLinkedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return crossHighlightBus.subscribe(() => setLinkedId(crossHighlightBus.getState().linkedId));
+  }, []);
 
   const load = useCallback(async () => {
     const r = await fetch("/api/results");
@@ -406,8 +412,11 @@ export default function ResultsView() {
                     return (
                       <tr
                         key={s.scenario}
+                        data-linked={linkedId === s.scenario ? "true" : undefined}
+                        onMouseEnter={() => crossHighlightBus.setLinkedId(s.scenario)}
+                        onMouseLeave={() => crossHighlightBus.setLinkedId(null)}
                         onClick={() => setActiveScn(s.scenario)}
-                        className={`tnum cursor-pointer border-b border-slate-800/80 transition hover:bg-slate-800/50 ${
+                        className={`ea-row tnum cursor-pointer border-b border-slate-800/80 transition hover:bg-slate-800/50 ${
                           s.scenario === selectedSummary?.scenario ? "bg-slate-800/40" : ""
                         }`}
                       >

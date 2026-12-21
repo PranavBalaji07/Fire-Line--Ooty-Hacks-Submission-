@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T04:41:52.843Z",
+  "generatedAt": "2026-12-21T04:50:19.986Z",
   "source": "synthetic",
   "riskSource": "model",
   "measurementNote": "Headless Node CPU benchmark for 144-step simulation, frame expansion, and playback derivation. GPU compositor FPS and INP require a live browser run.",
@@ -12,9 +12,9 @@
         "gzipBytes": 1969
       },
       {
-        "file": "1wnov70f88xjy.js",
-        "rawBytes": 29127,
-        "gzipBytes": 7633
+        "file": "2urr6-fm2smyv.js",
+        "rawBytes": 32999,
+        "gzipBytes": 8668
       },
       {
         "file": "39_j1bdzreq0m.js",
@@ -22,9 +22,9 @@
         "gzipBytes": 71586
       },
       {
-        "file": "0c1ad7rcpjghx.js",
-        "rawBytes": 169437,
-        "gzipBytes": 46314
+        "file": "2-k1bp-mzg57u.js",
+        "rawBytes": 165565,
+        "gzipBytes": 45385
       },
       {
         "file": "turbopack-077hmtqrhcoji.js",
@@ -37,14 +37,14 @@
         "gzipBytes": 6516
       },
       {
-        "file": "0of_z1mx0-ifc.js",
-        "rawBytes": 25336,
-        "gzipBytes": 7663
+        "file": "1f2gf0zjx8r1o.js",
+        "rawBytes": 35781,
+        "gzipBytes": 10514
       },
       {
-        "file": "0otzels0jq34i.js",
-        "rawBytes": 206858,
-        "gzipBytes": 57804
+        "file": "1j3twci32ie_h.js",
+        "rawBytes": 227735,
+        "gzipBytes": 63993
       },
       {
         "file": "0cz1d0mv5g_q7.js",
@@ -54,16 +54,16 @@
     ],
     "cssFiles": [
       {
-        "file": "3peb1r6e0irqs.css",
-        "rawBytes": 62358,
-        "gzipBytes": 12661
+        "file": "2-zyhroaa-k5q.css",
+        "rawBytes": 64436,
+        "gzipBytes": 13191
       }
     ],
-    "initialJsRawBytes": 811306,
-    "initialJsGzipBytes": 243359,
-    "initialJsGzipKB": 237.7,
-    "initialCssRawBytes": 62358,
-    "initialCssGzipBytes": 12661,
+    "initialJsRawBytes": 842628,
+    "initialJsGzipBytes": 252505,
+    "initialJsGzipKB": 246.6,
+    "initialCssRawBytes": 64436,
+    "initialCssGzipBytes": 13191,
     "budgetKB": 400,
     "withinBudget": true
   },
@@ -73,11 +73,11 @@
       "strategy": "mpc",
       "frames": 20,
       "events": 5,
-      "simAndRecordMs": 110.2,
-      "expandAndDeriveMs": 5.88,
-      "frameScanP50Ms": 0.159,
-      "frameScanP95Ms": 0.292,
-      "frameScanMaxMs": 0.293
+      "simAndRecordMs": 119.3,
+      "expandAndDeriveMs": 7.12,
+      "frameScanP50Ms": 0.163,
+      "frameScanP95Ms": 0.327,
+      "frameScanMaxMs": 0.349
     },
     "sideBySide": {
       "strategies": [
@@ -86,11 +86,11 @@
       ],
       "frames": 20,
       "events": 6,
-      "simAndRecordMs": 74.1,
-      "expandAndDeriveMs": 10.36,
-      "frameScanP50Ms": 0.137,
-      "frameScanP95Ms": 0.146,
-      "frameScanMaxMs": 0.156
+      "simAndRecordMs": 77,
+      "expandAndDeriveMs": 3.69,
+      "frameScanP50Ms": 0.101,
+      "frameScanP95Ms": 0.324,
+      "frameScanMaxMs": 0.441
     }
   },
   "wcagContrast": [
