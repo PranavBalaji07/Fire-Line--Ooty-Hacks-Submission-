@@ -790,7 +790,7 @@ export default function MapCanvas({
           ctx.fill();
           ctx.fillStyle = stMeta.color;
           ctx.font = "700 7px ui-sans-serif, system-ui, sans-serif";
-          ctx.fillText(stMeta.glyph, px + 7.5, py - 7.2);
+          ctx.fillText(stMeta.short, px + 7.5, py - 7.2);
           ctx.restore();
         });
       }

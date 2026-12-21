@@ -88,7 +88,7 @@ export default function Gantt({
       legend={
         <Legend
           items={UNIT_STATUS_META.map((m) => ({
-            label: `${m.glyph} ${m.label}`,
+            label: `${m.short} - ${m.label}`,
             color: m.color,
             shape: m.code === 3 ? "hatch" : "square",
           }))}

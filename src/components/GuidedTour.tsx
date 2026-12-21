@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { Badge } from "./ui";
+import { Badge, IconX } from "./ui";
 
 export interface TourStep {
   id: string;
@@ -98,9 +98,9 @@ export default function GuidedTour({ open, step, onStepChange, onClose }: Props)
           type="button"
           onClick={onClose}
           aria-label="Close guided tour"
-          className="rounded px-2 py-0.5 text-[12px] text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[12px] text-slate-400 hover:bg-slate-800 hover:text-white"
         >
-          Skip ✕
+          Skip <IconX size={12} />
         </button>
       </div>
 

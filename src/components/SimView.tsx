@@ -31,6 +31,14 @@ import {
   compass,
   EmptyState,
   hhmm,
+  IconActivity,
+  IconCheck,
+  IconFlame,
+  IconNext,
+  IconPlay,
+  IconPrev,
+  IconTriangle,
+  IconX,
   SegmentedControl,
   Skeleton,
   STRATEGY_COLORS,
@@ -672,12 +680,14 @@ export default function SimView({
               tone="neutral"
               title={`Loaded from precomputed /replays (generated ${effectivePb.res.replayMeta.generatedAt}, commit ${effectivePb.res.replayMeta.gitCommit})`}
             >
-              ⚡ instant replay · {new Date(effectivePb.res.replayMeta.generatedAt).toLocaleDateString()}
+              <span className="inline-flex items-center gap-1">
+                <IconActivity size={11} /> instant replay · {new Date(effectivePb.res.replayMeta.generatedAt).toLocaleDateString()}
+              </span>
             </Badge>
           )}
           {effectivePb?.res.replayMeta?.isReplay && (
             <Badge tone={effectivePb.res.source === "real" ? "real" : "synthetic"}>
-              {effectivePb.res.source === "real" ? "REAL" : "▲ SYNTHETIC"}
+              {effectivePb.res.source === "real" ? "REAL" : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC</span>}
             </Badge>
           )}
           {key === "B" && wiGhostOn && wiRes && (
@@ -715,7 +725,7 @@ export default function SimView({
           <Stat k="Active front" v={pb ? String(pb.burning[f]) : "–"} />
           <Stat
             k="Status"
-            v={pb ? (pb.burning[f] === 0 ? `✓ ${hhmm(f)}` : done ? "uncontained" : "active") : "–"}
+            v={pb ? (pb.burning[f] === 0 ? `${hhmm(f)} contained` : done ? "uncontained" : "active") : "-"}
             color={pb && pb.burning[f] === 0 ? STRATEGY_COLORS.teal : undefined}
           />
           <Stat k="Units" v={pb ? String(pb.res.recording.units.length) : "–"} />
@@ -739,7 +749,7 @@ export default function SimView({
                 Unit {selUnit} ({pb.res.recording.units[uIdx].type}) · ({tr[uIdx * 5]}, {tr[uIdx * 5 + 1]})
               </span>
               <Badge tone="neutral">
-                <span style={{ color: stMeta.color }} aria-hidden="true">{stMeta.glyph}</span>
+                <span style={{ color: stMeta.color }} className="font-mono font-bold" aria-hidden="true">{stMeta.short}</span>
                 {stMeta.label}
               </Badge>
             </div>
@@ -918,11 +928,11 @@ export default function SimView({
 
           <button
             type="button"
-            className={`${btn} w-full bg-teal-500 py-2 font-semibold text-slate-950 hover:bg-teal-400`}
+            className={`${btn} inline-flex w-full items-center justify-center gap-1.5 bg-[#38b8a6] py-2 font-semibold text-[#080a0f] hover:brightness-110`}
             disabled={loading}
             onClick={() => run(shifts)}
           >
-            {loading ? "Simulating…" : "▶ Run both strategies"}
+            {loading ? "Simulating..." : <><IconPlay size={13} /> Run both strategies</>}
           </button>
           {err && (
             <div className="rounded-[8px] border border-pink-500/50 bg-pink-950/60 p-2 text-[12px] text-pink-200">
@@ -940,7 +950,9 @@ export default function SimView({
             aria-expanded={layersOpen}
           >
             <span>Map layers &amp; legend</span>
-            <span className="text-[12px] text-slate-400">{layersOpen ? "▾ (L)" : "▸ (L)"}</span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+              <IconNext size={12} className={layersOpen ? "rotate-90 transition-transform" : "transition-transform"} /> (L)
+            </span>
           </button>
           {layersOpen && (
             <div className="mt-3">
@@ -1004,7 +1016,7 @@ export default function SimView({
 
         {!pbA && (
           <EmptyState
-            icon="🔥"
+            icon={<IconFlame size={22} className="text-[#f26a2e]" />}
             title="Ready to simulate"
             description={`Choose strategies A and B and press "Run both strategies". Both panels share identical seeds, ignitions, weather, and per-cell random numbers. Dispatch starts after the ${world.scenario.responseDelay}-step (${hhmm(world.scenario.responseDelay)}) mobilisation delay.`}
             action={
@@ -1012,9 +1024,9 @@ export default function SimView({
                 type="button"
                 disabled={loading}
                 onClick={() => run(shifts)}
-                className="rounded-[8px] bg-orange-500 px-4 py-2 text-[13px] font-semibold text-slate-950 hover:bg-orange-400"
+                className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#f26a2e] px-4 py-2 text-[13px] font-semibold text-[#080a0f] hover:brightness-110"
               >
-                {loading ? "Simulating…" : "▶ Run default comparison"}
+                {loading ? "Simulating..." : <><IconPlay size={13} /> Run default comparison</>}
               </button>
             }
           />
@@ -1028,8 +1040,8 @@ export default function SimView({
         ) : (
           <Card className="space-y-3 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-              <Badge tone="a">◀ Left: A · {STRATEGY_LABELS[stratA] ?? stratA} ({pbA ? `${pbA.burned[Math.min(frame, pbA.burned.length - 1)]} ha` : "–"})</Badge>
-              <Badge tone="b">Right: B · {STRATEGY_LABELS[stratB] ?? stratB} ({pbB ? `${pbB.burned[Math.min(frame, pbB.burned.length - 1)]} ha` : "–"}) ▶</Badge>
+              <Badge tone="a"><IconPrev size={11} /> Left: A · {STRATEGY_LABELS[stratA] ?? stratA} ({pbA ? `${pbA.burned[Math.min(frame, pbA.burned.length - 1)]} ha` : "-"})</Badge>
+              <Badge tone="b">Right: B · {STRATEGY_LABELS[stratB] ?? stratB} ({pbB ? `${pbB.burned[Math.min(frame, pbB.burned.length - 1)]} ha` : "-"}) <IconNext size={11} /></Badge>
             </div>
             <div className="relative mx-auto w-full max-w-[720px]">
               <MapCanvas
@@ -1131,9 +1143,9 @@ export default function SimView({
               <button
                 type="button"
                 onClick={() => setSelCell(null)}
-                className="text-[12px] text-slate-400 hover:text-white"
+                className="inline-flex items-center gap-1 text-[12px] text-slate-400 hover:text-white"
               >
-                Clear pin ✕
+                Clear pin <IconX size={12} />
               </button>
             </div>
             <div className="tnum grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-slate-300 md:grid-cols-4">

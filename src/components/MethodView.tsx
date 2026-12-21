@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { BarChart } from "./charts";
 import type { WorldData } from "./types";
-import { Badge, Card, KpiCard, shortHash, Skeleton, STRATEGY_COLORS, SyntheticMark } from "./ui";
+import { Badge, Card, IconCheck, IconNext, IconTriangle, IconX, KpiCard, shortHash, Skeleton, STRATEGY_COLORS, SyntheticMark } from "./ui";
 
 interface IgnitionMetrics {
   holdout_mode: string;
@@ -89,7 +89,7 @@ function Collapsible({
     <details id={id} open={defaultOpen} className="fl-card group p-4 scroll-mt-24">
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-slate-400 transition-transform group-open:rotate-90" aria-hidden="true">▸</span>
+          <span className="text-slate-400 transition-transform group-open:rotate-90" aria-hidden="true"><IconNext size={13} /></span>
           <h3 className="text-[16px] font-semibold text-orange-300">{title}</h3>
           {badge}
         </div>
@@ -155,7 +155,7 @@ export default function MethodView() {
         <Collapsible
           id="sec-provenance"
           title={isSynthetic ? "Data provenance (SYNTHETIC DRY-RUN)" : "Data provenance (REAL DATA)"}
-          badge={<Badge tone={isSynthetic ? "synthetic" : "real"}>{isSynthetic ? "▲ SYNTHETIC" : "REAL DATA"}</Badge>}
+          badge={<Badge tone={isSynthetic ? "synthetic" : "real"}>{isSynthetic ? <><IconTriangle size={9} /> SYNTHETIC</> : "REAL DATA"}</Badge>}
         >
           {isSynthetic ? (
             <div className="rounded-[8px] border border-amber-500/50 bg-amber-950/30 p-3 text-amber-100">
@@ -291,7 +291,7 @@ export default function MethodView() {
               <div className="flex flex-wrap gap-2 pt-1">
                 {w.quality.checks.map((c) => (
                   <Badge key={c.name} tone={c.ok ? "good" : "bad"}>
-                    {c.ok ? "✓" : "✘"} {c.name}
+                    {c.ok ? <IconCheck size={11} /> : <IconX size={11} />} {c.name}
                   </Badge>
                 ))}
               </div>
@@ -307,7 +307,7 @@ export default function MethodView() {
         >
           {isSynthetic && (
             <div className="rounded-[8px] border border-amber-500/50 bg-amber-950/35 px-3 py-2 text-[12px] text-amber-100">
-              <b>▲ SYNTHETIC DRY-RUN METRICS:</b> Generated on synthetic logistic labels to verify pipeline wiring. On linear synthetic labels, logistic regression legitimately outperforms LightGBM.
+              <b className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC DRY-RUN METRICS:</b> Generated on synthetic logistic labels to verify pipeline wiring. On linear synthetic labels, logistic regression legitimately outperforms LightGBM.
             </div>
           )}
 

@@ -8,6 +8,8 @@ import {
   Card,
   EmptyState,
   fmtP,
+  IconChart,
+  IconCheck,
   SegmentedControl,
   Skeleton,
   STRATEGY_COLORS,
@@ -55,7 +57,7 @@ function HolmBadge({ p }: { p: number | undefined }) {
         tone={sig ? "good" : "neutral"}
         className={`tnum cursor-help ${sig ? "" : "opacity-65"}`}
       >
-        p adj {fmtP(p)} {sig ? "✓" : ""}
+        p adj {fmtP(p)} {sig ? <IconCheck size={10} /> : null}
       </Badge>
     </Tooltip>
   );
@@ -330,7 +332,7 @@ export default function ResultsView() {
               onClick={copyMarkdown}
               className="rounded-[7px] border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-[12px] font-medium text-slate-200 hover:bg-slate-700"
             >
-              {copied ? "Copied ✓" : "Copy as Markdown"}
+              {copied ? <span className="inline-flex items-center gap-1">Copied <IconCheck size={12} /></span> : "Copy as Markdown"}
             </button>
             <button
               type="button"
@@ -362,7 +364,7 @@ export default function ResultsView() {
 
       {!data?.length && (
         <EmptyState
-          icon="📊"
+          icon={<IconChart size={22} />}
           title="No evaluation stored yet"
           description="Run npm run evaluate -- 50 or press Re-run evaluation above to generate paired statistics."
         />

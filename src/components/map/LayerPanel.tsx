@@ -131,7 +131,7 @@ export default function LayerPanel({ layers, riskSource, onChange }: Props) {
           <div className="flex flex-wrap gap-x-2.5 gap-y-1 border-t border-slate-800 pt-1.5 text-[11px] text-slate-400">
             {UNIT_STATUS_META.map((s) => (
               <span key={s.key} className="inline-flex items-center gap-1" style={{ color: s.color }}>
-                <span aria-hidden="true">{s.glyph}</span>
+                <span aria-hidden="true" className="font-mono font-bold">{s.short}</span>
                 <span className="text-slate-300">{s.label}</span>
               </span>
             ))}

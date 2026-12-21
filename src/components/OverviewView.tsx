@@ -5,6 +5,9 @@ import {
   Badge,
   Card,
   EmptyState,
+  IconInfo,
+  IconLayout,
+  IconPlay,
   KpiCard,
   Skeleton,
   STRATEGY_COLORS,
@@ -224,7 +227,7 @@ export default function OverviewView({
             onClick={onRunDemo}
             className="inline-flex items-center gap-2 rounded-[8px] bg-orange-500 px-4 py-2 text-[14px] font-semibold text-slate-950 shadow-sm transition hover:bg-orange-400"
           >
-            <span aria-hidden="true">▶</span> Run demo
+            <IconPlay size={13} /> Run demo
           </button>
           <button
             type="button"
@@ -323,7 +326,7 @@ export default function OverviewView({
           </div>
         ) : (
           <EmptyState
-            icon="◫"
+            icon={<IconLayout size={22} />}
             title="No run or stored evaluation loaded"
             description="Launch the Simulation tab to run strategies A and B, or generate reports/summary.json with npm run evaluate."
             action={
@@ -500,7 +503,7 @@ export default function OverviewView({
             </div>
           ) : (
             <EmptyState
-              icon="ⓘ"
+              icon={<IconInfo size={20} />}
               title="Procedural fallback world"
               description="No exported world.json metadata was returned; using seeded procedural terrain."
             />

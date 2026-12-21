@@ -2,7 +2,18 @@
 import { useRef, useState } from "react";
 import type { TimelineEvent } from "./mapHelpers";
 import type { Playback } from "../types";
-import { Badge, compass, hhmm, SegmentedControl } from "../ui";
+import {
+  Badge,
+  compass,
+  hhmm,
+  IconNext,
+  IconPause,
+  IconPlay,
+  IconPrev,
+  IconReset,
+  IconStepBack,
+  SegmentedControl,
+} from "../ui";
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
 
@@ -67,9 +78,9 @@ export default function PlayerBar({
             onClick={onReset}
             aria-label="Reset to step 0"
             title="Reset (step 0)"
-            className="rounded-[7px] border border-slate-700 bg-slate-800 px-2 py-1.5 text-[13px] text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] border border-white/15 bg-white/5 text-slate-200 transition hover:bg-white/10 disabled:opacity-40"
           >
-            ⏮
+            <IconStepBack size={14} />
           </button>
           <button
             type="button"
@@ -77,19 +88,20 @@ export default function PlayerBar({
             onClick={() => onStep(-1)}
             aria-label="Step backward 1"
             title="Step -1 (Left arrow)"
-            className="rounded-[7px] border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[13px] text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] border border-white/15 bg-white/5 text-slate-200 transition hover:bg-white/10 disabled:opacity-40"
           >
-            ‹
+            <IconPrev size={14} />
           </button>
           <button
             type="button"
+            data-magnetic="true"
             disabled={disabled}
             onClick={onPlayToggle}
             aria-label={playing ? "Pause playback" : "Start playback"}
             title="Play/Pause (Space)"
-            className="min-w-[86px] rounded-[7px] bg-orange-500 px-3 py-1.5 text-[13px] font-semibold text-slate-950 transition hover:bg-orange-400 disabled:opacity-40"
+            className="inline-flex min-w-[90px] items-center justify-center gap-1.5 rounded-[7px] bg-[#f26a2e] px-3 py-1.5 text-[12px] font-semibold text-[#080a0f] transition hover:brightness-110 disabled:opacity-40"
           >
-            {playing ? "❚❚ Pause" : "▶ Play"}
+            {playing ? <><IconPause size={13} /> Pause</> : <><IconPlay size={13} /> Play</>}
           </button>
           <button
             type="button"
@@ -97,9 +109,9 @@ export default function PlayerBar({
             onClick={() => onStep(1)}
             aria-label="Step forward 1"
             title="Step +1 (Right arrow)"
-            className="rounded-[7px] border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[13px] text-slate-200 transition hover:bg-slate-700 disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] border border-white/15 bg-white/5 text-slate-200 transition hover:bg-white/10 disabled:opacity-40"
           >
-            ›
+            <IconNext size={14} />
           </button>
         </div>
 
@@ -117,13 +129,13 @@ export default function PlayerBar({
           aria-pressed={loop}
           onClick={onLoopToggle}
           title="Toggle loop playback"
-          className={`rounded-[7px] border px-2.5 py-1 text-[12px] font-medium transition disabled:opacity-40 ${
+          className={`inline-flex items-center gap-1 rounded-[7px] border px-2.5 py-1 text-[12px] font-medium transition disabled:opacity-40 ${
             loop
-              ? "border-teal-500/60 bg-teal-950/70 text-teal-200"
-              : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+              ? "border-[#38b8a6]/60 bg-[#0b2321]/70 text-[#a9f2e6]"
+              : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
           }`}
         >
-          ↻ Loop
+          <IconReset size={12} /> Loop
         </button>
 
         <div className="ml-auto flex flex-wrap items-center gap-2 text-[13px]">

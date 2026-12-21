@@ -1,5 +1,13 @@
 "use client";
 import React, { useEffect, useId, useRef, useState } from "react";
+import {
+  IconArrowDown,
+  IconArrowRight,
+  IconArrowUp,
+  IconInfo,
+  IconTriangle,
+  IconX,
+} from "./icons";
 
 /* ---------------- Card ---------------- */
 export function Card({
@@ -7,14 +15,16 @@ export function Card({
   className = "",
   as: Tag = "div",
   id,
+  spotlight = true,
 }: {
   children: React.ReactNode;
   className?: string;
   as?: "div" | "section" | "article" | "aside";
   id?: string;
+  spotlight?: boolean;
 }) {
   return (
-    <Tag id={id} className={`fl-card p-4 ${className}`}>
+    <Tag id={id} className={`fl-card p-4 ${spotlight ? "ea-spotlight-card" : ""} ${className}`}>
       {children}
     </Tag>
   );
@@ -33,15 +43,15 @@ export type BadgeTone =
   | "real";
 
 const BADGE_CLASSES: Record<BadgeTone, string> = {
-  neutral: "border-slate-600/80 bg-slate-800/80 text-slate-200",
-  a: "border-sky-500/60 bg-sky-950/70 text-sky-200",
-  b: "border-orange-500/60 bg-orange-950/70 text-orange-200",
-  good: "border-teal-500/60 bg-teal-950/70 text-teal-200",
-  warn: "border-amber-500/60 bg-amber-950/70 text-amber-200",
-  bad: "border-pink-500/60 bg-pink-950/70 text-pink-200",
-  purple: "border-violet-500/60 bg-violet-950/70 text-violet-200",
-  synthetic: "border-amber-500/70 bg-amber-950/90 text-amber-200",
-  real: "border-teal-500/70 bg-teal-950/90 text-teal-200",
+  neutral: "border-white/15 bg-slate-900/75 text-slate-200",
+  a: "border-[#4ea1d9]/55 bg-[#0c1d2b]/80 text-[#b7e0fb]",
+  b: "border-[#f26a2e]/55 bg-[#29140c]/80 text-[#ffd2bc]",
+  good: "border-[#38b8a6]/55 bg-[#0b2321]/80 text-[#a9f2e6]",
+  warn: "border-[#e5a93c]/55 bg-[#261d0b]/80 text-[#fbe2b1]",
+  bad: "border-[#d96b96]/55 bg-[#27101b]/80 text-[#f5c7d9]",
+  purple: "border-[#9b82f3]/55 bg-[#1b1530]/80 text-[#dcd2ff]",
+  synthetic: "border-[#e5a93c]/70 bg-[#271c08]/95 text-[#fce1ad]",
+  real: "border-[#38b8a6]/70 bg-[#0a2320]/95 text-[#adf3e8]",
 };
 
 export function Badge({
@@ -58,7 +68,7 @@ export function Badge({
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] leading-tight font-medium whitespace-nowrap ${BADGE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-tight font-medium whitespace-nowrap ${BADGE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>
@@ -79,16 +89,18 @@ export function SyntheticMark({
   if (isReal) return null;
   if (variant === "pill") {
     return (
-      <Badge tone="synthetic" className={`font-bold tracking-wide uppercase ${className}`}>
-        <span aria-hidden="true">▲</span> SYNTHETIC DATA
+      <Badge tone="synthetic" className={`font-bold tracking-wider uppercase ${className}`}>
+        <IconTriangle size={9} />
+        SYNTHETIC DATA
       </Badge>
     );
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[12px] font-medium tracking-wide text-amber-300/90 uppercase ${className}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-medium tracking-wider text-[#e5a93c] uppercase ${className}`}
     >
-      <span aria-hidden="true">▲</span> SYNTHETIC DATA — illustrative dry-run output
+      <IconTriangle size={9} />
+      SYNTHETIC DATA - illustrative dry-run output
     </span>
   );
 }
@@ -109,6 +121,7 @@ export function KpiCard({
   sparkline,
   note,
   accent = "neutral",
+  className = "",
 }: {
   label: string;
   value: string;
@@ -117,41 +130,52 @@ export function KpiCard({
   sparkline?: React.ReactNode;
   note?: string;
   accent?: "neutral" | "a" | "b" | "good";
+  className?: string;
 }) {
   const accentBar =
     accent === "a"
-      ? "bg-sky-400"
+      ? "bg-[#4ea1d9]"
       : accent === "b"
-        ? "bg-orange-400"
+        ? "bg-[#f26a2e]"
         : accent === "good"
-          ? "bg-teal-400"
+          ? "bg-[#38b8a6]"
           : "bg-slate-600";
   const deltaTone: BadgeTone =
     delta?.semantic === "good" ? "good" : delta?.semantic === "bad" ? "bad" : "neutral";
-  const arrow = delta?.direction === "down" ? "↓" : delta?.direction === "up" ? "↑" : "→";
+  const DeltaIcon =
+    delta?.direction === "down"
+      ? IconArrowDown
+      : delta?.direction === "up"
+        ? IconArrowUp
+        : IconArrowRight;
 
   return (
-    <div className="fl-card relative flex flex-col justify-between overflow-hidden p-4">
-      <div className={`absolute top-0 left-0 h-0.5 w-full opacity-75 ${accentBar}`} aria-hidden="true" />
+    <div
+      data-tilt-card="true"
+      className={`fl-card ea-spotlight-card relative flex flex-col justify-between overflow-hidden p-4 transition-transform duration-150 ${className}`}
+    >
+      <div className={`absolute top-0 left-0 h-0.5 w-full opacity-80 ${accentBar}`} aria-hidden="true" />
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[12px] font-medium tracking-wide text-slate-400 uppercase">{label}</span>
+        <span className="ea-label">{label}</span>
         {sparkline && <div className="shrink-0">{sparkline}</div>}
       </div>
-      <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="tnum text-[28px] leading-none font-bold tracking-tight text-slate-100">{value}</span>
-        {unit && <span className="text-[13px] font-medium text-slate-400">{unit}</span>}
+      <div className="mt-2.5 flex items-baseline gap-1.5">
+        <span className="tnum text-[32px] leading-none font-semibold tracking-tight text-[var(--ea-text)]">
+          {value}
+        </span>
+        {unit && <span className="text-[12px] font-medium text-[var(--ea-text-muted)]">{unit}</span>}
       </div>
       {(delta || note) && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5">
           {delta ? (
             <Badge tone={deltaTone} title={delta.sub}>
-              <span aria-hidden="true">{arrow}</span>
+              <DeltaIcon size={11} />
               <span className="tnum">{delta.text}</span>
             </Badge>
           ) : (
             <span />
           )}
-          {note && <span className="text-[12px] text-slate-400">{note}</span>}
+          {note && <span className="text-[11px] text-[var(--ea-text-muted)]">{note}</span>}
         </div>
       )}
     </div>
@@ -195,7 +219,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex flex-wrap gap-1 rounded-[10px] border border-slate-700/80 bg-slate-900/90 p-1 ${className}`}
+      className={`inline-flex flex-wrap gap-1 rounded-[10px] border border-white/10 bg-[#0d1017]/90 p-1 ${className}`}
     >
       {items.map((item, idx) => {
         const active = item.id === value;
@@ -207,21 +231,22 @@ export function Tabs<T extends string>({
             }}
             type="button"
             role="tab"
+            data-magnetic="true"
             aria-selected={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => onKeyDown(e, idx)}
             className={`inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition ${
               active
-                ? "bg-orange-500 text-slate-950 shadow-sm"
-                : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                ? "bg-[#f26a2e] text-[#090b0f] shadow-sm"
+                : "text-[var(--ea-text-muted)] hover:bg-white/5 hover:text-[var(--ea-text)]"
             }`}
           >
             <span>{item.label}</span>
             {item.badge && (
               <span
                 className={`rounded px-1 text-[11px] font-semibold ${
-                  active ? "bg-slate-950/20 text-slate-950" : "bg-slate-700 text-slate-200"
+                  active ? "bg-black/20 text-[#090b0f]" : "bg-white/10 text-slate-200"
                 }`}
               >
                 {item.badge}
@@ -250,12 +275,12 @@ export function SegmentedControl<T extends string>({
   size?: "xs" | "sm";
   className?: string;
 }) {
-  const pad = size === "xs" ? "px-2 py-0.5 text-[12px]" : "px-2.5 py-1 text-[13px]";
+  const pad = size === "xs" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-[12px]";
   return (
     <div
       role="group"
       aria-label={ariaLabel}
-      className={`inline-flex rounded-[8px] border border-slate-700 bg-slate-950/80 p-0.5 ${className}`}
+      className={`inline-flex rounded-[8px] border border-white/10 bg-[#090b0f]/90 p-0.5 ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -267,8 +292,8 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             className={`inline-flex items-center gap-1 rounded-[6px] font-medium transition ${pad} ${
               active
-                ? "bg-slate-700 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-white/14 text-white shadow-sm"
+                : "text-[var(--ea-text-muted)] hover:text-[var(--ea-text)]"
             }`}
           >
             {opt.color && (
@@ -315,7 +340,9 @@ export function Slider({
         <label htmlFor={id} className="font-medium text-slate-300">
           {label}
         </label>
-        <span className="tnum text-slate-400">{format ? format(value) : String(value)}</span>
+        <span className="tnum font-mono text-[11px] text-[var(--ea-text-muted)]">
+          {format ? format(value) : String(value)}
+        </span>
       </div>
       <input
         id={id}
@@ -326,7 +353,7 @@ export function Slider({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-orange-500 disabled:cursor-not-allowed disabled:opacity-40"
+        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#f26a2e] disabled:cursor-not-allowed disabled:opacity-40"
       />
     </div>
   );
@@ -353,30 +380,31 @@ export function Toggle({
   const id = useId();
   return (
     <div className={`flex items-center justify-between gap-2 ${className}`}>
-      <label htmlFor={id} className="flex min-w-0 cursor-pointer items-center gap-2 text-[13px] text-slate-200">
+      <label htmlFor={id} className="flex min-w-0 cursor-pointer items-center gap-2 text-[12px] text-slate-200">
         {swatch && (
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-white/20"
+            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-white/25"
             style={{ backgroundColor: swatch }}
             aria-hidden="true"
           />
         )}
         <span className="truncate">
           {label}
-          {description && <span className="block text-[12px] text-slate-400">{description}</span>}
+          {description && <span className="block text-[11px] text-[var(--ea-text-muted)]">{description}</span>}
         </span>
       </label>
       <button
         id={id}
         type="button"
         role="switch"
+        data-magnetic="true"
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-40 ${
           checked
-            ? "border-orange-400/70 bg-orange-500"
-            : "border-slate-600 bg-slate-800"
+            ? "border-[#ff8c42]/70 bg-[#f26a2e]"
+            : "border-white/20 bg-white/10"
         }`}
       >
         <span
@@ -415,7 +443,7 @@ export function Tooltip({
         <span
           id={id}
           role="tooltip"
-          className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-xs -translate-x-1/2 rounded-[8px] border border-slate-600 bg-slate-900 px-2.5 py-1.5 text-[12px] leading-snug text-slate-100 shadow-lg"
+          className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-xs -translate-x-1/2 rounded-[8px] border border-white/20 bg-[#0d1018]/95 px-2.5 py-1.5 text-[11px] leading-snug text-slate-100 shadow-lg"
         >
           {content}
         </span>
@@ -439,7 +467,7 @@ export function Legend({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-300 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 ${className}`}>
       {items.map((it) => (
         <span key={it.label} className="inline-flex items-center gap-1.5">
           {it.shape === "circle" ? (
@@ -462,7 +490,7 @@ export function Legend({
             />
           ) : it.shape === "hatch" ? (
             <span
-              className="inline-block h-2.5 w-2.5 rounded-sm border border-sky-300/70"
+              className="inline-block h-2.5 w-2.5 rounded-sm border border-[#7ac3f0]/70"
               style={{
                 backgroundImage: `repeating-linear-gradient(45deg, ${it.color}, ${it.color} 2px, transparent 2px, transparent 4px)`,
               }}
@@ -484,13 +512,13 @@ export function Legend({
 
 /* ---------------- EmptyState ---------------- */
 export function EmptyState({
-  icon = "◌",
+  icon,
   title,
   description,
   action,
   className = "",
 }: {
-  icon?: string;
+  icon?: React.ReactNode;
   title: string;
   description: string;
   action?: React.ReactNode;
@@ -498,23 +526,23 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed border-slate-700 bg-slate-900/50 px-6 py-10 text-center ${className}`}
+      className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed border-white/15 bg-[#0c0f16]/70 px-6 py-10 text-center ${className}`}
     >
-      <span className="mb-2 text-2xl text-slate-400" aria-hidden="true">
-        {icon}
+      <span className="mb-2 text-[var(--ea-text-muted)]" aria-hidden="true">
+        {icon ?? <IconInfo size={20} />}
       </span>
-      <h3 className="text-[16px] font-semibold text-slate-100">{title}</h3>
-      <p className="mt-1 max-w-lg text-[13px] text-slate-400">{description}</p>
+      <h3 className="text-[15px] font-semibold text-slate-100">{title}</h3>
+      <p className="mt-1 max-w-lg text-[13px] text-[var(--ea-text-muted)]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-/* ---------------- Skeleton ---------------- */
+/* ---------------- Skeleton (single-pass shimmer) ---------------- */
 export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-[6px] bg-slate-800/90 ${className}`}
+      className={`ea-skeleton rounded-[6px] ${className}`}
       aria-hidden="true"
     />
   );
@@ -546,25 +574,25 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`fl-card w-full ${maxWidth} max-h-[85vh] overflow-y-auto p-5`}
+        className={`fl-card ea-enter w-full ${maxWidth} max-h-[85vh] overflow-y-auto p-5`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
-          <h2 className="text-[16px] font-semibold text-slate-100">{title}</h2>
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+          <h2 className="text-[15px] font-semibold text-slate-100">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[13px] text-slate-300 hover:bg-slate-700 hover:text-white"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
           >
-            ✕
+            <IconX size={14} />
           </button>
         </div>
         {children}
@@ -598,19 +626,19 @@ export function ToastStack({
       {toasts.map((t) => {
         const cls =
           t.tone === "error"
-            ? "border-pink-500/60 bg-slate-900 text-pink-100"
+            ? "border-[#d96b96]/60 bg-[#140c12]/95 text-[#f7d0df]"
             : t.tone === "success"
-              ? "border-teal-500/60 bg-slate-900 text-teal-100"
-              : "border-sky-500/60 bg-slate-900 text-sky-100";
+              ? "border-[#38b8a6]/60 bg-[#0b1514]/95 text-[#baf5eb]"
+              : "border-[#4ea1d9]/60 bg-[#0c131c]/95 text-[#c7e6fb]";
         return (
           <div
             key={t.id}
             role="status"
-            className={`flex items-start justify-between gap-3 rounded-[10px] border p-3 text-[13px] shadow-xl ${cls}`}
+            className={`ea-enter flex items-start justify-between gap-3 rounded-[10px] border p-3 text-[12px] shadow-xl ${cls}`}
           >
             <div className="min-w-0">
               <div className="font-semibold">{t.title}</div>
-              {t.detail && <div className="mt-0.5 text-[12px] text-slate-300">{t.detail}</div>}
+              {t.detail && <div className="mt-0.5 text-[11px] text-slate-300">{t.detail}</div>}
               {t.retry && (
                 <button
                   type="button"
@@ -618,7 +646,7 @@ export function ToastStack({
                     onDismiss(t.id);
                     t.retry?.();
                   }}
-                  className="mt-2 rounded border border-slate-600 bg-slate-800 px-2 py-0.5 text-[12px] font-medium text-white hover:bg-slate-700"
+                  className="mt-2 rounded border border-white/20 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-white/20"
                 >
                   Retry
                 </button>
@@ -630,7 +658,7 @@ export function ToastStack({
               aria-label="Dismiss notification"
               className="shrink-0 text-slate-400 hover:text-white"
             >
-              ✕
+              <IconX size={13} />
             </button>
           </div>
         );
