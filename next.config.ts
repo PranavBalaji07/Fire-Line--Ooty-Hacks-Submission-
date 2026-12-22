@@ -27,7 +27,13 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   outputFileTracingIncludes: {
-    "/api/**": ["./data/export/**", "./reports/**"],
+    "/api/**": [
+      "./data/export/**",
+      "./reports/**",
+      "./configs/**",
+      "./submission/**",
+      "./data/raw/blackout/calibration_truth.csv",
+    ],
   },
   async headers() {
     return [
