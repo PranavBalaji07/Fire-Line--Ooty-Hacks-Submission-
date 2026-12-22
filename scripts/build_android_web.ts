@@ -145,6 +145,9 @@ async function main() {
     evaluation: readJsonOptional("reports/blackout/evaluation.json"),
     dispatch: readJsonOptional("reports/blackout/dispatch.json"),
     dataQuality: readJsonOptional("reports/blackout/data_quality.json"),
+    diagnostics: readJsonOptional("reports/blackout/diagnostics.json"),
+    obsSmooth: readJsonOptional("configs/blackout_obs_smooth.json"),
+    recal: readJsonOptional("configs/blackout_recal.json"),
   };
   fs.writeFileSync(path.join(DATA_DIR, "blackout_summary.json"), JSON.stringify(blackoutSummary), "utf-8");
 
