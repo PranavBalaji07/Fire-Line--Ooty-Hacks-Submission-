@@ -10,7 +10,12 @@ import {
   forecastPhysicsOnly,
   forecastThermalOnly,
 } from "../src/lib/fireline/blackout/forecaster";
-import { type BinaryMetrics, computeBinaryMetrics } from "../src/lib/fireline/blackout/metrics";
+import {
+  type BinaryMetrics,
+  computeBinaryMetrics,
+  computeDistToAffected,
+  extractCandidatePairs,
+} from "../src/lib/fireline/blackout/metrics";
 import { loadObservationModel } from "../src/lib/fireline/blackout/observationModel";
 import { forecastAssimilated } from "../src/lib/fireline/blackout/particleFilter";
 import { loadSpreadModel } from "../src/lib/fireline/blackout/spreadLogistic";
@@ -20,7 +25,9 @@ import { N } from "../src/lib/fireline/config";
 import { loadWorld } from "../src/lib/fireline/worldLoader";
 
 type HorizonKey = "burning_now" | "affected_now" | "new_affected_3" | "new_affected_6";
+type ForecastHorizonKey = "new_affected_3" | "new_affected_6";
 const HORIZONS: readonly HorizonKey[] = ["burning_now", "affected_now", "new_affected_3", "new_affected_6"];
+const FORECAST_HORIZONS: readonly ForecastHorizonKey[] = ["new_affected_3", "new_affected_6"];
 const THRESHOLDS: Record<HorizonKey, number> = {
   burning_now: 0.5,
   affected_now: 0.5,
@@ -28,13 +35,35 @@ const THRESHOLDS: Record<HorizonKey, number> = {
   new_affected_6: 0.3,
 };
 
+interface DistanceBucketRow {
+  bucket: string;
+  count: number;
+  observedNew6: number;
+  meanPredNew6: number;
+  missedLt01Share: number;
+}
+
 interface MethodResult {
   id: string;
   label: string;
-  runtimeMs: number;
+  candidatePooled: Record<ForecastHorizonKey, BinaryMetrics & { expectedSum: number; observedSum: number }>;
+  candidateByCutoff: Record<
+    number,
+    Record<ForecastHorizonKey, BinaryMetrics & { expectedSum: number; observedSum: number }>
+  >;
+  candidateNearFrontNew6: BinaryMetrics & { expectedSum: number; observedSum: number };
+  distanceToFrontNew6: DistanceBucketRow[];
   pooled: Record<HorizonKey, BinaryMetrics>;
   meanAcrossHorizons: { rocAuc: number; prAuc: number; brier: number; logLoss: number };
-  byCutoff: Record<number, Record<HorizonKey, BinaryMetrics> & { essMean?: number; essMin?: number; resampleCount?: number; fallbackUsed?: boolean }>;
+  byCutoff: Record<
+    number,
+    Record<HorizonKey, BinaryMetrics> & {
+      essMean?: number;
+      essMin?: number;
+      resampleCount?: number;
+      fallbackUsed?: boolean;
+    }
+  >;
 }
 
 function getArrays(fc: CutoffForecast, h: HorizonKey): Float32Array {
@@ -44,48 +73,129 @@ function getArrays(fc: CutoffForecast, h: HorizonKey): Float32Array {
   return fc.pNewAffected6;
 }
 
+function withSums(m: BinaryMetrics, y: number[], p: number[]) {
+  let expectedSum = 0;
+  let observedSum = 0;
+  for (let i = 0; i < y.length; i++) {
+    expectedSum += p[i];
+    observedSum += y[i];
+  }
+  return {
+    ...m,
+    expectedSum: Number(expectedSum.toFixed(1)),
+    observedSum,
+  };
+}
+
 function scoreMethod(
   id: string,
   label: string,
   forecasts: Map<number, CutoffForecast>,
   truth: ReturnType<typeof loadCal01Truth>,
-  runtimeMs: number,
 ): MethodResult {
   const byCutoff: MethodResult["byCutoff"] = {};
+  const candidateByCutoff: MethodResult["candidateByCutoff"] = {};
   const pooledY: Record<HorizonKey, number[]> = { burning_now: [], affected_now: [], new_affected_3: [], new_affected_6: [] };
   const pooledP: Record<HorizonKey, number[]> = { burning_now: [], affected_now: [], new_affected_3: [], new_affected_6: [] };
+  const candY: Record<ForecastHorizonKey, number[]> = { new_affected_3: [], new_affected_6: [] };
+  const candP: Record<ForecastHorizonKey, number[]> = { new_affected_3: [], new_affected_6: [] };
+  const nearY6: number[] = [];
+  const nearP6: number[] = [];
+  const distBuckets = [
+    { label: "d=1", count: 0, obs: 0, pred: 0, missedObs: 0 },
+    { label: "d=2", count: 0, obs: 0, pred: 0, missedObs: 0 },
+    { label: "d=3", count: 0, obs: 0, pred: 0, missedObs: 0 },
+    { label: "d>=4", count: 0, obs: 0, pred: 0, missedObs: 0 },
+  ];
 
   for (const c of BLACKOUT_CUTOFFS) {
     const fc = forecasts.get(c)!;
     const tr = truth.get(c)!;
+    const dist = computeDistToAffected(tr.affectedNow);
     const entry: Record<string, unknown> = {};
+    const cEntry = {} as Record<ForecastHorizonKey, BinaryMetrics & { expectedSum: number; observedSum: number }>;
+
     for (const h of HORIZONS) {
-      const yArr = h === "burning_now" ? tr.burningNow : h === "affected_now" ? tr.affectedNow : h === "new_affected_3" ? tr.newAffected3 : tr.newAffected6;
+      const yArr =
+        h === "burning_now"
+          ? tr.burningNow
+          : h === "affected_now"
+            ? tr.affectedNow
+            : h === "new_affected_3"
+              ? tr.newAffected3
+              : tr.newAffected6;
       const pArr = getArrays(fc, h);
       entry[h] = computeBinaryMetrics(yArr, pArr, THRESHOLDS[h]);
       for (let i = 0; i < N; i++) {
         pooledY[h].push(yArr[i]);
         pooledP[h].push(pArr[i]);
       }
+
+      if (h === "new_affected_3" || h === "new_affected_6") {
+        const cand = extractCandidatePairs(yArr, pArr, tr.affectedNow, tr.burnable);
+        cEntry[h] = withSums(computeBinaryMetrics(cand.y, cand.p, THRESHOLDS[h]), cand.y, cand.p);
+        for (let k = 0; k < cand.y.length; k++) {
+          candY[h].push(cand.y[k]);
+          candP[h].push(cand.p[k]);
+        }
+        if (h === "new_affected_6") {
+          for (let k = 0; k < cand.indices.length; k++) {
+            const idx = cand.indices[k];
+            const d = dist[idx];
+            const y = cand.y[k];
+            const p = cand.p[k];
+            if (d <= 2) {
+              nearY6.push(y);
+              nearP6.push(p);
+            }
+            const bi = d === 1 ? 0 : d === 2 ? 1 : d === 3 ? 2 : 3;
+            distBuckets[bi].count++;
+            distBuckets[bi].obs += y;
+            distBuckets[bi].pred += p;
+            if (y === 1 && p < 0.1) distBuckets[bi].missedObs++;
+          }
+        }
+      }
     }
+
     if (fc.essMean !== undefined) entry.essMean = fc.essMean;
     if (fc.essMin !== undefined) entry.essMin = fc.essMin;
     if (fc.resampleCount !== undefined) entry.resampleCount = fc.resampleCount;
     if (fc.fallbackUsed !== undefined) entry.fallbackUsed = fc.fallbackUsed;
     byCutoff[c] = entry as MethodResult["byCutoff"][number];
+    candidateByCutoff[c] = cEntry;
   }
 
   const pooled = {} as Record<HorizonKey, BinaryMetrics>;
   for (const h of HORIZONS) {
     pooled[h] = computeBinaryMetrics(pooledY[h], pooledP[h], THRESHOLDS[h]);
   }
+  const candidatePooled = {} as MethodResult["candidatePooled"];
+  for (const h of FORECAST_HORIZONS) {
+    candidatePooled[h] = withSums(computeBinaryMetrics(candY[h], candP[h], THRESHOLDS[h]), candY[h], candP[h]);
+  }
+  const candidateNearFrontNew6 = withSums(
+    computeBinaryMetrics(nearY6, nearP6, THRESHOLDS.new_affected_6),
+    nearY6,
+    nearP6,
+  );
+  const distanceToFrontNew6: DistanceBucketRow[] = distBuckets.map((b) => ({
+    bucket: b.label,
+    count: b.count,
+    observedNew6: b.obs,
+    meanPredNew6: b.count > 0 ? Number((b.pred / b.count).toFixed(4)) : 0,
+    missedLt01Share: b.obs > 0 ? Number((b.missedObs / b.obs).toFixed(4)) : 0,
+  }));
   const avg = (k: "rocAuc" | "prAuc" | "brier" | "logLoss") =>
     Number((HORIZONS.reduce((s, h) => s + pooled[h][k], 0) / HORIZONS.length).toFixed(4));
 
   return {
     id,
     label,
-    runtimeMs,
+    candidatePooled,
+    candidateByCutoff,
+    candidateNearFrontNew6,
+    distanceToFrontNew6,
     pooled,
     meanAcrossHorizons: { rocAuc: avg("rocAuc"), prAuc: avg("prAuc"), brier: avg("brier"), logLoss: avg("logLoss") },
     byCutoff,
@@ -96,6 +206,8 @@ function main() {
   const args = process.argv.slice(2);
   const particlesArg = args.find((a) => a.startsWith("--particles="));
   const numParticles = particlesArg ? Math.max(20, Number(particlesArg.split("=")[1])) : 300;
+  const assimModeArg = args.find((a) => a.startsWith("--assim-mode="))?.split("=")[1];
+  const assimMode = assimModeArg === "local" ? "local" : "global";
 
   const world = loadWorld();
   const spreadModel = loadSpreadModel();
@@ -109,23 +221,25 @@ function main() {
     const t0 = performance.now();
     const map = new Map<number, CutoffForecast>();
     for (const c of BLACKOUT_CUTOFFS) map.set(c, fn(c));
-    const dt = Math.round(performance.now() - t0);
-    const res = scoreMethod(id, label, map, truth, dt);
+    const dtSec = (performance.now() - t0) / 1000;
+    const res = scoreMethod(id, label, map, truth);
+    const c3 = res.candidatePooled.new_affected_3;
+    const c6 = res.candidatePooled.new_affected_6;
     console.log(
-      `${id.padEnd(20)} meanAUC=${res.meanAcrossHorizons.rocAuc.toFixed(4)} meanPR=${res.meanAcrossHorizons.prAuc.toFixed(4)} meanBrier=${res.meanAcrossHorizons.brier.toFixed(4)} meanLL=${res.meanAcrossHorizons.logLoss.toFixed(4)} (${(dt / 1000).toFixed(1)}s)`,
+      `${id.padEnd(20)} candN3=${c3.rocAuc.toFixed(3)}/${c3.prAuc.toFixed(3)}/${c3.logLoss.toFixed(3)} (BSS=${c3.brierSkill.toFixed(3)}) | candN6=${c6.rocAuc.toFixed(3)}/${c6.prAuc.toFixed(3)}/${c6.logLoss.toFixed(3)} (BSS=${c6.brierSkill.toFixed(3)}) | allMeanAUC=${res.meanAcrossHorizons.rocAuc.toFixed(4)} (${dtSec.toFixed(1)}s)`,
     );
     return res;
   };
 
-  console.log(`=== CAL01 Six-Method Evaluation (bo-6, particles=${numParticles}, calibrated on CAL01 in-sample) ===`);
+  console.log(`=== CAL01 Evaluation (source=benchmark, particles=${numParticles}, assimMode=${assimMode}, calibrated in-sample) ===`);
   const methods: MethodResult[] = [
     run("persistence", "1. Persistence baseline (no physics)", (c) =>
       forecastPersistence(world, thermal, "CAL01", c)),
     run("thermal_only", "2. Thermal-only spatial smoothing (no physics)", (c) =>
       forecastThermalOnly(world, thermal, "CAL01", c)),
-    run("physics_only", "3. Physics-only ensemble (bo-4)", (c) =>
+    run("physics_only", "3. Physics-only ensemble", (c) =>
       forecastPhysicsOnly(world, spreadModel, weather, "CAL01", c, cfg, { ensembleSize: numParticles })),
-    run("assim_full", "4. Full assimilation (bo-6 PF)", (c) =>
+    run("assim_full", `4. Full assimilation (${assimMode})`, (c) =>
       forecastAssimilated(world, spreadModel, obsModel, weather, thermal, "CAL01", c, cfg, {
         numParticles,
         windUncertainty: true,
@@ -156,8 +270,16 @@ function main() {
         obsTempering: temp,
       }));
     }
-    const r = scoreMethod(`temp_${temp}`, `Tempering ${temp}`, map, truth, 0);
-    return { tempering: temp, ...r.meanAcrossHorizons, affAuc: r.pooled.affected_now.rocAuc, burnAuc: r.pooled.burning_now.rocAuc };
+    const r = scoreMethod(`temp_${temp}`, `Tempering ${temp}`, map, truth);
+    return {
+      tempering: temp,
+      ...r.meanAcrossHorizons,
+      candNew3LogLoss: r.candidatePooled.new_affected_3.logLoss,
+      candNew6LogLoss: r.candidatePooled.new_affected_6.logLoss,
+      candNew6PrAuc: r.candidatePooled.new_affected_6.prAuc,
+      affAuc: r.pooled.affected_now.rocAuc,
+      burnAuc: r.pooled.burning_now.rocAuc,
+    };
   });
 
   const phys = methods.find((m) => m.id === "physics_only")!;
@@ -167,16 +289,23 @@ function main() {
 
   const llDelta = Number((assim.meanAcrossHorizons.logLoss - phys.meanAcrossHorizons.logLoss).toFixed(4));
   const aucDelta = Number((assim.meanAcrossHorizons.rocAuc - phys.meanAcrossHorizons.rocAuc).toFixed(4));
+  const c6LlDelta = Number((assim.candidatePooled.new_affected_6.logLoss - phys.candidatePooled.new_affected_6.logLoss).toFixed(4));
+  const c6PrDelta = Number((assim.candidatePooled.new_affected_6.prAuc - phys.candidatePooled.new_affected_6.prAuc).toFixed(4));
+
   const honestSummary =
-    assim.meanAcrossHorizons.logLoss < phys.meanAcrossHorizons.logLoss
-      ? `On CAL01 (in-sample calibration), full assimilation improves mean log-loss by ${Math.abs(llDelta).toFixed(4)} (${phys.meanAcrossHorizons.logLoss} -> ${assim.meanAcrossHorizons.logLoss}) and mean ROC-AUC by ${aucDelta >= 0 ? "+" : ""}${aucDelta.toFixed(4)} over physics-only. Because CAL01 is the only truth scenario, these scores are in-sample and blind performance may differ.`
-      : `On CAL01 (in-sample calibration), full assimilation does NOT beat physics-only on mean log-loss (${assim.meanAcrossHorizons.logLoss} vs ${phys.meanAcrossHorizons.logLoss}, delta ${llDelta >= 0 ? "+" : ""}${llDelta.toFixed(4)}; mean ROC-AUC ${assim.meanAcrossHorizons.rocAuc} vs ${phys.meanAcrossHorizons.rocAuc}). Sparse sensor coverage (about 5% per source) and weak single-reading reliability limit how much thermal assimilation improves over the calibrated logistic physics backbone.`;
+    assim.candidatePooled.new_affected_6.logLoss < phys.candidatePooled.new_affected_6.logLoss
+      ? `On CAL01 candidate set (in-sample calibration, n=${assim.candidatePooled.new_affected_6.n} cell-cutoffs), full assimilation (${assimMode}) improves new_affected_6 log loss by ${Math.abs(c6LlDelta).toFixed(4)} (${phys.candidatePooled.new_affected_6.logLoss} -> ${assim.candidatePooled.new_affected_6.logLoss}) and PR-AUC by ${c6PrDelta >= 0 ? "+" : ""}${c6PrDelta.toFixed(4)} (${phys.candidatePooled.new_affected_6.prAuc} -> ${assim.candidatePooled.new_affected_6.prAuc}) over physics-only. Because CAL01 is the sole truth scenario, these scores are in-sample and blind performance may differ.`
+      : `On CAL01 candidate set (in-sample calibration), full assimilation (${assimMode}) does NOT beat physics-only on new_affected_6 log loss (${assim.candidatePooled.new_affected_6.logLoss} vs ${phys.candidatePooled.new_affected_6.logLoss}).`;
 
   const doc = {
-    generatedAt: "2026-12-21T00:00:00Z",
+    source: "benchmark",
+    dataLabel: "ORGANISER BENCHMARK (synthetic)",
+    generatedAt: "2026-12-22T00:00:00Z",
     scenario: "CAL01",
-    benchmarkNote: "PS 01 The Blackout: Wind Shift (official brief states Synthetic benchmark only). CAL01 is the sole calibration scenario; metrics below are in-sample for calibrated global parameters (LOCO-CV reported separately in reports/blackout/calibration.json).",
+    benchmarkNote:
+      "PS 01 The Blackout: Wind Shift (official brief states Synthetic benchmark only). CAL01 is the sole calibration scenario; metrics below are in-sample for calibrated global parameters (LOCO-CV reported separately). Primary denominator for new_affected_3/6 is the candidate set (burnable && !affected_now); pooled all-4,096 metrics are kept as secondary.",
     numParticles,
+    assimMode,
     thresholds: THRESHOLDS,
     calibratedConfig: {
       burnDuration: cfg.burnDuration,
@@ -188,6 +317,8 @@ function main() {
     },
     honestSummary,
     comparisons: {
+      candNew6LlDeltaVsPhysics: c6LlDelta,
+      candNew6PrDeltaVsPhysics: c6PrDelta,
       assimVsPhysicsMeanLlDelta: llDelta,
       assimVsPhysicsMeanAucDelta: aucDelta,
       assimVsNoWindUncMeanLlDelta: Number((assim.meanAcrossHorizons.logLoss - noWind.meanAcrossHorizons.logLoss).toFixed(4)),
@@ -203,48 +334,80 @@ function main() {
   fs.mkdirSync(repDir, { recursive: true });
   fs.writeFileSync(path.join(repDir, "evaluation.json"), `${JSON.stringify(doc, null, 2)}\n`, "utf-8");
 
-  // Write human-readable evaluation.md
+  // Write human-readable evaluation.md (candidate-set primary, all-4,096 secondary)
   const lines: string[] = [
     "# PS1 The Blackout: Wind Shift - CAL01 Evaluation",
     "",
-    "Data source: `real` (organiser-supplied PS 01 benchmark; brief states \"Synthetic benchmark only\").",
-    `Particles: ${numParticles}. Calibrated parameters (in-sample on CAL01): burnDuration=${cfg.burnDuration}, speedScale=${cfg.speedScale}, windUncertaintyScale=${cfg.windUncertaintyScale}, obsTempering=${cfg.obsTempering}.`,
+    "Data source: `benchmark` - **ORGANISER BENCHMARK (synthetic)** (brief states \"Synthetic benchmark only\").",
+    `Particles: ${numParticles}. Assimilation mode: \`${assimMode}\`. Calibrated parameters (in-sample on CAL01): burnDuration=${cfg.burnDuration}, speedScale=${cfg.speedScale}, windUncertaintyScale=${cfg.windUncertaintyScale}, obsTempering=${cfg.obsTempering}.`,
     "",
-    "> Note: CAL01 is the single scenario with ground truth. Global parameter LOCO-CV scores are recorded in `reports/blackout/calibration.json`. In-sample scores must not be quoted as blind-scenario performance.",
+    "> Note: CAL01 is the sole scenario with ground truth. Primary forecast metrics use the **candidate set** (`burnable && !affected_now`, pooled n=11,520 cell-cutoffs). Pooled all-4,096 metrics are included below as a secondary table. Volatile timings are omitted from committed JSON.",
     "",
-    "## Summary Across Horizons (Pooled over 5 cutoffs x 4,096 cells = 20,480 rows)",
+    "## Primary Table: Candidate-Set Forecast Metrics (`burnable && !affected_now`)",
     "",
-    "| Method | Mean ROC-AUC | Mean PR-AUC | Mean Brier | Mean Log Loss | Runtime (s) |",
-    "|---|---:|---:|---:|---:|---:|",
-    ...methods.map(
-      (m) => `| ${m.label} | ${m.meanAcrossHorizons.rocAuc.toFixed(4)} | ${m.meanAcrossHorizons.prAuc.toFixed(4)} | ${m.meanAcrossHorizons.brier.toFixed(4)} | ${m.meanAcrossHorizons.logLoss.toFixed(4)} | ${(m.runtimeMs / 1000).toFixed(1)} |`,
-    ),
+    "| Method | n3 AUC | n3 PR | n3 Brier | n3 BSS | n3 LL | E[n3]/Obs | n6 AUC | n6 PR | n6 Brier | n6 BSS | n6 LL | E[n6]/Obs |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ...methods.map((m) => {
+      const a = m.candidatePooled.new_affected_3;
+      const b = m.candidatePooled.new_affected_6;
+      return `| ${m.label} | ${a.rocAuc.toFixed(4)} | ${a.prAuc.toFixed(4)} | ${a.brier.toFixed(4)} | ${a.brierSkill.toFixed(4)} | ${a.logLoss.toFixed(4)} | ${a.expectedSum.toFixed(0)}/${a.observedSum} | ${b.rocAuc.toFixed(4)} | ${b.prAuc.toFixed(4)} | ${b.brier.toFixed(4)} | ${b.brierSkill.toFixed(4)} | ${b.logLoss.toFixed(4)} | ${b.expectedSum.toFixed(0)}/${b.observedSum} |`;
+    }),
     "",
     `Assessment: ${honestSummary}`,
     "",
-    "## Pooled Per-Horizon Metrics",
+    "## Candidate-Set Per-Cutoff Metrics (Full Assimilation vs Physics-Only)",
     "",
-    "| Method | Horizon | ROC-AUC | PR-AUC | Brier | Log Loss | Thr | F1 | Prec | Rec |",
-    "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    "| Cutoff | Method | n3 AUC | n3 PR | n3 LL | n3 BSS | E[n3]/Obs | n6 AUC | n6 PR | n6 LL | n6 BSS | E[n6]/Obs |",
+    "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
   ];
-  for (const m of methods) {
-    for (const h of HORIZONS) {
-      const bm = m.pooled[h];
-      lines.push(`| ${m.id} | ${h} | ${bm.rocAuc.toFixed(4)} | ${bm.prAuc.toFixed(4)} | ${bm.brier.toFixed(4)} | ${bm.logLoss.toFixed(4)} | ${bm.threshold} | ${bm.f1.toFixed(4)} | ${bm.precision.toFixed(4)} | ${bm.recall.toFixed(4)} |`);
+  for (const c of BLACKOUT_CUTOFFS) {
+    for (const m of [phys, assim, noWind, qh]) {
+      const a = m.candidateByCutoff[c].new_affected_3;
+      const b = m.candidateByCutoff[c].new_affected_6;
+      lines.push(
+        `| ${c} | ${m.id} | ${a.rocAuc.toFixed(4)} | ${a.prAuc.toFixed(4)} | ${a.logLoss.toFixed(4)} | ${a.brierSkill.toFixed(4)} | ${a.expectedSum.toFixed(0)}/${a.observedSum} | ${b.rocAuc.toFixed(4)} | ${b.prAuc.toFixed(4)} | ${b.logLoss.toFixed(4)} | ${b.brierSkill.toFixed(4)} | ${b.expectedSum.toFixed(0)}/${b.observedSum} |`,
+      );
     }
   }
   lines.push(
     "",
-    "## Per-Cutoff ROC-AUC / Log Loss (Full Assimilation vs Physics-Only)",
+    "## Reliability Table: `assim_full` Candidate-Set `new_affected_6`",
     "",
-    "| Cutoff | Method | aff AUC | burn AUC | new3 AUC | new6 AUC | aff LL | burn LL | new3 LL | new6 LL | ESS mean/min |",
-    "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    "| Mean Pred | Obs Freq | Count |",
+    "|---:|---:|---:|",
+    ...assim.candidatePooled.new_affected_6.reliabilityBins.map(
+      (b) => `| ${b.pred.toFixed(4)} | ${b.obs.toFixed(4)} | ${b.count} |`,
+    ),
+    "",
+    `Near-front (distance <= 2 cells, n=${assim.candidateNearFrontNew6.n}): baseRate=${assim.candidateNearFrontNew6.baseRate.toFixed(4)}, E[n6]=${assim.candidateNearFrontNew6.expectedSum.toFixed(0)}/${assim.candidateNearFrontNew6.observedSum}, LL=${assim.candidateNearFrontNew6.logLoss.toFixed(4)}, Brier=${assim.candidateNearFrontNew6.brier.toFixed(4)}, BSS=${assim.candidateNearFrontNew6.brierSkill.toFixed(4)}.`,
+    "",
+    "## Distance-to-Front Breakdown (`assim_full`, `new_affected_6`)",
+    "",
+    "| Distance | Candidate Count | Observed New6 | Mean Pred | Missed (p < 0.1) Share |",
+    "|---|---:|---:|---:|---:|",
+    ...assim.distanceToFrontNew6.map(
+      (d) => `| ${d.bucket} | ${d.count} | ${d.observedNew6} | ${d.meanPredNew6.toFixed(4)} | ${(100 * d.missedLt01Share).toFixed(1)}% |`,
+    ),
+    "",
+    "## Secondary Table: All-4,096 Pooled Metrics (5 cutoffs x 4,096 = 20,480 rows)",
+    "",
+    "| Method | Mean ROC-AUC | Mean PR-AUC | Mean Brier | Mean Log Loss |",
+    "|---|---:|---:|---:|---:|",
+    ...methods.map(
+      (m) => `| ${m.label} | ${m.meanAcrossHorizons.rocAuc.toFixed(4)} | ${m.meanAcrossHorizons.prAuc.toFixed(4)} | ${m.meanAcrossHorizons.brier.toFixed(4)} | ${m.meanAcrossHorizons.logLoss.toFixed(4)} |`,
+    ),
+    "",
+    "## Per-Horizon All-4,096 Metrics",
+    "",
+    "| Method | Horizon | ROC-AUC | PR-AUC | Brier | BSS | Log Loss | Thr | F1 | Prec | Rec |",
+    "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
   );
-  for (const c of BLACKOUT_CUTOFFS) {
-    for (const m of [phys, assim, noWind, qh]) {
-      const r = m.byCutoff[c];
-      const essStr = r.essMean !== undefined ? `${r.essMean}/${r.essMin}` : "-";
-      lines.push(`| ${c} | ${m.id} | ${r.affected_now.rocAuc.toFixed(4)} | ${r.burning_now.rocAuc.toFixed(4)} | ${r.new_affected_3.rocAuc.toFixed(4)} | ${r.new_affected_6.rocAuc.toFixed(4)} | ${r.affected_now.logLoss.toFixed(4)} | ${r.burning_now.logLoss.toFixed(4)} | ${r.new_affected_3.logLoss.toFixed(4)} | ${r.new_affected_6.logLoss.toFixed(4)} | ${essStr} |`);
+  for (const m of methods) {
+    for (const h of HORIZONS) {
+      const bm = m.pooled[h];
+      lines.push(
+        `| ${m.id} | ${h} | ${bm.rocAuc.toFixed(4)} | ${bm.prAuc.toFixed(4)} | ${bm.brier.toFixed(4)} | ${bm.brierSkill.toFixed(4)} | ${bm.logLoss.toFixed(4)} | ${bm.threshold} | ${bm.f1.toFixed(4)} | ${bm.precision.toFixed(4)} | ${bm.recall.toFixed(4)} |`,
+      );
     }
   }
   lines.push(
@@ -263,9 +426,9 @@ function main() {
     "",
     "## Observation Tempering Sweep (150 particles)",
     "",
-    "| Tempering | Mean ROC-AUC | Mean PR-AUC | Mean Brier | Mean Log Loss | aff AUC | burn AUC |",
+    "| Tempering | Mean AUC | cand n3 LL | cand n6 LL | cand n6 PR | aff AUC | burn AUC |",
     "|---:|---:|---:|---:|---:|---:|---:|",
-    ...tempSweep.map((t) => `| ${t.tempering} | ${t.rocAuc.toFixed(4)} | ${t.prAuc.toFixed(4)} | ${t.brier.toFixed(4)} | ${t.logLoss.toFixed(4)} | ${t.affAuc.toFixed(4)} | ${t.burnAuc.toFixed(4)} |`),
+    ...tempSweep.map((t) => `| ${t.tempering} | ${t.rocAuc.toFixed(4)} | ${t.candNew3LogLoss.toFixed(4)} | ${t.candNew6LogLoss.toFixed(4)} | ${t.candNew6PrAuc.toFixed(4)} | ${t.affAuc.toFixed(4)} | ${t.burnAuc.toFixed(4)} |`),
     "",
   );
 

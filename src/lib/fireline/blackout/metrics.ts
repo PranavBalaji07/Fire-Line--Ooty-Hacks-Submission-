@@ -1,15 +1,82 @@
+import { GRID, N } from "../config";
+
 export interface BinaryMetrics {
   n: number;
   baseRate: number;
   rocAuc: number;
   prAuc: number;
   brier: number;
+  brierSkill: number;
   logLoss: number;
   threshold: number;
   f1: number;
   precision: number;
   recall: number;
   reliabilityBins: Array<{ pred: number; obs: number; count: number }>;
+}
+
+/** Brier skill score relative to climatology (baseRate * (1 - baseRate)); >0 beats constant base rate. */
+export function computeBrierSkill(brier: number, baseRate: number): number {
+  const ref = baseRate * (1 - baseRate);
+  if (ref <= 1e-12) return 0;
+  return Number((1 - brier / ref).toFixed(4));
+}
+
+/** Exact 8-neighbour (Chebyshev) BFS distance from each cell to the nearest affected_now cell. */
+export function computeDistToAffected(affectedNow: ArrayLike<number>): Int16Array {
+  const dist = new Int16Array(N).fill(999);
+  const q = new Int32Array(N);
+  let head = 0;
+  let tail = 0;
+  for (let i = 0; i < N; i++) {
+    if (affectedNow[i] === 1) {
+      dist[i] = 0;
+      q[tail++] = i;
+    }
+  }
+  while (head < tail) {
+    const cur = q[head++];
+    const cy = (cur / GRID) | 0;
+    const cx = cur % GRID;
+    const nd = dist[cur] + 1;
+    for (let dy = -1; dy <= 1; dy++) {
+      const ny = cy + dy;
+      if (ny < 0 || ny >= GRID) continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx;
+        if (nx < 0 || nx >= GRID) continue;
+        const ni = ny * GRID + nx;
+        if (dist[ni] > nd) {
+          dist[ni] = nd;
+          q[tail++] = ni;
+        }
+      }
+    }
+  }
+  return dist;
+}
+
+/**
+ * Filter truth/prediction arrays to the candidate set for new_affected_3/6:
+ * burnable (flam > 0 / burnable === 1) and NOT already affected at cutoff.
+ */
+export function extractCandidatePairs(
+  yTrue: ArrayLike<number>,
+  yProb: ArrayLike<number>,
+  affectedNow: ArrayLike<number>,
+  burnable: ArrayLike<number>,
+): { y: number[]; p: number[]; indices: number[] } {
+  const y: number[] = [];
+  const p: number[] = [];
+  const indices: number[] = [];
+  for (let i = 0; i < yTrue.length; i++) {
+    if (burnable[i] > 0 && affectedNow[i] === 0) {
+      y.push(yTrue[i] ? 1 : 0);
+      p.push(yProb[i]);
+      indices.push(i);
+    }
+  }
+  return { y, p, indices };
 }
 
 export function computeBinaryMetrics(
@@ -20,7 +87,7 @@ export function computeBinaryMetrics(
   const n = yTrue.length;
   if (n === 0) {
     return {
-      n: 0, baseRate: 0, rocAuc: 0.5, prAuc: 0, brier: 0, logLoss: 0,
+      n: 0, baseRate: 0, rocAuc: 0.5, prAuc: 0, brier: 0, brierSkill: 0, logLoss: 0,
       threshold, f1: 0, precision: 0, recall: 0, reliabilityBins: [],
     };
   }
@@ -115,12 +182,14 @@ export function computeBinaryMetrics(
     }));
 
   const r4 = (v: number) => Number(v.toFixed(4));
+  const brierVal = brierSum / n;
   return {
     n,
     baseRate: r4(baseRate),
     rocAuc: r4(rocAuc),
     prAuc: r4(prAuc),
-    brier: r4(brierSum / n),
+    brier: r4(brierVal),
+    brierSkill: computeBrierSkill(brierVal, baseRate),
     logLoss: r4(llSum / n),
     threshold,
     f1: r4(f1),

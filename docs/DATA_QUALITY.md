@@ -1,4 +1,4 @@
-# Data Quality Report — PS1 The Blackout: Wind Shift (`source: real`)
+# Data Quality Report - PS1 The Blackout: Wind Shift (`source: benchmark`, synthetic benchmark)
 
 Generated at: `2026-12-21T00:00:00Z`
 

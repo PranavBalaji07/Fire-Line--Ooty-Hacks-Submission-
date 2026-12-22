@@ -15,7 +15,7 @@ export interface CellSpreadNeighbour {
 }
 
 export interface CellSpreadResponse {
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   riskSource: "model" | "heuristic";
   cell: {
     y: number;

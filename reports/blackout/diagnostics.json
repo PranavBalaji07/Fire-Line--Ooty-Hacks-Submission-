@@ -1,0 +1,7535 @@
+{
+  "definition": "Candidate set = burnable (flam > 0) AND unaffected at cutoff (affected_now == 0), pooled over CAL01 cutoffs [18,30,42,54,66].",
+  "note": "In-sample for CAL01 calibrated parameters; evaluation only. No timings stored for deterministic diffs.",
+  "experiments": [
+    {
+      "label": "Current full assimilation (submitted)",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.9353,
+        "prAuc": 0.4729,
+        "brier": 0.0503,
+        "brierSkill": 0.2433,
+        "logLoss": 0.166,
+        "f1": 0.3758,
+        "precision": 0.542,
+        "recall": 0.2876,
+        "expectedSum": 497.8,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0066,
+            "obs": 0.0178,
+            "count": 10714
+          },
+          {
+            "pred": 0.1444,
+            "obs": 0.31,
+            "count": 813
+          },
+          {
+            "pred": 0.248,
+            "obs": 0.3791,
+            "count": 517
+          },
+          {
+            "pred": 0.3448,
+            "obs": 0.4969,
+            "count": 324
+          },
+          {
+            "pred": 0.4339,
+            "obs": 0.625,
+            "count": 120
+          },
+          {
+            "pred": 0.5295,
+            "obs": 0.7241,
+            "count": 29
+          },
+          {
+            "pred": 0.607,
+            "obs": 0.3333,
+            "count": 3
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9364,
+        "prAuc": 0.641,
+        "brier": 0.0726,
+        "brierSkill": 0.3791,
+        "logLoss": 0.2326,
+        "f1": 0.6197,
+        "precision": 0.6234,
+        "recall": 0.6161,
+        "expectedSum": 1142.8,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0066,
+            "obs": 0.0192,
+            "count": 9529
+          },
+          {
+            "pred": 0.1489,
+            "obs": 0.3102,
+            "count": 719
+          },
+          {
+            "pred": 0.2482,
+            "obs": 0.4073,
+            "count": 599
+          },
+          {
+            "pred": 0.3489,
+            "obs": 0.5088,
+            "count": 509
+          },
+          {
+            "pred": 0.4485,
+            "obs": 0.6,
+            "count": 425
+          },
+          {
+            "pred": 0.5491,
+            "obs": 0.6829,
+            "count": 369
+          },
+          {
+            "pred": 0.6488,
+            "obs": 0.7373,
+            "count": 236
+          },
+          {
+            "pred": 0.74,
+            "obs": 0.7586,
+            "count": 116
+          },
+          {
+            "pred": 0.8215,
+            "obs": 0.8333,
+            "count": 18
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9906,
+            "prAuc": 0.6213,
+            "brier": 0.0123,
+            "brierSkill": 0.3599,
+            "logLoss": 0.0369,
+            "f1": 0.4865,
+            "precision": 0.7105,
+            "recall": 0.3699,
+            "expectedSum": 49.6,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0025,
+                "obs": 0.0006,
+                "count": 3539
+              },
+              {
+                "pred": 0.1513,
+                "obs": 0.234,
+                "count": 94
+              },
+              {
+                "pred": 0.2442,
+                "obs": 0.449,
+                "count": 49
+              },
+              {
+                "pred": 0.3494,
+                "obs": 0.68,
+                "count": 25
+              },
+              {
+                "pred": 0.4404,
+                "obs": 0.75,
+                "count": 12
+              },
+              {
+                "pred": 0.5149,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9904,
+            "prAuc": 0.8043,
+            "brier": 0.0199,
+            "brierSkill": 0.5484,
+            "logLoss": 0.0595,
+            "f1": 0.7393,
+            "precision": 0.7288,
+            "recall": 0.75,
+            "expectedSum": 124.8,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0023,
+                "obs": 0.0009,
+                "count": 3381
+              },
+              {
+                "pred": 0.1513,
+                "obs": 0.15,
+                "count": 80
+              },
+              {
+                "pred": 0.2445,
+                "obs": 0.3415,
+                "count": 82
+              },
+              {
+                "pred": 0.3455,
+                "obs": 0.537,
+                "count": 54
+              },
+              {
+                "pred": 0.4496,
+                "obs": 0.7059,
+                "count": 51
+              },
+              {
+                "pred": 0.5446,
+                "obs": 0.8718,
+                "count": 39
+              },
+              {
+                "pred": 0.6518,
+                "obs": 0.9167,
+                "count": 24
+              },
+              {
+                "pred": 0.7307,
+                "obs": 0.8889,
+                "count": 9
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9726,
+            "prAuc": 0.5256,
+            "brier": 0.0252,
+            "brierSkill": 0.3141,
+            "logLoss": 0.0772,
+            "f1": 0.4658,
+            "precision": 0.5543,
+            "recall": 0.4016,
+            "expectedSum": 87.4,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0045,
+                "obs": 0.0053,
+                "count": 3013
+              },
+              {
+                "pred": 0.1452,
+                "obs": 0.2045,
+                "count": 132
+              },
+              {
+                "pred": 0.2443,
+                "obs": 0.3929,
+                "count": 84
+              },
+              {
+                "pred": 0.3439,
+                "obs": 0.5303,
+                "count": 66
+              },
+              {
+                "pred": 0.4208,
+                "obs": 0.5455,
+                "count": 22
+              },
+              {
+                "pred": 0.5196,
+                "obs": 1,
+                "count": 4
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9721,
+            "prAuc": 0.7271,
+            "brier": 0.0392,
+            "brierSkill": 0.4838,
+            "logLoss": 0.1185,
+            "f1": 0.6894,
+            "precision": 0.6495,
+            "recall": 0.7345,
+            "expectedSum": 212.5,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.0051,
+                "obs": 0.0047,
+                "count": 2773
+              },
+              {
+                "pred": 0.1497,
+                "obs": 0.2381,
+                "count": 147
+              },
+              {
+                "pred": 0.2481,
+                "obs": 0.2778,
+                "count": 90
+              },
+              {
+                "pred": 0.3539,
+                "obs": 0.4886,
+                "count": 88
+              },
+              {
+                "pred": 0.4538,
+                "obs": 0.5513,
+                "count": 78
+              },
+              {
+                "pred": 0.549,
+                "obs": 0.7778,
+                "count": 81
+              },
+              {
+                "pred": 0.6484,
+                "obs": 0.7872,
+                "count": 47
+              },
+              {
+                "pred": 0.7356,
+                "obs": 0.9375,
+                "count": 16
+              },
+              {
+                "pred": 0.8123,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9165,
+            "prAuc": 0.5813,
+            "brier": 0.0566,
+            "brierSkill": 0.2761,
+            "logLoss": 0.2239,
+            "f1": 0.4898,
+            "precision": 0.7368,
+            "recall": 0.3668,
+            "expectedSum": 113.9,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.008,
+                "obs": 0.0284,
+                "count": 2291
+              },
+              {
+                "pred": 0.1406,
+                "obs": 0.2022,
+                "count": 178
+              },
+              {
+                "pred": 0.2476,
+                "obs": 0.4583,
+                "count": 96
+              },
+              {
+                "pred": 0.3503,
+                "obs": 0.6557,
+                "count": 61
+              },
+              {
+                "pred": 0.439,
+                "obs": 0.9118,
+                "count": 34
+              },
+              {
+                "pred": 0.5364,
+                "obs": 0.75,
+                "count": 16
+              },
+              {
+                "pred": 0.607,
+                "obs": 0.3333,
+                "count": 3
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.8889,
+            "prAuc": 0.6215,
+            "brier": 0.0896,
+            "brierSkill": 0.3155,
+            "logLoss": 0.3572,
+            "f1": 0.5707,
+            "precision": 0.5882,
+            "recall": 0.5542,
+            "expectedSum": 277.9,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0091,
+                "obs": 0.0471,
+                "count": 1974
+              },
+              {
+                "pred": 0.1472,
+                "obs": 0.2994,
+                "count": 167
+              },
+              {
+                "pred": 0.2486,
+                "obs": 0.2857,
+                "count": 147
+              },
+              {
+                "pred": 0.3456,
+                "obs": 0.3361,
+                "count": 122
+              },
+              {
+                "pred": 0.4431,
+                "obs": 0.5333,
+                "count": 90
+              },
+              {
+                "pred": 0.5495,
+                "obs": 0.7231,
+                "count": 65
+              },
+              {
+                "pred": 0.6523,
+                "obs": 0.8333,
+                "count": 54
+              },
+              {
+                "pred": 0.747,
+                "obs": 0.8085,
+                "count": 47
+              },
+              {
+                "pred": 0.8235,
+                "obs": 0.8462,
+                "count": 13
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.8245,
+            "prAuc": 0.3027,
+            "brier": 0.0977,
+            "brierSkill": 0.0974,
+            "logLoss": 0.3087,
+            "f1": 0.2254,
+            "precision": 0.3101,
+            "recall": 0.177,
+            "expectedSum": 146.6,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0137,
+                "obs": 0.0454,
+                "count": 1278
+              },
+              {
+                "pred": 0.1457,
+                "obs": 0.3487,
+                "count": 238
+              },
+              {
+                "pred": 0.2505,
+                "obs": 0.2432,
+                "count": 185
+              },
+              {
+                "pred": 0.3413,
+                "obs": 0.2688,
+                "count": 93
+              },
+              {
+                "pred": 0.4379,
+                "obs": 0.4333,
+                "count": 30
+              },
+              {
+                "pred": 0.5262,
+                "obs": 0.3333,
+                "count": 6
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.836,
+            "prAuc": 0.4995,
+            "brier": 0.1423,
+            "brierSkill": 0.198,
+            "logLoss": 0.4133,
+            "f1": 0.5278,
+            "precision": 0.4889,
+            "recall": 0.5735,
+            "expectedSum": 324.1,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.014,
+                "obs": 0.0404,
+                "count": 990
+              },
+              {
+                "pred": 0.1486,
+                "obs": 0.3422,
+                "count": 187
+              },
+              {
+                "pred": 0.249,
+                "obs": 0.481,
+                "count": 158
+              },
+              {
+                "pred": 0.3486,
+                "obs": 0.4483,
+                "count": 145
+              },
+              {
+                "pred": 0.4505,
+                "obs": 0.5038,
+                "count": 131
+              },
+              {
+                "pred": 0.5507,
+                "obs": 0.4649,
+                "count": 114
+              },
+              {
+                "pred": 0.6453,
+                "obs": 0.5658,
+                "count": 76
+              },
+              {
+                "pred": 0.7363,
+                "obs": 0.48,
+                "count": 25
+              },
+              {
+                "pred": 0.8171,
+                "obs": 0.75,
+                "count": 4
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.8288,
+            "prAuc": 0.5206,
+            "brier": 0.1748,
+            "brierSkill": 0.0665,
+            "logLoss": 0.5363,
+            "f1": 0.3246,
+            "precision": 0.5437,
+            "recall": 0.2314,
+            "expectedSum": 100.4,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0215,
+                "obs": 0.0843,
+                "count": 593
+              },
+              {
+                "pred": 0.1421,
+                "obs": 0.4912,
+                "count": 171
+              },
+              {
+                "pred": 0.249,
+                "obs": 0.5049,
+                "count": 103
+              },
+              {
+                "pred": 0.3442,
+                "obs": 0.557,
+                "count": 79
+              },
+              {
+                "pred": 0.4302,
+                "obs": 0.4545,
+                "count": 22
+              },
+              {
+                "pred": 0.5104,
+                "obs": 1,
+                "count": 2
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.869,
+            "prAuc": 0.765,
+            "brier": 0.2107,
+            "brierSkill": 0.136,
+            "logLoss": 0.6016,
+            "f1": 0.678,
+            "precision": 0.8027,
+            "recall": 0.5868,
+            "expectedSum": 203.4,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0215,
+                "obs": 0.0827,
+                "count": 411
+              },
+              {
+                "pred": 0.1492,
+                "obs": 0.4493,
+                "count": 138
+              },
+              {
+                "pred": 0.2491,
+                "obs": 0.5984,
+                "count": 122
+              },
+              {
+                "pred": 0.3511,
+                "obs": 0.81,
+                "count": 100
+              },
+              {
+                "pred": 0.4453,
+                "obs": 0.8267,
+                "count": 75
+              },
+              {
+                "pred": 0.5486,
+                "obs": 0.7857,
+                "count": 70
+              },
+              {
+                "pred": 0.6496,
+                "obs": 0.7714,
+                "count": 35
+              },
+              {
+                "pred": 0.7358,
+                "obs": 0.7895,
+                "count": 19
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Physics-only from ignition (est wind, M=60)",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.9041,
+        "prAuc": 0.3452,
+        "brier": 0.0553,
+        "brierSkill": 0.1681,
+        "logLoss": 0.1869,
+        "f1": 0.1944,
+        "precision": 0.4021,
+        "recall": 0.1282,
+        "expectedSum": 519.6,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0078,
+            "obs": 0.0213,
+            "count": 10259
+          },
+          {
+            "pred": 0.1378,
+            "obs": 0.2533,
+            "count": 1283
+          },
+          {
+            "pred": 0.2374,
+            "obs": 0.3439,
+            "count": 692
+          },
+          {
+            "pred": 0.3294,
+            "obs": 0.3502,
+            "count": 237
+          },
+          {
+            "pred": 0.4181,
+            "obs": 0.6458,
+            "count": 48
+          },
+          {
+            "pred": 0.5,
+            "obs": 1,
+            "count": 1
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9074,
+        "prAuc": 0.508,
+        "brier": 0.0844,
+        "brierSkill": 0.2781,
+        "logLoss": 0.2639,
+        "f1": 0.5209,
+        "precision": 0.5239,
+        "recall": 0.518,
+        "expectedSum": 1150,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0067,
+            "obs": 0.0195,
+            "count": 8910
+          },
+          {
+            "pred": 0.1397,
+            "obs": 0.277,
+            "count": 1029
+          },
+          {
+            "pred": 0.2413,
+            "obs": 0.3936,
+            "count": 907
+          },
+          {
+            "pred": 0.3385,
+            "obs": 0.4912,
+            "count": 684
+          },
+          {
+            "pred": 0.4408,
+            "obs": 0.5416,
+            "count": 493
+          },
+          {
+            "pred": 0.5358,
+            "obs": 0.5479,
+            "count": 365
+          },
+          {
+            "pred": 0.6272,
+            "obs": 0.5469,
+            "count": 128
+          },
+          {
+            "pred": 0.7375,
+            "obs": 1,
+            "count": 4
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9857,
+            "prAuc": 0.5664,
+            "brier": 0.013,
+            "brierSkill": 0.3235,
+            "logLoss": 0.0402,
+            "f1": 0.4655,
+            "precision": 0.6279,
+            "recall": 0.3699,
+            "expectedSum": 53,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0023,
+                "obs": 0.0014,
+                "count": 3510
+              },
+              {
+                "pred": 0.1356,
+                "obs": 0.1959,
+                "count": 97
+              },
+              {
+                "pred": 0.2364,
+                "obs": 0.3143,
+                "count": 70
+              },
+              {
+                "pred": 0.3299,
+                "obs": 0.5172,
+                "count": 29
+              },
+              {
+                "pred": 0.4179,
+                "obs": 0.8571,
+                "count": 14
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9876,
+            "prAuc": 0.7653,
+            "brier": 0.0214,
+            "brierSkill": 0.5144,
+            "logLoss": 0.0638,
+            "f1": 0.6957,
+            "precision": 0.6531,
+            "recall": 0.7442,
+            "expectedSum": 129.7,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.002,
+                "obs": 0.0009,
+                "count": 3343
+              },
+              {
+                "pred": 0.1397,
+                "obs": 0.1346,
+                "count": 104
+              },
+              {
+                "pred": 0.2422,
+                "obs": 0.3506,
+                "count": 77
+              },
+              {
+                "pred": 0.342,
+                "obs": 0.4225,
+                "count": 71
+              },
+              {
+                "pred": 0.4451,
+                "obs": 0.6667,
+                "count": 48
+              },
+              {
+                "pred": 0.539,
+                "obs": 0.8393,
+                "count": 56
+              },
+              {
+                "pred": 0.6444,
+                "obs": 0.8889,
+                "count": 18
+              },
+              {
+                "pred": 0.7444,
+                "obs": 1,
+                "count": 3
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9622,
+            "prAuc": 0.4288,
+            "brier": 0.027,
+            "brierSkill": 0.2651,
+            "logLoss": 0.0842,
+            "f1": 0.3662,
+            "precision": 0.4535,
+            "recall": 0.3071,
+            "expectedSum": 96.2,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0043,
+                "obs": 0.0048,
+                "count": 2938
+              },
+              {
+                "pred": 0.14,
+                "obs": 0.1957,
+                "count": 184
+              },
+              {
+                "pred": 0.2367,
+                "obs": 0.3363,
+                "count": 113
+              },
+              {
+                "pred": 0.3322,
+                "obs": 0.3966,
+                "count": 58
+              },
+              {
+                "pred": 0.4167,
+                "obs": 0.5556,
+                "count": 27
+              },
+              {
+                "pred": 0.5,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9622,
+            "prAuc": 0.6362,
+            "brier": 0.0431,
+            "brierSkill": 0.4325,
+            "logLoss": 0.1324,
+            "f1": 0.6531,
+            "precision": 0.5746,
+            "recall": 0.7564,
+            "expectedSum": 225,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.004,
+                "obs": 0.0041,
+                "count": 2679
+              },
+              {
+                "pred": 0.1373,
+                "obs": 0.1512,
+                "count": 172
+              },
+              {
+                "pred": 0.2437,
+                "obs": 0.2778,
+                "count": 108
+              },
+              {
+                "pred": 0.3415,
+                "obs": 0.4848,
+                "count": 132
+              },
+              {
+                "pred": 0.4399,
+                "obs": 0.5294,
+                "count": 102
+              },
+              {
+                "pred": 0.5433,
+                "obs": 0.6667,
+                "count": 75
+              },
+              {
+                "pred": 0.6343,
+                "obs": 0.75,
+                "count": 52
+              },
+              {
+                "pred": 0.7167,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.8827,
+            "prAuc": 0.3751,
+            "brier": 0.0644,
+            "brierSkill": 0.1764,
+            "logLoss": 0.2362,
+            "f1": 0.2403,
+            "precision": 0.4684,
+            "recall": 0.1616,
+            "expectedSum": 138.1,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0094,
+                "obs": 0.0263,
+                "count": 2089
+              },
+              {
+                "pred": 0.1383,
+                "obs": 0.1928,
+                "count": 306
+              },
+              {
+                "pred": 0.2421,
+                "obs": 0.3805,
+                "count": 205
+              },
+              {
+                "pred": 0.3282,
+                "obs": 0.4459,
+                "count": 74
+              },
+              {
+                "pred": 0.4267,
+                "obs": 0.8,
+                "count": 5
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.8478,
+            "prAuc": 0.4184,
+            "brier": 0.1059,
+            "brierSkill": 0.191,
+            "logLoss": 0.3739,
+            "f1": 0.4944,
+            "precision": 0.465,
+            "recall": 0.5277,
+            "expectedSum": 310.3,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.01,
+                "obs": 0.0439,
+                "count": 1752
+              },
+              {
+                "pred": 0.1373,
+                "obs": 0.2822,
+                "count": 241
+              },
+              {
+                "pred": 0.2412,
+                "obs": 0.2372,
+                "count": 215
+              },
+              {
+                "pred": 0.3398,
+                "obs": 0.407,
+                "count": 172
+              },
+              {
+                "pred": 0.4422,
+                "obs": 0.5238,
+                "count": 147
+              },
+              {
+                "pred": 0.5341,
+                "obs": 0.5268,
+                "count": 112
+              },
+              {
+                "pred": 0.6158,
+                "obs": 0.325,
+                "count": 40
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.748,
+            "prAuc": 0.2133,
+            "brier": 0.1043,
+            "brierSkill": 0.0365,
+            "logLoss": 0.3487,
+            "f1": 0.0608,
+            "precision": 0.1286,
+            "recall": 0.0398,
+            "expectedSum": 149.8,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0203,
+                "obs": 0.0643,
+                "count": 1151
+              },
+              {
+                "pred": 0.1381,
+                "obs": 0.2188,
+                "count": 416
+              },
+              {
+                "pred": 0.237,
+                "obs": 0.2694,
+                "count": 193
+              },
+              {
+                "pred": 0.3292,
+                "obs": 0.1324,
+                "count": 68
+              },
+              {
+                "pred": 0.4167,
+                "obs": 0,
+                "count": 2
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.7566,
+            "prAuc": 0.3688,
+            "brier": 0.1623,
+            "brierSkill": 0.0852,
+            "logLoss": 0.4768,
+            "f1": 0.4158,
+            "precision": 0.3974,
+            "recall": 0.436,
+            "expectedSum": 320.6,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0201,
+                "obs": 0.048,
+                "count": 791
+              },
+              {
+                "pred": 0.1409,
+                "obs": 0.2688,
+                "count": 279
+              },
+              {
+                "pred": 0.2402,
+                "obs": 0.4209,
+                "count": 297
+              },
+              {
+                "pred": 0.3343,
+                "obs": 0.4528,
+                "count": 212
+              },
+              {
+                "pred": 0.4402,
+                "obs": 0.4275,
+                "count": 131
+              },
+              {
+                "pred": 0.534,
+                "obs": 0.2941,
+                "count": 102
+              },
+              {
+                "pred": 0.6148,
+                "obs": 0.1111,
+                "count": 18
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.7517,
+            "prAuc": 0.4166,
+            "brier": 0.1964,
+            "brierSkill": -0.0489,
+            "logLoss": 0.6593,
+            "f1": 0.024,
+            "precision": 0.375,
+            "recall": 0.0124,
+            "expectedSum": 82.5,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0283,
+                "obs": 0.1243,
+                "count": 571
+              },
+              {
+                "pred": 0.1363,
+                "obs": 0.4286,
+                "count": 280
+              },
+              {
+                "pred": 0.2309,
+                "obs": 0.4324,
+                "count": 111
+              },
+              {
+                "pred": 0.3208,
+                "obs": 0.375,
+                "count": 8
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.7923,
+            "prAuc": 0.6817,
+            "brier": 0.2611,
+            "brierSkill": -0.0707,
+            "logLoss": 0.7766,
+            "f1": 0.467,
+            "precision": 0.7582,
+            "recall": 0.3374,
+            "expectedSum": 164.4,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0261,
+                "obs": 0.1304,
+                "count": 345
+              },
+              {
+                "pred": 0.1422,
+                "obs": 0.4378,
+                "count": 233
+              },
+              {
+                "pred": 0.2413,
+                "obs": 0.5905,
+                "count": 210
+              },
+              {
+                "pred": 0.3387,
+                "obs": 0.7835,
+                "count": 97
+              },
+              {
+                "pred": 0.4372,
+                "obs": 0.7385,
+                "count": 65
+              },
+              {
+                "pred": 0.5167,
+                "obs": 0.7,
+                "count": 20
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Physics-only from ignition (oracle wind, M=60)",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.907,
+        "prAuc": 0.3589,
+        "brier": 0.055,
+        "brierSkill": 0.1726,
+        "logLoss": 0.1871,
+        "f1": 0.2111,
+        "precision": 0.415,
+        "recall": 0.1416,
+        "expectedSum": 506.3,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0082,
+            "obs": 0.0208,
+            "count": 10375
+          },
+          {
+            "pred": 0.137,
+            "obs": 0.2853,
+            "count": 1174
+          },
+          {
+            "pred": 0.2337,
+            "obs": 0.3293,
+            "count": 665
+          },
+          {
+            "pred": 0.3308,
+            "obs": 0.3694,
+            "count": 268
+          },
+          {
+            "pred": 0.4233,
+            "obs": 0.7143,
+            "count": 35
+          },
+          {
+            "pred": 0.5056,
+            "obs": 1,
+            "count": 3
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9194,
+        "prAuc": 0.5484,
+        "brier": 0.0816,
+        "brierSkill": 0.3021,
+        "logLoss": 0.2476,
+        "f1": 0.5381,
+        "precision": 0.5537,
+        "recall": 0.5233,
+        "expectedSum": 1113,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0073,
+            "obs": 0.0165,
+            "count": 8992
+          },
+          {
+            "pred": 0.1408,
+            "obs": 0.2639,
+            "count": 1046
+          },
+          {
+            "pred": 0.2401,
+            "obs": 0.4342,
+            "count": 882
+          },
+          {
+            "pred": 0.3398,
+            "obs": 0.535,
+            "count": 671
+          },
+          {
+            "pred": 0.4402,
+            "obs": 0.5168,
+            "count": 505
+          },
+          {
+            "pred": 0.5357,
+            "obs": 0.5993,
+            "count": 307
+          },
+          {
+            "pred": 0.6298,
+            "obs": 0.693,
+            "count": 114
+          },
+          {
+            "pred": 0.7333,
+            "obs": 1,
+            "count": 3
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9855,
+            "prAuc": 0.5787,
+            "brier": 0.0129,
+            "brierSkill": 0.3287,
+            "logLoss": 0.0404,
+            "f1": 0.5,
+            "precision": 0.6744,
+            "recall": 0.3973,
+            "expectedSum": 52.9,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0026,
+                "obs": 0.0023,
+                "count": 3514
+              },
+              {
+                "pred": 0.1352,
+                "obs": 0.1753,
+                "count": 97
+              },
+              {
+                "pred": 0.2331,
+                "obs": 0.2879,
+                "count": 66
+              },
+              {
+                "pred": 0.3281,
+                "obs": 0.5938,
+                "count": 32
+              },
+              {
+                "pred": 0.4167,
+                "obs": 0.875,
+                "count": 8
+              },
+              {
+                "pred": 0.5056,
+                "obs": 1,
+                "count": 3
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9896,
+            "prAuc": 0.7926,
+            "brier": 0.0211,
+            "brierSkill": 0.5212,
+            "logLoss": 0.0628,
+            "f1": 0.7204,
+            "precision": 0.67,
+            "recall": 0.7791,
+            "expectedSum": 127.5,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0026,
+                "obs": 0,
+                "count": 3350
+              },
+              {
+                "pred": 0.1436,
+                "obs": 0.1236,
+                "count": 89
+              },
+              {
+                "pred": 0.2381,
+                "obs": 0.3333,
+                "count": 81
+              },
+              {
+                "pred": 0.3397,
+                "obs": 0.4691,
+                "count": 81
+              },
+              {
+                "pred": 0.4372,
+                "obs": 0.7031,
+                "count": 64
+              },
+              {
+                "pred": 0.5338,
+                "obs": 0.9444,
+                "count": 36
+              },
+              {
+                "pred": 0.637,
+                "obs": 0.8889,
+                "count": 18
+              },
+              {
+                "pred": 0.7333,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9644,
+            "prAuc": 0.4382,
+            "brier": 0.0271,
+            "brierSkill": 0.2624,
+            "logLoss": 0.0836,
+            "f1": 0.3483,
+            "precision": 0.473,
+            "recall": 0.2756,
+            "expectedSum": 90.1,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0047,
+                "obs": 0.0051,
+                "count": 2963
+              },
+              {
+                "pred": 0.1354,
+                "obs": 0.2035,
+                "count": 172
+              },
+              {
+                "pred": 0.2347,
+                "obs": 0.375,
+                "count": 112
+              },
+              {
+                "pred": 0.3386,
+                "obs": 0.4035,
+                "count": 57
+              },
+              {
+                "pred": 0.4333,
+                "obs": 0.7059,
+                "count": 17
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9649,
+            "prAuc": 0.6334,
+            "brier": 0.0436,
+            "brierSkill": 0.4259,
+            "logLoss": 0.1293,
+            "f1": 0.6411,
+            "precision": 0.5926,
+            "recall": 0.6982,
+            "expectedSum": 211.6,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.0049,
+                "obs": 0.0044,
+                "count": 2716
+              },
+              {
+                "pred": 0.135,
+                "obs": 0.1965,
+                "count": 173
+              },
+              {
+                "pred": 0.2441,
+                "obs": 0.3426,
+                "count": 108
+              },
+              {
+                "pred": 0.3453,
+                "obs": 0.4956,
+                "count": 113
+              },
+              {
+                "pred": 0.4385,
+                "obs": 0.5604,
+                "count": 91
+              },
+              {
+                "pred": 0.5369,
+                "obs": 0.7042,
+                "count": 71
+              },
+              {
+                "pred": 0.6383,
+                "obs": 0.7021,
+                "count": 47
+              },
+              {
+                "pred": 0.7333,
+                "obs": 1,
+                "count": 2
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.8929,
+            "prAuc": 0.3749,
+            "brier": 0.0641,
+            "brierSkill": 0.1802,
+            "logLoss": 0.2177,
+            "f1": 0.2663,
+            "precision": 0.4128,
+            "recall": 0.1965,
+            "expectedSum": 139.7,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0103,
+                "obs": 0.0256,
+                "count": 2109
+              },
+              {
+                "pred": 0.1373,
+                "obs": 0.2214,
+                "count": 280
+              },
+              {
+                "pred": 0.2353,
+                "obs": 0.3757,
+                "count": 181
+              },
+              {
+                "pred": 0.3328,
+                "obs": 0.39,
+                "count": 100
+              },
+              {
+                "pred": 0.413,
+                "obs": 0.6667,
+                "count": 9
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.883,
+            "prAuc": 0.4862,
+            "brier": 0.0981,
+            "brierSkill": 0.2506,
+            "logLoss": 0.3019,
+            "f1": 0.5012,
+            "precision": 0.4941,
+            "recall": 0.5084,
+            "expectedSum": 303.3,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0099,
+                "obs": 0.0255,
+                "count": 1725
+              },
+              {
+                "pred": 0.1415,
+                "obs": 0.2239,
+                "count": 268
+              },
+              {
+                "pred": 0.2434,
+                "obs": 0.3861,
+                "count": 259
+              },
+              {
+                "pred": 0.339,
+                "obs": 0.4581,
+                "count": 179
+              },
+              {
+                "pred": 0.4424,
+                "obs": 0.4715,
+                "count": 123
+              },
+              {
+                "pred": 0.5381,
+                "obs": 0.5556,
+                "count": 90
+              },
+              {
+                "pred": 0.619,
+                "obs": 0.6,
+                "count": 35
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.7758,
+            "prAuc": 0.2373,
+            "brier": 0.1018,
+            "brierSkill": 0.0596,
+            "logLoss": 0.3356,
+            "f1": 0.0956,
+            "precision": 0.209,
+            "recall": 0.0619,
+            "expectedSum": 144.1,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0189,
+                "obs": 0.0459,
+                "count": 1176
+              },
+              {
+                "pred": 0.1381,
+                "obs": 0.2949,
+                "count": 390
+              },
+              {
+                "pred": 0.2351,
+                "obs": 0.2183,
+                "count": 197
+              },
+              {
+                "pred": 0.3235,
+                "obs": 0.2121,
+                "count": 66
+              },
+              {
+                "pred": 0.4,
+                "obs": 0,
+                "count": 1
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.7904,
+            "prAuc": 0.4273,
+            "brier": 0.1533,
+            "brierSkill": 0.136,
+            "logLoss": 0.4594,
+            "f1": 0.4652,
+            "precision": 0.4484,
+            "recall": 0.4834,
+            "expectedSum": 310.4,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0177,
+                "obs": 0.0376,
+                "count": 825
+              },
+              {
+                "pred": 0.1441,
+                "obs": 0.2746,
+                "count": 295
+              },
+              {
+                "pred": 0.239,
+                "obs": 0.4157,
+                "count": 255
+              },
+              {
+                "pred": 0.3398,
+                "obs": 0.5233,
+                "count": 193
+              },
+              {
+                "pred": 0.4421,
+                "obs": 0.3974,
+                "count": 156
+              },
+              {
+                "pred": 0.5349,
+                "obs": 0.3548,
+                "count": 93
+              },
+              {
+                "pred": 0.6205,
+                "obs": 0.6154,
+                "count": 13
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.7367,
+            "prAuc": 0.4136,
+            "brier": 0.1986,
+            "brierSkill": -0.0606,
+            "logLoss": 0.7391,
+            "f1": 0.0314,
+            "precision": 0.3077,
+            "recall": 0.0165,
+            "expectedSum": 79.6,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0299,
+                "obs": 0.1387,
+                "count": 613
+              },
+              {
+                "pred": 0.1367,
+                "obs": 0.4511,
+                "count": 235
+              },
+              {
+                "pred": 0.2281,
+                "obs": 0.4312,
+                "count": 109
+              },
+              {
+                "pred": 0.3244,
+                "obs": 0.3077,
+                "count": 13
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.7924,
+            "prAuc": 0.7039,
+            "brier": 0.2624,
+            "brierSkill": -0.0761,
+            "logLoss": 0.8116,
+            "f1": 0.4809,
+            "precision": 0.7474,
+            "recall": 0.3545,
+            "expectedSum": 160.2,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0308,
+                "obs": 0.1622,
+                "count": 376
+              },
+              {
+                "pred": 0.139,
+                "obs": 0.4072,
+                "count": 221
+              },
+              {
+                "pred": 0.2353,
+                "obs": 0.6313,
+                "count": 179
+              },
+              {
+                "pred": 0.3351,
+                "obs": 0.781,
+                "count": 105
+              },
+              {
+                "pred": 0.4373,
+                "obs": 0.6338,
+                "count": 71
+              },
+              {
+                "pred": 0.5265,
+                "obs": 1,
+                "count": 17
+              },
+              {
+                "pred": 0.6,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "TRUE state, oracle wind, calibrated",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.982,
+        "prAuc": 0.8138,
+        "brier": 0.0259,
+        "brierSkill": 0.6104,
+        "logLoss": 0.0867,
+        "f1": 0.7547,
+        "precision": 0.7122,
+        "recall": 0.8027,
+        "expectedSum": 787.3,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0019,
+            "obs": 0.0042,
+            "count": 11029
+          },
+          {
+            "pred": 0.139,
+            "obs": 0.2126,
+            "count": 254
+          },
+          {
+            "pred": 0.2459,
+            "obs": 0.3407,
+            "count": 226
+          },
+          {
+            "pred": 0.3547,
+            "obs": 0.4561,
+            "count": 171
+          },
+          {
+            "pred": 0.4573,
+            "obs": 0.5809,
+            "count": 136
+          },
+          {
+            "pred": 0.5566,
+            "obs": 0.6371,
+            "count": 124
+          },
+          {
+            "pred": 0.6568,
+            "obs": 0.7266,
+            "count": 128
+          },
+          {
+            "pred": 0.7561,
+            "obs": 0.75,
+            "count": 116
+          },
+          {
+            "pred": 0.8588,
+            "obs": 0.8525,
+            "count": 122
+          },
+          {
+            "pred": 0.9653,
+            "obs": 0.9346,
+            "count": 214
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9834,
+        "prAuc": 0.8998,
+        "brier": 0.0346,
+        "brierSkill": 0.7041,
+        "logLoss": 0.1144,
+        "f1": 0.8294,
+        "precision": 0.7786,
+        "recall": 0.8872,
+        "expectedSum": 1545.9,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0027,
+            "obs": 0.0048,
+            "count": 9984
+          },
+          {
+            "pred": 0.1398,
+            "obs": 0.1875,
+            "count": 336
+          },
+          {
+            "pred": 0.2463,
+            "obs": 0.2952,
+            "count": 271
+          },
+          {
+            "pred": 0.3558,
+            "obs": 0.4867,
+            "count": 226
+          },
+          {
+            "pred": 0.4608,
+            "obs": 0.5561,
+            "count": 214
+          },
+          {
+            "pred": 0.5566,
+            "obs": 0.6197,
+            "count": 213
+          },
+          {
+            "pred": 0.6574,
+            "obs": 0.7173,
+            "count": 191
+          },
+          {
+            "pred": 0.7588,
+            "obs": 0.8708,
+            "count": 209
+          },
+          {
+            "pred": 0.8624,
+            "obs": 0.888,
+            "count": 259
+          },
+          {
+            "pred": 0.9721,
+            "obs": 0.9595,
+            "count": 617
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9941,
+            "prAuc": 0.7012,
+            "brier": 0.0089,
+            "brierSkill": 0.5368,
+            "logLoss": 0.0296,
+            "f1": 0.7037,
+            "precision": 0.6404,
+            "recall": 0.7808,
+            "expectedSum": 68.6,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0008,
+                "obs": 0.0011,
+                "count": 3584
+              },
+              {
+                "pred": 0.1294,
+                "obs": 0.2,
+                "count": 20
+              },
+              {
+                "pred": 0.2514,
+                "obs": 0.2963,
+                "count": 27
+              },
+              {
+                "pred": 0.3489,
+                "obs": 0.5,
+                "count": 22
+              },
+              {
+                "pred": 0.4768,
+                "obs": 0.7143,
+                "count": 7
+              },
+              {
+                "pred": 0.5663,
+                "obs": 0.6923,
+                "count": 13
+              },
+              {
+                "pred": 0.6523,
+                "obs": 0.2727,
+                "count": 11
+              },
+              {
+                "pred": 0.7625,
+                "obs": 0.9,
+                "count": 10
+              },
+              {
+                "pred": 0.85,
+                "obs": 0.7059,
+                "count": 17
+              },
+              {
+                "pred": 0.9639,
+                "obs": 0.8889,
+                "count": 9
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9886,
+            "prAuc": 0.8842,
+            "brier": 0.0134,
+            "brierSkill": 0.6959,
+            "logLoss": 0.0467,
+            "f1": 0.8066,
+            "precision": 0.7684,
+            "recall": 0.8488,
+            "expectedSum": 152.3,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0011,
+                "obs": 0.0017,
+                "count": 3449
+              },
+              {
+                "pred": 0.1423,
+                "obs": 0.1905,
+                "count": 42
+              },
+              {
+                "pred": 0.2519,
+                "obs": 0.3077,
+                "count": 39
+              },
+              {
+                "pred": 0.3554,
+                "obs": 0.5,
+                "count": 28
+              },
+              {
+                "pred": 0.467,
+                "obs": 0.5909,
+                "count": 22
+              },
+              {
+                "pred": 0.5615,
+                "obs": 0.64,
+                "count": 25
+              },
+              {
+                "pred": 0.6591,
+                "obs": 0.7273,
+                "count": 22
+              },
+              {
+                "pred": 0.7533,
+                "obs": 0.8667,
+                "count": 15
+              },
+              {
+                "pred": 0.8625,
+                "obs": 0.8519,
+                "count": 27
+              },
+              {
+                "pred": 0.9647,
+                "obs": 1,
+                "count": 51
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9918,
+            "prAuc": 0.8108,
+            "brier": 0.0136,
+            "brierSkill": 0.6298,
+            "logLoss": 0.0467,
+            "f1": 0.7361,
+            "precision": 0.6584,
+            "recall": 0.8346,
+            "expectedSum": 130.8,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0012,
+                "obs": 0.0029,
+                "count": 3080
+              },
+              {
+                "pred": 0.1426,
+                "obs": 0.0682,
+                "count": 44
+              },
+              {
+                "pred": 0.2431,
+                "obs": 0.25,
+                "count": 36
+              },
+              {
+                "pred": 0.3565,
+                "obs": 0.0952,
+                "count": 21
+              },
+              {
+                "pred": 0.4542,
+                "obs": 0.4583,
+                "count": 24
+              },
+              {
+                "pred": 0.5469,
+                "obs": 0.6875,
+                "count": 16
+              },
+              {
+                "pred": 0.6547,
+                "obs": 0.75,
+                "count": 16
+              },
+              {
+                "pred": 0.7559,
+                "obs": 0.6842,
+                "count": 19
+              },
+              {
+                "pred": 0.856,
+                "obs": 0.8,
+                "count": 25
+              },
+              {
+                "pred": 0.9678,
+                "obs": 0.925,
+                "count": 40
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9913,
+            "prAuc": 0.9119,
+            "brier": 0.0207,
+            "brierSkill": 0.7274,
+            "logLoss": 0.0645,
+            "f1": 0.8241,
+            "precision": 0.764,
+            "recall": 0.8945,
+            "expectedSum": 262.4,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.0018,
+                "obs": 0.0028,
+                "count": 2887
+              },
+              {
+                "pred": 0.1358,
+                "obs": 0.125,
+                "count": 72
+              },
+              {
+                "pred": 0.2469,
+                "obs": 0.3,
+                "count": 40
+              },
+              {
+                "pred": 0.3536,
+                "obs": 0.5263,
+                "count": 38
+              },
+              {
+                "pred": 0.4482,
+                "obs": 0.4857,
+                "count": 35
+              },
+              {
+                "pred": 0.5559,
+                "obs": 0.4444,
+                "count": 36
+              },
+              {
+                "pred": 0.6522,
+                "obs": 0.5652,
+                "count": 23
+              },
+              {
+                "pred": 0.7601,
+                "obs": 0.8919,
+                "count": 37
+              },
+              {
+                "pred": 0.8629,
+                "obs": 0.9118,
+                "count": 34
+              },
+              {
+                "pred": 0.9743,
+                "obs": 0.9748,
+                "count": 119
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9794,
+            "prAuc": 0.8478,
+            "brier": 0.0286,
+            "brierSkill": 0.6342,
+            "logLoss": 0.0986,
+            "f1": 0.7679,
+            "precision": 0.7429,
+            "recall": 0.7948,
+            "expectedSum": 194.5,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0024,
+                "obs": 0.0047,
+                "count": 2325
+              },
+              {
+                "pred": 0.1443,
+                "obs": 0.26,
+                "count": 50
+              },
+              {
+                "pred": 0.247,
+                "obs": 0.3898,
+                "count": 59
+              },
+              {
+                "pred": 0.3587,
+                "obs": 0.4444,
+                "count": 36
+              },
+              {
+                "pred": 0.4556,
+                "obs": 0.6774,
+                "count": 31
+              },
+              {
+                "pred": 0.5565,
+                "obs": 0.5806,
+                "count": 31
+              },
+              {
+                "pred": 0.6571,
+                "obs": 0.6857,
+                "count": 35
+              },
+              {
+                "pred": 0.756,
+                "obs": 0.7778,
+                "count": 27
+              },
+              {
+                "pred": 0.8641,
+                "obs": 0.9583,
+                "count": 24
+              },
+              {
+                "pred": 0.9627,
+                "obs": 0.9672,
+                "count": 61
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.979,
+            "prAuc": 0.8971,
+            "brier": 0.0406,
+            "brierSkill": 0.6899,
+            "logLoss": 0.1345,
+            "f1": 0.8142,
+            "precision": 0.7562,
+            "recall": 0.8819,
+            "expectedSum": 392.2,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0036,
+                "obs": 0.0044,
+                "count": 2026
+              },
+              {
+                "pred": 0.1387,
+                "obs": 0.2021,
+                "count": 94
+              },
+              {
+                "pred": 0.2487,
+                "obs": 0.28,
+                "count": 75
+              },
+              {
+                "pred": 0.3544,
+                "obs": 0.386,
+                "count": 57
+              },
+              {
+                "pred": 0.4618,
+                "obs": 0.5294,
+                "count": 51
+              },
+              {
+                "pred": 0.554,
+                "obs": 0.6102,
+                "count": 59
+              },
+              {
+                "pred": 0.6581,
+                "obs": 0.7222,
+                "count": 54
+              },
+              {
+                "pred": 0.7613,
+                "obs": 0.8293,
+                "count": 41
+              },
+              {
+                "pred": 0.8681,
+                "obs": 0.875,
+                "count": 56
+              },
+              {
+                "pred": 0.973,
+                "obs": 0.9578,
+                "count": 166
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.9669,
+            "prAuc": 0.8079,
+            "brier": 0.0461,
+            "brierSkill": 0.5741,
+            "logLoss": 0.1537,
+            "f1": 0.7344,
+            "precision": 0.6914,
+            "recall": 0.7832,
+            "expectedSum": 200.9,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.004,
+                "obs": 0.0084,
+                "count": 1436
+              },
+              {
+                "pred": 0.1361,
+                "obs": 0.2222,
+                "count": 72
+              },
+              {
+                "pred": 0.2441,
+                "obs": 0.3182,
+                "count": 66
+              },
+              {
+                "pred": 0.3541,
+                "obs": 0.4,
+                "count": 40
+              },
+              {
+                "pred": 0.4564,
+                "obs": 0.4634,
+                "count": 41
+              },
+              {
+                "pred": 0.5565,
+                "obs": 0.6207,
+                "count": 29
+              },
+              {
+                "pred": 0.6571,
+                "obs": 0.8108,
+                "count": 37
+              },
+              {
+                "pred": 0.7583,
+                "obs": 0.7667,
+                "count": 30
+              },
+              {
+                "pred": 0.8573,
+                "obs": 0.8621,
+                "count": 29
+              },
+              {
+                "pred": 0.9647,
+                "obs": 0.92,
+                "count": 50
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.9665,
+            "prAuc": 0.8835,
+            "brier": 0.0619,
+            "brierSkill": 0.6511,
+            "logLoss": 0.2034,
+            "f1": 0.8239,
+            "precision": 0.7495,
+            "recall": 0.9147,
+            "expectedSum": 402.6,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0054,
+                "obs": 0.0077,
+                "count": 1162
+              },
+              {
+                "pred": 0.1355,
+                "obs": 0.1625,
+                "count": 80
+              },
+              {
+                "pred": 0.244,
+                "obs": 0.1918,
+                "count": 73
+              },
+              {
+                "pred": 0.358,
+                "obs": 0.4426,
+                "count": 61
+              },
+              {
+                "pred": 0.4611,
+                "obs": 0.5571,
+                "count": 70
+              },
+              {
+                "pred": 0.5541,
+                "obs": 0.5962,
+                "count": 52
+              },
+              {
+                "pred": 0.6618,
+                "obs": 0.7308,
+                "count": 52
+              },
+              {
+                "pred": 0.7613,
+                "obs": 0.8308,
+                "count": 65
+              },
+              {
+                "pred": 0.8605,
+                "obs": 0.8714,
+                "count": 70
+              },
+              {
+                "pred": 0.9698,
+                "obs": 0.9379,
+                "count": 145
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.9472,
+            "prAuc": 0.8341,
+            "brier": 0.0871,
+            "brierSkill": 0.5348,
+            "logLoss": 0.2835,
+            "f1": 0.7888,
+            "precision": 0.7615,
+            "recall": 0.8182,
+            "expectedSum": 192.5,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0057,
+                "obs": 0.0166,
+                "count": 604
+              },
+              {
+                "pred": 0.1386,
+                "obs": 0.2647,
+                "count": 68
+              },
+              {
+                "pred": 0.2457,
+                "obs": 0.4211,
+                "count": 38
+              },
+              {
+                "pred": 0.3541,
+                "obs": 0.6346,
+                "count": 52
+              },
+              {
+                "pred": 0.458,
+                "obs": 0.697,
+                "count": 33
+              },
+              {
+                "pred": 0.5575,
+                "obs": 0.6571,
+                "count": 35
+              },
+              {
+                "pred": 0.6591,
+                "obs": 0.8276,
+                "count": 29
+              },
+              {
+                "pred": 0.7521,
+                "obs": 0.7,
+                "count": 30
+              },
+              {
+                "pred": 0.8639,
+                "obs": 0.8889,
+                "count": 27
+              },
+              {
+                "pred": 0.9671,
+                "obs": 0.9259,
+                "count": 54
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.9535,
+            "prAuc": 0.9224,
+            "brier": 0.0959,
+            "brierSkill": 0.6067,
+            "logLoss": 0.3217,
+            "f1": 0.8658,
+            "precision": 0.8565,
+            "recall": 0.8753,
+            "expectedSum": 336.5,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0104,
+                "obs": 0.0348,
+                "count": 460
+              },
+              {
+                "pred": 0.1534,
+                "obs": 0.2917,
+                "count": 48
+              },
+              {
+                "pred": 0.2403,
+                "obs": 0.4773,
+                "count": 44
+              },
+              {
+                "pred": 0.3565,
+                "obs": 0.6429,
+                "count": 42
+              },
+              {
+                "pred": 0.4674,
+                "obs": 0.6389,
+                "count": 36
+              },
+              {
+                "pred": 0.5613,
+                "obs": 0.8049,
+                "count": 41
+              },
+              {
+                "pred": 0.6528,
+                "obs": 0.775,
+                "count": 40
+              },
+              {
+                "pred": 0.7542,
+                "obs": 0.9412,
+                "count": 51
+              },
+              {
+                "pred": 0.8595,
+                "obs": 0.9167,
+                "count": 72
+              },
+              {
+                "pred": 0.9742,
+                "obs": 0.9559,
+                "count": 136
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "TRUE state, persistent wind",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.9825,
+        "prAuc": 0.8153,
+        "brier": 0.0257,
+        "brierSkill": 0.6134,
+        "logLoss": 0.0857,
+        "f1": 0.7584,
+        "precision": 0.7101,
+        "recall": 0.8138,
+        "expectedSum": 790.9,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.002,
+            "obs": 0.0041,
+            "count": 11030
+          },
+          {
+            "pred": 0.1404,
+            "obs": 0.2192,
+            "count": 260
+          },
+          {
+            "pred": 0.2465,
+            "obs": 0.3218,
+            "count": 202
+          },
+          {
+            "pred": 0.3548,
+            "obs": 0.4725,
+            "count": 182
+          },
+          {
+            "pred": 0.4551,
+            "obs": 0.5652,
+            "count": 138
+          },
+          {
+            "pred": 0.5544,
+            "obs": 0.6124,
+            "count": 129
+          },
+          {
+            "pred": 0.6554,
+            "obs": 0.7521,
+            "count": 117
+          },
+          {
+            "pred": 0.7554,
+            "obs": 0.7667,
+            "count": 120
+          },
+          {
+            "pred": 0.8567,
+            "obs": 0.8293,
+            "count": 123
+          },
+          {
+            "pred": 0.9647,
+            "obs": 0.9361,
+            "count": 219
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9807,
+        "prAuc": 0.8872,
+        "brier": 0.0366,
+        "brierSkill": 0.687,
+        "logLoss": 0.1242,
+        "f1": 0.821,
+        "precision": 0.769,
+        "recall": 0.8807,
+        "expectedSum": 1565.7,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0029,
+            "obs": 0.0064,
+            "count": 10003
+          },
+          {
+            "pred": 0.1415,
+            "obs": 0.1987,
+            "count": 297
+          },
+          {
+            "pred": 0.2441,
+            "obs": 0.2811,
+            "count": 281
+          },
+          {
+            "pred": 0.3557,
+            "obs": 0.493,
+            "count": 215
+          },
+          {
+            "pred": 0.4578,
+            "obs": 0.5283,
+            "count": 212
+          },
+          {
+            "pred": 0.558,
+            "obs": 0.6471,
+            "count": 204
+          },
+          {
+            "pred": 0.6585,
+            "obs": 0.672,
+            "count": 186
+          },
+          {
+            "pred": 0.7578,
+            "obs": 0.8214,
+            "count": 196
+          },
+          {
+            "pred": 0.8601,
+            "obs": 0.8606,
+            "count": 287
+          },
+          {
+            "pred": 0.9724,
+            "obs": 0.9515,
+            "count": 639
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9942,
+            "prAuc": 0.7043,
+            "brier": 0.0089,
+            "brierSkill": 0.5368,
+            "logLoss": 0.0294,
+            "f1": 0.7081,
+            "precision": 0.6477,
+            "recall": 0.7808,
+            "expectedSum": 68.7,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0008,
+                "obs": 0.0011,
+                "count": 3582
+              },
+              {
+                "pred": 0.1321,
+                "obs": 0.1739,
+                "count": 23
+              },
+              {
+                "pred": 0.2472,
+                "obs": 0.2963,
+                "count": 27
+              },
+              {
+                "pred": 0.3625,
+                "obs": 0.5,
+                "count": 20
+              },
+              {
+                "pred": 0.4679,
+                "obs": 0.8571,
+                "count": 7
+              },
+              {
+                "pred": 0.5642,
+                "obs": 0.6,
+                "count": 15
+              },
+              {
+                "pred": 0.6514,
+                "obs": 0.4444,
+                "count": 9
+              },
+              {
+                "pred": 0.7542,
+                "obs": 0.75,
+                "count": 12
+              },
+              {
+                "pred": 0.8375,
+                "obs": 0.6154,
+                "count": 13
+              },
+              {
+                "pred": 0.9552,
+                "obs": 0.9167,
+                "count": 12
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9921,
+            "prAuc": 0.8954,
+            "brier": 0.0126,
+            "brierSkill": 0.7141,
+            "logLoss": 0.0418,
+            "f1": 0.8199,
+            "precision": 0.7831,
+            "recall": 0.8605,
+            "expectedSum": 152.2,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0011,
+                "obs": 0.0009,
+                "count": 3452
+              },
+              {
+                "pred": 0.1396,
+                "obs": 0.2286,
+                "count": 35
+              },
+              {
+                "pred": 0.2472,
+                "obs": 0.2955,
+                "count": 44
+              },
+              {
+                "pred": 0.3573,
+                "obs": 0.4828,
+                "count": 29
+              },
+              {
+                "pred": 0.4558,
+                "obs": 0.5385,
+                "count": 26
+              },
+              {
+                "pred": 0.5699,
+                "obs": 0.7647,
+                "count": 17
+              },
+              {
+                "pred": 0.6559,
+                "obs": 0.8421,
+                "count": 19
+              },
+              {
+                "pred": 0.7517,
+                "obs": 0.8667,
+                "count": 15
+              },
+              {
+                "pred": 0.8527,
+                "obs": 0.8571,
+                "count": 28
+              },
+              {
+                "pred": 0.9655,
+                "obs": 0.9818,
+                "count": 55
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9918,
+            "prAuc": 0.8105,
+            "brier": 0.0136,
+            "brierSkill": 0.6298,
+            "logLoss": 0.0466,
+            "f1": 0.7423,
+            "precision": 0.6585,
+            "recall": 0.8504,
+            "expectedSum": 131.3,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0012,
+                "obs": 0.0026,
+                "count": 3080
+              },
+              {
+                "pred": 0.1476,
+                "obs": 0.0851,
+                "count": 47
+              },
+              {
+                "pred": 0.2467,
+                "obs": 0.2333,
+                "count": 30
+              },
+              {
+                "pred": 0.3525,
+                "obs": 0.16,
+                "count": 25
+              },
+              {
+                "pred": 0.4523,
+                "obs": 0.5,
+                "count": 22
+              },
+              {
+                "pred": 0.5537,
+                "obs": 0.6471,
+                "count": 17
+              },
+              {
+                "pred": 0.6596,
+                "obs": 0.7647,
+                "count": 17
+              },
+              {
+                "pred": 0.7562,
+                "obs": 0.6667,
+                "count": 18
+              },
+              {
+                "pred": 0.8557,
+                "obs": 0.7917,
+                "count": 24
+              },
+              {
+                "pred": 0.9655,
+                "obs": 0.9268,
+                "count": 41
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9914,
+            "prAuc": 0.9133,
+            "brier": 0.0206,
+            "brierSkill": 0.7287,
+            "logLoss": 0.0642,
+            "f1": 0.8241,
+            "precision": 0.764,
+            "recall": 0.8945,
+            "expectedSum": 263,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.0019,
+                "obs": 0.0028,
+                "count": 2889
+              },
+              {
+                "pred": 0.1386,
+                "obs": 0.1176,
+                "count": 68
+              },
+              {
+                "pred": 0.2417,
+                "obs": 0.3095,
+                "count": 42
+              },
+              {
+                "pred": 0.3581,
+                "obs": 0.475,
+                "count": 40
+              },
+              {
+                "pred": 0.4465,
+                "obs": 0.5313,
+                "count": 32
+              },
+              {
+                "pred": 0.5511,
+                "obs": 0.4848,
+                "count": 33
+              },
+              {
+                "pred": 0.6476,
+                "obs": 0.5,
+                "count": 26
+              },
+              {
+                "pred": 0.7527,
+                "obs": 0.875,
+                "count": 32
+              },
+              {
+                "pred": 0.8631,
+                "obs": 0.9318,
+                "count": 44
+              },
+              {
+                "pred": 0.9766,
+                "obs": 0.9739,
+                "count": 115
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9815,
+            "prAuc": 0.851,
+            "brier": 0.0283,
+            "brierSkill": 0.6381,
+            "logLoss": 0.0952,
+            "f1": 0.7759,
+            "precision": 0.7391,
+            "recall": 0.8166,
+            "expectedSum": 194,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0025,
+                "obs": 0.0052,
+                "count": 2327
+              },
+              {
+                "pred": 0.1439,
+                "obs": 0.2909,
+                "count": 55
+              },
+              {
+                "pred": 0.252,
+                "obs": 0.3182,
+                "count": 44
+              },
+              {
+                "pred": 0.3548,
+                "obs": 0.5,
+                "count": 44
+              },
+              {
+                "pred": 0.4554,
+                "obs": 0.5429,
+                "count": 35
+              },
+              {
+                "pred": 0.5511,
+                "obs": 0.6286,
+                "count": 35
+              },
+              {
+                "pred": 0.6602,
+                "obs": 0.7727,
+                "count": 22
+              },
+              {
+                "pred": 0.7538,
+                "obs": 0.8462,
+                "count": 26
+              },
+              {
+                "pred": 0.856,
+                "obs": 0.871,
+                "count": 31
+              },
+              {
+                "pred": 0.9635,
+                "obs": 0.9667,
+                "count": 60
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.9646,
+            "prAuc": 0.8472,
+            "brier": 0.051,
+            "brierSkill": 0.6104,
+            "logLoss": 0.1876,
+            "f1": 0.7775,
+            "precision": 0.716,
+            "recall": 0.8506,
+            "expectedSum": 404,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.004,
+                "obs": 0.0132,
+                "count": 2038
+              },
+              {
+                "pred": 0.1405,
+                "obs": 0.2361,
+                "count": 72
+              },
+              {
+                "pred": 0.2436,
+                "obs": 0.2368,
+                "count": 76
+              },
+              {
+                "pred": 0.3559,
+                "obs": 0.4528,
+                "count": 53
+              },
+              {
+                "pred": 0.4561,
+                "obs": 0.4681,
+                "count": 47
+              },
+              {
+                "pred": 0.5614,
+                "obs": 0.5763,
+                "count": 59
+              },
+              {
+                "pred": 0.6601,
+                "obs": 0.587,
+                "count": 46
+              },
+              {
+                "pred": 0.7628,
+                "obs": 0.6591,
+                "count": 44
+              },
+              {
+                "pred": 0.8601,
+                "obs": 0.7647,
+                "count": 68
+              },
+              {
+                "pred": 0.9739,
+                "obs": 0.9375,
+                "count": 176
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.967,
+            "prAuc": 0.8089,
+            "brier": 0.046,
+            "brierSkill": 0.575,
+            "logLoss": 0.1532,
+            "f1": 0.7351,
+            "precision": 0.6858,
+            "recall": 0.792,
+            "expectedSum": 202.9,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0041,
+                "obs": 0.0077,
+                "count": 1437
+              },
+              {
+                "pred": 0.1351,
+                "obs": 0.2239,
+                "count": 67
+              },
+              {
+                "pred": 0.2415,
+                "obs": 0.3231,
+                "count": 65
+              },
+              {
+                "pred": 0.3535,
+                "obs": 0.4186,
+                "count": 43
+              },
+              {
+                "pred": 0.452,
+                "obs": 0.4737,
+                "count": 38
+              },
+              {
+                "pred": 0.5496,
+                "obs": 0.5357,
+                "count": 28
+              },
+              {
+                "pred": 0.6522,
+                "obs": 0.775,
+                "count": 40
+              },
+              {
+                "pred": 0.7582,
+                "obs": 0.7813,
+                "count": 32
+              },
+              {
+                "pred": 0.8599,
+                "obs": 0.8621,
+                "count": 29
+              },
+              {
+                "pred": 0.9645,
+                "obs": 0.9216,
+                "count": 51
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.9661,
+            "prAuc": 0.8824,
+            "brier": 0.0621,
+            "brierSkill": 0.65,
+            "logLoss": 0.2043,
+            "f1": 0.8204,
+            "precision": 0.7437,
+            "recall": 0.9147,
+            "expectedSum": 407.6,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0053,
+                "obs": 0.0086,
+                "count": 1162
+              },
+              {
+                "pred": 0.1391,
+                "obs": 0.1625,
+                "count": 80
+              },
+              {
+                "pred": 0.2469,
+                "obs": 0.1884,
+                "count": 69
+              },
+              {
+                "pred": 0.3522,
+                "obs": 0.431,
+                "count": 58
+              },
+              {
+                "pred": 0.4614,
+                "obs": 0.4928,
+                "count": 69
+              },
+              {
+                "pred": 0.5505,
+                "obs": 0.68,
+                "count": 50
+              },
+              {
+                "pred": 0.6614,
+                "obs": 0.6897,
+                "count": 58
+              },
+              {
+                "pred": 0.7616,
+                "obs": 0.8276,
+                "count": 58
+              },
+              {
+                "pred": 0.8591,
+                "obs": 0.8514,
+                "count": 74
+              },
+              {
+                "pred": 0.9695,
+                "obs": 0.9342,
+                "count": 152
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.9472,
+            "prAuc": 0.8347,
+            "brier": 0.0867,
+            "brierSkill": 0.537,
+            "logLoss": 0.2821,
+            "f1": 0.7897,
+            "precision": 0.7595,
+            "recall": 0.8223,
+            "expectedSum": 193.9,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0058,
+                "obs": 0.0166,
+                "count": 604
+              },
+              {
+                "pred": 0.1406,
+                "obs": 0.2647,
+                "count": 68
+              },
+              {
+                "pred": 0.2479,
+                "obs": 0.4167,
+                "count": 36
+              },
+              {
+                "pred": 0.354,
+                "obs": 0.64,
+                "count": 50
+              },
+              {
+                "pred": 0.4573,
+                "obs": 0.6667,
+                "count": 36
+              },
+              {
+                "pred": 0.5577,
+                "obs": 0.6471,
+                "count": 34
+              },
+              {
+                "pred": 0.6552,
+                "obs": 0.7931,
+                "count": 29
+              },
+              {
+                "pred": 0.7539,
+                "obs": 0.75,
+                "count": 32
+              },
+              {
+                "pred": 0.8644,
+                "obs": 0.8846,
+                "count": 26
+              },
+              {
+                "pred": 0.9677,
+                "obs": 0.9273,
+                "count": 55
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.953,
+            "prAuc": 0.9215,
+            "brier": 0.0957,
+            "brierSkill": 0.6076,
+            "logLoss": 0.32,
+            "f1": 0.8679,
+            "precision": 0.8606,
+            "recall": 0.8753,
+            "expectedSum": 338.9,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0107,
+                "obs": 0.0346,
+                "count": 462
+              },
+              {
+                "pred": 0.1539,
+                "obs": 0.3095,
+                "count": 42
+              },
+              {
+                "pred": 0.2405,
+                "obs": 0.44,
+                "count": 50
+              },
+              {
+                "pred": 0.3571,
+                "obs": 0.6857,
+                "count": 35
+              },
+              {
+                "pred": 0.4645,
+                "obs": 0.6579,
+                "count": 38
+              },
+              {
+                "pred": 0.5622,
+                "obs": 0.7778,
+                "count": 45
+              },
+              {
+                "pred": 0.6611,
+                "obs": 0.7838,
+                "count": 37
+              },
+              {
+                "pred": 0.7537,
+                "obs": 0.9149,
+                "count": 47
+              },
+              {
+                "pred": 0.862,
+                "obs": 0.9178,
+                "count": 73
+              },
+              {
+                "pred": 0.9729,
+                "obs": 0.9574,
+                "count": 141
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "TRUE state, oracle wind, speedScale=0",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.9822,
+        "prAuc": 0.8079,
+        "brier": 0.0255,
+        "brierSkill": 0.6164,
+        "logLoss": 0.0884,
+        "f1": 0.7543,
+        "precision": 0.6776,
+        "recall": 0.8506,
+        "expectedSum": 888.8,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0019,
+            "obs": 0.0033,
+            "count": 10926
+          },
+          {
+            "pred": 0.1391,
+            "obs": 0.1545,
+            "count": 246
+          },
+          {
+            "pred": 0.2531,
+            "obs": 0.2703,
+            "count": 222
+          },
+          {
+            "pred": 0.36,
+            "obs": 0.3952,
+            "count": 167
+          },
+          {
+            "pred": 0.4566,
+            "obs": 0.5278,
+            "count": 144
+          },
+          {
+            "pred": 0.5603,
+            "obs": 0.5372,
+            "count": 121
+          },
+          {
+            "pred": 0.655,
+            "obs": 0.6496,
+            "count": 137
+          },
+          {
+            "pred": 0.756,
+            "obs": 0.7286,
+            "count": 140
+          },
+          {
+            "pred": 0.8618,
+            "obs": 0.7708,
+            "count": 144
+          },
+          {
+            "pred": 0.9688,
+            "obs": 0.9304,
+            "count": 273
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9839,
+        "prAuc": 0.8943,
+        "brier": 0.0346,
+        "brierSkill": 0.7041,
+        "logLoss": 0.115,
+        "f1": 0.8163,
+        "precision": 0.7304,
+        "recall": 0.925,
+        "expectedSum": 1762.3,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0026,
+            "obs": 0.0029,
+            "count": 9793
+          },
+          {
+            "pred": 0.1389,
+            "obs": 0.1115,
+            "count": 314
+          },
+          {
+            "pred": 0.2512,
+            "obs": 0.2379,
+            "count": 269
+          },
+          {
+            "pred": 0.3566,
+            "obs": 0.3447,
+            "count": 206
+          },
+          {
+            "pred": 0.4549,
+            "obs": 0.4199,
+            "count": 181
+          },
+          {
+            "pred": 0.5523,
+            "obs": 0.5721,
+            "count": 208
+          },
+          {
+            "pred": 0.656,
+            "obs": 0.5974,
+            "count": 231
+          },
+          {
+            "pred": 0.7576,
+            "obs": 0.7253,
+            "count": 233
+          },
+          {
+            "pred": 0.8595,
+            "obs": 0.8491,
+            "count": 265
+          },
+          {
+            "pred": 0.9741,
+            "obs": 0.9366,
+            "count": 820
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9942,
+            "prAuc": 0.7016,
+            "brier": 0.0088,
+            "brierSkill": 0.542,
+            "logLoss": 0.0298,
+            "f1": 0.7119,
+            "precision": 0.6058,
+            "recall": 0.863,
+            "expectedSum": 78.4,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0008,
+                "obs": 0.0008,
+                "count": 3572
+              },
+              {
+                "pred": 0.134,
+                "obs": 0.16,
+                "count": 25
+              },
+              {
+                "pred": 0.2526,
+                "obs": 0.1579,
+                "count": 19
+              },
+              {
+                "pred": 0.3568,
+                "obs": 0.2917,
+                "count": 24
+              },
+              {
+                "pred": 0.4473,
+                "obs": 0.7857,
+                "count": 14
+              },
+              {
+                "pred": 0.5719,
+                "obs": 0.5,
+                "count": 4
+              },
+              {
+                "pred": 0.6507,
+                "obs": 0.7059,
+                "count": 17
+              },
+              {
+                "pred": 0.7625,
+                "obs": 0.3846,
+                "count": 13
+              },
+              {
+                "pred": 0.8699,
+                "obs": 0.8235,
+                "count": 17
+              },
+              {
+                "pred": 0.9583,
+                "obs": 0.8,
+                "count": 15
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9912,
+            "prAuc": 0.8827,
+            "brier": 0.013,
+            "brierSkill": 0.705,
+            "logLoss": 0.0437,
+            "f1": 0.7918,
+            "precision": 0.7097,
+            "recall": 0.8953,
+            "expectedSum": 176.7,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0011,
+                "obs": 0.0012,
+                "count": 3424
+              },
+              {
+                "pred": 0.1406,
+                "obs": 0.125,
+                "count": 40
+              },
+              {
+                "pred": 0.2619,
+                "obs": 0.2308,
+                "count": 39
+              },
+              {
+                "pred": 0.362,
+                "obs": 0.3333,
+                "count": 27
+              },
+              {
+                "pred": 0.4487,
+                "obs": 0.45,
+                "count": 20
+              },
+              {
+                "pred": 0.5514,
+                "obs": 0.5385,
+                "count": 26
+              },
+              {
+                "pred": 0.662,
+                "obs": 0.5652,
+                "count": 23
+              },
+              {
+                "pred": 0.7575,
+                "obs": 0.8,
+                "count": 30
+              },
+              {
+                "pred": 0.8579,
+                "obs": 0.8947,
+                "count": 19
+              },
+              {
+                "pred": 0.9707,
+                "obs": 0.9444,
+                "count": 72
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.992,
+            "prAuc": 0.8143,
+            "brier": 0.014,
+            "brierSkill": 0.619,
+            "logLoss": 0.0475,
+            "f1": 0.7296,
+            "precision": 0.6222,
+            "recall": 0.8819,
+            "expectedSum": 148.2,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0012,
+                "obs": 0.0016,
+                "count": 3062
+              },
+              {
+                "pred": 0.1448,
+                "obs": 0.1463,
+                "count": 41
+              },
+              {
+                "pred": 0.2582,
+                "obs": 0.1053,
+                "count": 38
+              },
+              {
+                "pred": 0.3609,
+                "obs": 0.2083,
+                "count": 24
+              },
+              {
+                "pred": 0.4507,
+                "obs": 0.2353,
+                "count": 17
+              },
+              {
+                "pred": 0.5609,
+                "obs": 0.4348,
+                "count": 23
+              },
+              {
+                "pred": 0.6533,
+                "obs": 0.6842,
+                "count": 19
+              },
+              {
+                "pred": 0.7583,
+                "obs": 0.7778,
+                "count": 18
+              },
+              {
+                "pred": 0.8638,
+                "obs": 0.7143,
+                "count": 28
+              },
+              {
+                "pred": 0.9696,
+                "obs": 0.902,
+                "count": 51
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9912,
+            "prAuc": 0.9114,
+            "brier": 0.0214,
+            "brierSkill": 0.7182,
+            "logLoss": 0.0662,
+            "f1": 0.8063,
+            "precision": 0.7111,
+            "recall": 0.9309,
+            "expectedSum": 301.7,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.002,
+                "obs": 0.0018,
+                "count": 2852
+              },
+              {
+                "pred": 0.141,
+                "obs": 0.0656,
+                "count": 61
+              },
+              {
+                "pred": 0.244,
+                "obs": 0.2083,
+                "count": 48
+              },
+              {
+                "pred": 0.3528,
+                "obs": 0.3611,
+                "count": 36
+              },
+              {
+                "pred": 0.4629,
+                "obs": 0.4194,
+                "count": 31
+              },
+              {
+                "pred": 0.5446,
+                "obs": 0.5333,
+                "count": 30
+              },
+              {
+                "pred": 0.6547,
+                "obs": 0.4054,
+                "count": 37
+              },
+              {
+                "pred": 0.7529,
+                "obs": 0.5714,
+                "count": 35
+              },
+              {
+                "pred": 0.8614,
+                "obs": 0.8636,
+                "count": 44
+              },
+              {
+                "pred": 0.9775,
+                "obs": 0.9592,
+                "count": 147
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9812,
+            "prAuc": 0.8491,
+            "brier": 0.0277,
+            "brierSkill": 0.6457,
+            "logLoss": 0.0958,
+            "f1": 0.7604,
+            "precision": 0.6957,
+            "recall": 0.8384,
+            "expectedSum": 219.3,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0022,
+                "obs": 0.0039,
+                "count": 2296
+              },
+              {
+                "pred": 0.137,
+                "obs": 0.1698,
+                "count": 53
+              },
+              {
+                "pred": 0.2532,
+                "obs": 0.3519,
+                "count": 54
+              },
+              {
+                "pred": 0.3591,
+                "obs": 0.375,
+                "count": 40
+              },
+              {
+                "pred": 0.4636,
+                "obs": 0.4848,
+                "count": 33
+              },
+              {
+                "pred": 0.5606,
+                "obs": 0.5385,
+                "count": 26
+              },
+              {
+                "pred": 0.6588,
+                "obs": 0.6216,
+                "count": 37
+              },
+              {
+                "pred": 0.7532,
+                "obs": 0.7429,
+                "count": 35
+              },
+              {
+                "pred": 0.8548,
+                "obs": 0.8387,
+                "count": 31
+              },
+              {
+                "pred": 0.9693,
+                "obs": 0.973,
+                "count": 74
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.9807,
+            "prAuc": 0.8977,
+            "brier": 0.0412,
+            "brierSkill": 0.6853,
+            "logLoss": 0.129,
+            "f1": 0.7996,
+            "precision": 0.7026,
+            "recall": 0.9277,
+            "expectedSum": 447.3,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0035,
+                "obs": 0.0035,
+                "count": 1977
+              },
+              {
+                "pred": 0.1353,
+                "obs": 0.0706,
+                "count": 85
+              },
+              {
+                "pred": 0.2449,
+                "obs": 0.2464,
+                "count": 69
+              },
+              {
+                "pred": 0.3525,
+                "obs": 0.2941,
+                "count": 51
+              },
+              {
+                "pred": 0.4493,
+                "obs": 0.3455,
+                "count": 55
+              },
+              {
+                "pred": 0.5498,
+                "obs": 0.5556,
+                "count": 54
+              },
+              {
+                "pred": 0.6573,
+                "obs": 0.5397,
+                "count": 63
+              },
+              {
+                "pred": 0.7577,
+                "obs": 0.7636,
+                "count": 55
+              },
+              {
+                "pred": 0.856,
+                "obs": 0.7931,
+                "count": 58
+              },
+              {
+                "pred": 0.9759,
+                "obs": 0.9387,
+                "count": 212
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.9663,
+            "prAuc": 0.7924,
+            "brier": 0.046,
+            "brierSkill": 0.575,
+            "logLoss": 0.1648,
+            "f1": 0.7446,
+            "precision": 0.6655,
+            "recall": 0.8451,
+            "expectedSum": 228.6,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0038,
+                "obs": 0.0064,
+                "count": 1405
+              },
+              {
+                "pred": 0.1346,
+                "obs": 0.1507,
+                "count": 73
+              },
+              {
+                "pred": 0.2575,
+                "obs": 0.2308,
+                "count": 65
+              },
+              {
+                "pred": 0.3586,
+                "obs": 0.4524,
+                "count": 42
+              },
+              {
+                "pred": 0.4609,
+                "obs": 0.475,
+                "count": 40
+              },
+              {
+                "pred": 0.558,
+                "obs": 0.4848,
+                "count": 33
+              },
+              {
+                "pred": 0.6621,
+                "obs": 0.6364,
+                "count": 33
+              },
+              {
+                "pred": 0.7562,
+                "obs": 0.6944,
+                "count": 36
+              },
+              {
+                "pred": 0.8615,
+                "obs": 0.8108,
+                "count": 37
+              },
+              {
+                "pred": 0.9674,
+                "obs": 0.9242,
+                "count": 66
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.9652,
+            "prAuc": 0.8737,
+            "brier": 0.0636,
+            "brierSkill": 0.6415,
+            "logLoss": 0.2173,
+            "f1": 0.8052,
+            "precision": 0.6986,
+            "recall": 0.9502,
+            "expectedSum": 462.1,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0051,
+                "obs": 0.0036,
+                "count": 1115
+              },
+              {
+                "pred": 0.1403,
+                "obs": 0.1184,
+                "count": 76
+              },
+              {
+                "pred": 0.249,
+                "obs": 0.1231,
+                "count": 65
+              },
+              {
+                "pred": 0.3577,
+                "obs": 0.3,
+                "count": 60
+              },
+              {
+                "pred": 0.4589,
+                "obs": 0.375,
+                "count": 48
+              },
+              {
+                "pred": 0.5597,
+                "obs": 0.5593,
+                "count": 59
+              },
+              {
+                "pred": 0.6488,
+                "obs": 0.6406,
+                "count": 64
+              },
+              {
+                "pred": 0.7581,
+                "obs": 0.6833,
+                "count": 60
+              },
+              {
+                "pred": 0.8619,
+                "obs": 0.8148,
+                "count": 81
+              },
+              {
+                "pred": 0.9713,
+                "obs": 0.9109,
+                "count": 202
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.9449,
+            "prAuc": 0.8237,
+            "brier": 0.0839,
+            "brierSkill": 0.5519,
+            "logLoss": 0.289,
+            "f1": 0.7869,
+            "precision": 0.7348,
+            "recall": 0.8471,
+            "expectedSum": 214.3,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.006,
+                "obs": 0.0169,
+                "count": 591
+              },
+              {
+                "pred": 0.1454,
+                "obs": 0.1481,
+                "count": 54
+              },
+              {
+                "pred": 0.2427,
+                "obs": 0.413,
+                "count": 46
+              },
+              {
+                "pred": 0.3639,
+                "obs": 0.5405,
+                "count": 37
+              },
+              {
+                "pred": 0.4522,
+                "obs": 0.65,
+                "count": 40
+              },
+              {
+                "pred": 0.5607,
+                "obs": 0.6571,
+                "count": 35
+              },
+              {
+                "pred": 0.6464,
+                "obs": 0.6452,
+                "count": 31
+              },
+              {
+                "pred": 0.7549,
+                "obs": 0.8421,
+                "count": 38
+              },
+              {
+                "pred": 0.8629,
+                "obs": 0.6774,
+                "count": 31
+              },
+              {
+                "pred": 0.9715,
+                "obs": 0.9403,
+                "count": 67
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.9506,
+            "prAuc": 0.9112,
+            "brier": 0.0891,
+            "brierSkill": 0.6346,
+            "logLoss": 0.3246,
+            "f1": 0.8665,
+            "precision": 0.8315,
+            "recall": 0.9046,
+            "expectedSum": 374.6,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0091,
+                "obs": 0.0188,
+                "count": 425
+              },
+              {
+                "pred": 0.1389,
+                "obs": 0.2115,
+                "count": 52
+              },
+              {
+                "pred": 0.2617,
+                "obs": 0.4167,
+                "count": 48
+              },
+              {
+                "pred": 0.3605,
+                "obs": 0.5,
+                "count": 32
+              },
+              {
+                "pred": 0.4546,
+                "obs": 0.6296,
+                "count": 27
+              },
+              {
+                "pred": 0.551,
+                "obs": 0.6667,
+                "count": 39
+              },
+              {
+                "pred": 0.6622,
+                "obs": 0.7955,
+                "count": 44
+              },
+              {
+                "pred": 0.7599,
+                "obs": 0.7925,
+                "count": 53
+              },
+              {
+                "pred": 0.8589,
+                "obs": 0.9206,
+                "count": 63
+              },
+              {
+                "pred": 0.9737,
+                "obs": 0.9412,
+                "count": 187
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "TRUE state, oracle wind, speedScale=-0.1",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.9824,
+        "prAuc": 0.8113,
+        "brier": 0.0255,
+        "brierSkill": 0.6164,
+        "logLoss": 0.0867,
+        "f1": 0.7567,
+        "precision": 0.695,
+        "recall": 0.8305,
+        "expectedSum": 838.2,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0019,
+            "obs": 0.0036,
+            "count": 10972
+          },
+          {
+            "pred": 0.1381,
+            "obs": 0.1822,
+            "count": 258
+          },
+          {
+            "pred": 0.2485,
+            "obs": 0.3028,
+            "count": 218
+          },
+          {
+            "pred": 0.3529,
+            "obs": 0.463,
+            "count": 162
+          },
+          {
+            "pred": 0.4526,
+            "obs": 0.5282,
+            "count": 142
+          },
+          {
+            "pred": 0.5606,
+            "obs": 0.5915,
+            "count": 142
+          },
+          {
+            "pred": 0.6611,
+            "obs": 0.6529,
+            "count": 121
+          },
+          {
+            "pred": 0.7528,
+            "obs": 0.7559,
+            "count": 127
+          },
+          {
+            "pred": 0.8606,
+            "obs": 0.8116,
+            "count": 138
+          },
+          {
+            "pred": 0.9679,
+            "obs": 0.9333,
+            "count": 240
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9837,
+        "prAuc": 0.8979,
+        "brier": 0.0342,
+        "brierSkill": 0.7075,
+        "logLoss": 0.1127,
+        "f1": 0.8237,
+        "precision": 0.7567,
+        "recall": 0.9037,
+        "expectedSum": 1652.6,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0028,
+            "obs": 0.0038,
+            "count": 9898
+          },
+          {
+            "pred": 0.1419,
+            "obs": 0.1505,
+            "count": 319
+          },
+          {
+            "pred": 0.2511,
+            "obs": 0.274,
+            "count": 281
+          },
+          {
+            "pred": 0.3581,
+            "obs": 0.3979,
+            "count": 191
+          },
+          {
+            "pred": 0.4523,
+            "obs": 0.5196,
+            "count": 204
+          },
+          {
+            "pred": 0.5565,
+            "obs": 0.5734,
+            "count": 218
+          },
+          {
+            "pred": 0.6539,
+            "obs": 0.6682,
+            "count": 211
+          },
+          {
+            "pred": 0.7553,
+            "obs": 0.7674,
+            "count": 215
+          },
+          {
+            "pred": 0.8603,
+            "obs": 0.9,
+            "count": 260
+          },
+          {
+            "pred": 0.9726,
+            "obs": 0.9447,
+            "count": 723
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9941,
+            "prAuc": 0.7076,
+            "brier": 0.0088,
+            "brierSkill": 0.542,
+            "logLoss": 0.0296,
+            "f1": 0.7024,
+            "precision": 0.6211,
+            "recall": 0.8082,
+            "expectedSum": 73.3,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0008,
+                "obs": 0.0011,
+                "count": 3578
+              },
+              {
+                "pred": 0.1325,
+                "obs": 0.16,
+                "count": 25
+              },
+              {
+                "pred": 0.2619,
+                "obs": 0.2727,
+                "count": 22
+              },
+              {
+                "pred": 0.354,
+                "obs": 0.3636,
+                "count": 22
+              },
+              {
+                "pred": 0.4472,
+                "obs": 0.8889,
+                "count": 9
+              },
+              {
+                "pred": 0.5739,
+                "obs": 0.6364,
+                "count": 11
+              },
+              {
+                "pred": 0.6552,
+                "obs": 0.4167,
+                "count": 12
+              },
+              {
+                "pred": 0.7511,
+                "obs": 0.6364,
+                "count": 11
+              },
+              {
+                "pred": 0.8625,
+                "obs": 0.7222,
+                "count": 18
+              },
+              {
+                "pred": 0.9583,
+                "obs": 0.9167,
+                "count": 12
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9912,
+            "prAuc": 0.8856,
+            "brier": 0.0131,
+            "brierSkill": 0.7027,
+            "logLoss": 0.0435,
+            "f1": 0.8042,
+            "precision": 0.7379,
+            "recall": 0.8837,
+            "expectedSum": 164.5,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0011,
+                "obs": 0.0015,
+                "count": 3438
+              },
+              {
+                "pred": 0.1395,
+                "obs": 0.1892,
+                "count": 37
+              },
+              {
+                "pred": 0.2478,
+                "obs": 0.2051,
+                "count": 39
+              },
+              {
+                "pred": 0.3609,
+                "obs": 0.4516,
+                "count": 31
+              },
+              {
+                "pred": 0.4572,
+                "obs": 0.5263,
+                "count": 19
+              },
+              {
+                "pred": 0.5555,
+                "obs": 0.52,
+                "count": 25
+              },
+              {
+                "pred": 0.6605,
+                "obs": 0.68,
+                "count": 25
+              },
+              {
+                "pred": 0.7578,
+                "obs": 0.8333,
+                "count": 24
+              },
+              {
+                "pred": 0.8687,
+                "obs": 0.95,
+                "count": 20
+              },
+              {
+                "pred": 0.9675,
+                "obs": 0.9516,
+                "count": 62
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9919,
+            "prAuc": 0.8113,
+            "brier": 0.0137,
+            "brierSkill": 0.6271,
+            "logLoss": 0.0468,
+            "f1": 0.7291,
+            "precision": 0.6337,
+            "recall": 0.8583,
+            "expectedSum": 139.7,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0011,
+                "obs": 0.002,
+                "count": 3068
+              },
+              {
+                "pred": 0.1426,
+                "obs": 0.1064,
+                "count": 47
+              },
+              {
+                "pred": 0.2452,
+                "obs": 0.2059,
+                "count": 34
+              },
+              {
+                "pred": 0.3527,
+                "obs": 0.2174,
+                "count": 23
+              },
+              {
+                "pred": 0.4583,
+                "obs": 0.2857,
+                "count": 21
+              },
+              {
+                "pred": 0.5655,
+                "obs": 0.56,
+                "count": 25
+              },
+              {
+                "pred": 0.6732,
+                "obs": 0.6429,
+                "count": 14
+              },
+              {
+                "pred": 0.7542,
+                "obs": 0.8667,
+                "count": 15
+              },
+              {
+                "pred": 0.8556,
+                "obs": 0.7407,
+                "count": 27
+              },
+              {
+                "pred": 0.9686,
+                "obs": 0.8936,
+                "count": 47
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9912,
+            "prAuc": 0.9116,
+            "brier": 0.0208,
+            "brierSkill": 0.7261,
+            "logLoss": 0.0646,
+            "f1": 0.8164,
+            "precision": 0.7433,
+            "recall": 0.9055,
+            "expectedSum": 281.4,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.002,
+                "obs": 0.0021,
+                "count": 2870
+              },
+              {
+                "pred": 0.1441,
+                "obs": 0.1029,
+                "count": 68
+              },
+              {
+                "pred": 0.2495,
+                "obs": 0.2708,
+                "count": 48
+              },
+              {
+                "pred": 0.3568,
+                "obs": 0.4167,
+                "count": 24
+              },
+              {
+                "pred": 0.4435,
+                "obs": 0.5238,
+                "count": 42
+              },
+              {
+                "pred": 0.5599,
+                "obs": 0.4412,
+                "count": 34
+              },
+              {
+                "pred": 0.6522,
+                "obs": 0.4828,
+                "count": 29
+              },
+              {
+                "pred": 0.75,
+                "obs": 0.6774,
+                "count": 31
+              },
+              {
+                "pred": 0.8582,
+                "obs": 0.9318,
+                "count": 44
+              },
+              {
+                "pred": 0.9763,
+                "obs": 0.9618,
+                "count": 131
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9812,
+            "prAuc": 0.8465,
+            "brier": 0.028,
+            "brierSkill": 0.6419,
+            "logLoss": 0.0968,
+            "f1": 0.7576,
+            "precision": 0.7099,
+            "recall": 0.8122,
+            "expectedSum": 207.2,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0022,
+                "obs": 0.0039,
+                "count": 2307
+              },
+              {
+                "pred": 0.1402,
+                "obs": 0.25,
+                "count": 56
+              },
+              {
+                "pred": 0.2493,
+                "obs": 0.3704,
+                "count": 54
+              },
+              {
+                "pred": 0.3507,
+                "obs": 0.4118,
+                "count": 34
+              },
+              {
+                "pred": 0.4489,
+                "obs": 0.4857,
+                "count": 35
+              },
+              {
+                "pred": 0.5604,
+                "obs": 0.6571,
+                "count": 35
+              },
+              {
+                "pred": 0.6633,
+                "obs": 0.5333,
+                "count": 30
+              },
+              {
+                "pred": 0.748,
+                "obs": 0.7813,
+                "count": 32
+              },
+              {
+                "pred": 0.8604,
+                "obs": 0.9,
+                "count": 30
+              },
+              {
+                "pred": 0.9676,
+                "obs": 0.9697,
+                "count": 66
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.9801,
+            "prAuc": 0.8988,
+            "brier": 0.0401,
+            "brierSkill": 0.6937,
+            "logLoss": 0.1296,
+            "f1": 0.8108,
+            "precision": 0.732,
+            "recall": 0.9084,
+            "expectedSum": 419.4,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0037,
+                "obs": 0.004,
+                "count": 2005
+              },
+              {
+                "pred": 0.1427,
+                "obs": 0.1304,
+                "count": 92
+              },
+              {
+                "pred": 0.2537,
+                "obs": 0.2687,
+                "count": 67
+              },
+              {
+                "pred": 0.3572,
+                "obs": 0.3519,
+                "count": 54
+              },
+              {
+                "pred": 0.4486,
+                "obs": 0.4423,
+                "count": 52
+              },
+              {
+                "pred": 0.5583,
+                "obs": 0.5614,
+                "count": 57
+              },
+              {
+                "pred": 0.6529,
+                "obs": 0.6429,
+                "count": 56
+              },
+              {
+                "pred": 0.7573,
+                "obs": 0.7547,
+                "count": 53
+              },
+              {
+                "pred": 0.8605,
+                "obs": 0.9,
+                "count": 50
+              },
+              {
+                "pred": 0.9729,
+                "obs": 0.943,
+                "count": 193
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.9666,
+            "prAuc": 0.8026,
+            "brier": 0.0459,
+            "brierSkill": 0.576,
+            "logLoss": 0.1533,
+            "f1": 0.747,
+            "precision": 0.6838,
+            "recall": 0.823,
+            "expectedSum": 214.9,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0041,
+                "obs": 0.007,
+                "count": 1424
+              },
+              {
+                "pred": 0.1321,
+                "obs": 0.1846,
+                "count": 65
+              },
+              {
+                "pred": 0.2489,
+                "obs": 0.2609,
+                "count": 69
+              },
+              {
+                "pred": 0.3522,
+                "obs": 0.45,
+                "count": 40
+              },
+              {
+                "pred": 0.4551,
+                "obs": 0.5405,
+                "count": 37
+              },
+              {
+                "pred": 0.5532,
+                "obs": 0.4857,
+                "count": 35
+              },
+              {
+                "pred": 0.6632,
+                "obs": 0.75,
+                "count": 36
+              },
+              {
+                "pred": 0.7523,
+                "obs": 0.6875,
+                "count": 32
+              },
+              {
+                "pred": 0.8588,
+                "obs": 0.8378,
+                "count": 37
+              },
+              {
+                "pred": 0.9677,
+                "obs": 0.9273,
+                "count": 55
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.9657,
+            "prAuc": 0.8788,
+            "brier": 0.0622,
+            "brierSkill": 0.6494,
+            "logLoss": 0.206,
+            "f1": 0.8096,
+            "precision": 0.7217,
+            "recall": 0.9218,
+            "expectedSum": 432.2,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0054,
+                "obs": 0.0061,
+                "count": 1141
+              },
+              {
+                "pred": 0.1414,
+                "obs": 0.1184,
+                "count": 76
+              },
+              {
+                "pred": 0.2524,
+                "obs": 0.2297,
+                "count": 74
+              },
+              {
+                "pred": 0.3551,
+                "obs": 0.2941,
+                "count": 51
+              },
+              {
+                "pred": 0.4593,
+                "obs": 0.5,
+                "count": 58
+              },
+              {
+                "pred": 0.5518,
+                "obs": 0.5938,
+                "count": 64
+              },
+              {
+                "pred": 0.6532,
+                "obs": 0.6481,
+                "count": 54
+              },
+              {
+                "pred": 0.7578,
+                "obs": 0.7458,
+                "count": 59
+              },
+              {
+                "pred": 0.8602,
+                "obs": 0.8554,
+                "count": 83
+              },
+              {
+                "pred": 0.9717,
+                "obs": 0.9235,
+                "count": 170
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.9465,
+            "prAuc": 0.8296,
+            "brier": 0.0848,
+            "brierSkill": 0.5471,
+            "logLoss": 0.2886,
+            "f1": 0.7992,
+            "precision": 0.7565,
+            "recall": 0.8471,
+            "expectedSum": 203.1,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0055,
+                "obs": 0.0168,
+                "count": 595
+              },
+              {
+                "pred": 0.1413,
+                "obs": 0.1846,
+                "count": 65
+              },
+              {
+                "pred": 0.2417,
+                "obs": 0.3846,
+                "count": 39
+              },
+              {
+                "pred": 0.3547,
+                "obs": 0.6977,
+                "count": 43
+              },
+              {
+                "pred": 0.4519,
+                "obs": 0.6,
+                "count": 40
+              },
+              {
+                "pred": 0.5604,
+                "obs": 0.6389,
+                "count": 36
+              },
+              {
+                "pred": 0.6526,
+                "obs": 0.7586,
+                "count": 29
+              },
+              {
+                "pred": 0.7571,
+                "obs": 0.7838,
+                "count": 37
+              },
+              {
+                "pred": 0.8673,
+                "obs": 0.8077,
+                "count": 26
+              },
+              {
+                "pred": 0.9696,
+                "obs": 0.9333,
+                "count": 60
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.9522,
+            "prAuc": 0.9183,
+            "brier": 0.0917,
+            "brierSkill": 0.624,
+            "logLoss": 0.3198,
+            "f1": 0.8684,
+            "precision": 0.8501,
+            "recall": 0.8875,
+            "expectedSum": 355.1,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0104,
+                "obs": 0.027,
+                "count": 444
+              },
+              {
+                "pred": 0.1399,
+                "obs": 0.2826,
+                "count": 46
+              },
+              {
+                "pred": 0.25,
+                "obs": 0.3962,
+                "count": 53
+              },
+              {
+                "pred": 0.3629,
+                "obs": 0.5806,
+                "count": 31
+              },
+              {
+                "pred": 0.4542,
+                "obs": 0.6667,
+                "count": 33
+              },
+              {
+                "pred": 0.5595,
+                "obs": 0.7105,
+                "count": 38
+              },
+              {
+                "pred": 0.6532,
+                "obs": 0.8298,
+                "count": 47
+              },
+              {
+                "pred": 0.7523,
+                "obs": 0.8333,
+                "count": 48
+              },
+              {
+                "pred": 0.8591,
+                "obs": 0.9206,
+                "count": 63
+              },
+              {
+                "pred": 0.9721,
+                "obs": 0.9521,
+                "count": 167
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "TRUE state, oracle wind, speedScale=+0.3",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.9818,
+        "prAuc": 0.8023,
+        "brier": 0.0269,
+        "brierSkill": 0.5953,
+        "logLoss": 0.0964,
+        "f1": 0.7324,
+        "precision": 0.616,
+        "recall": 0.903,
+        "expectedSum": 1047,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0017,
+            "obs": 0.0018,
+            "count": 10777
+          },
+          {
+            "pred": 0.1389,
+            "obs": 0.1111,
+            "count": 234
+          },
+          {
+            "pred": 0.2497,
+            "obs": 0.2165,
+            "count": 194
+          },
+          {
+            "pred": 0.3526,
+            "obs": 0.2925,
+            "count": 147
+          },
+          {
+            "pred": 0.4548,
+            "obs": 0.3292,
+            "count": 161
+          },
+          {
+            "pred": 0.5533,
+            "obs": 0.4968,
+            "count": 155
+          },
+          {
+            "pred": 0.6607,
+            "obs": 0.5085,
+            "count": 118
+          },
+          {
+            "pred": 0.7608,
+            "obs": 0.6524,
+            "count": 164
+          },
+          {
+            "pred": 0.8588,
+            "obs": 0.6966,
+            "count": 178
+          },
+          {
+            "pred": 0.9728,
+            "obs": 0.8827,
+            "count": 392
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.983,
+        "prAuc": 0.8809,
+        "brier": 0.0403,
+        "brierSkill": 0.6553,
+        "logLoss": 0.1483,
+        "f1": 0.781,
+        "precision": 0.6561,
+        "recall": 0.9646,
+        "expectedSum": 2093.4,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0024,
+            "obs": 0.0011,
+            "count": 9518
+          },
+          {
+            "pred": 0.1409,
+            "obs": 0.0538,
+            "count": 279
+          },
+          {
+            "pred": 0.2446,
+            "obs": 0.1496,
+            "count": 234
+          },
+          {
+            "pred": 0.3538,
+            "obs": 0.1865,
+            "count": 193
+          },
+          {
+            "pred": 0.4566,
+            "obs": 0.2462,
+            "count": 195
+          },
+          {
+            "pred": 0.5574,
+            "obs": 0.3696,
+            "count": 184
+          },
+          {
+            "pred": 0.6581,
+            "obs": 0.4575,
+            "count": 212
+          },
+          {
+            "pred": 0.7608,
+            "obs": 0.6047,
+            "count": 253
+          },
+          {
+            "pred": 0.8582,
+            "obs": 0.6646,
+            "count": 328
+          },
+          {
+            "pred": 0.9796,
+            "obs": 0.9012,
+            "count": 1124
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9941,
+            "prAuc": 0.7061,
+            "brier": 0.0095,
+            "brierSkill": 0.5056,
+            "logLoss": 0.0323,
+            "f1": 0.6736,
+            "precision": 0.5417,
+            "recall": 0.8904,
+            "expectedSum": 95,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0007,
+                "obs": 0.0003,
+                "count": 3551
+              },
+              {
+                "pred": 0.1423,
+                "obs": 0.0968,
+                "count": 31
+              },
+              {
+                "pred": 0.2417,
+                "obs": 0.2222,
+                "count": 18
+              },
+              {
+                "pred": 0.3583,
+                "obs": 0.1667,
+                "count": 12
+              },
+              {
+                "pred": 0.4676,
+                "obs": 0.2727,
+                "count": 22
+              },
+              {
+                "pred": 0.5588,
+                "obs": 0.5294,
+                "count": 17
+              },
+              {
+                "pred": 0.675,
+                "obs": 0.8571,
+                "count": 7
+              },
+              {
+                "pred": 0.7652,
+                "obs": 0.6429,
+                "count": 14
+              },
+              {
+                "pred": 0.8539,
+                "obs": 0.4375,
+                "count": 16
+              },
+              {
+                "pred": 0.9605,
+                "obs": 0.8125,
+                "count": 32
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.991,
+            "prAuc": 0.8734,
+            "brier": 0.0153,
+            "brierSkill": 0.6528,
+            "logLoss": 0.0554,
+            "f1": 0.7489,
+            "precision": 0.6165,
+            "recall": 0.9535,
+            "expectedSum": 219.4,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.001,
+                "obs": 0.0006,
+                "count": 3384
+              },
+              {
+                "pred": 0.1434,
+                "obs": 0.0278,
+                "count": 36
+              },
+              {
+                "pred": 0.243,
+                "obs": 0.1471,
+                "count": 34
+              },
+              {
+                "pred": 0.3577,
+                "obs": 0.1429,
+                "count": 21
+              },
+              {
+                "pred": 0.4652,
+                "obs": 0.1892,
+                "count": 37
+              },
+              {
+                "pred": 0.566,
+                "obs": 0.5556,
+                "count": 18
+              },
+              {
+                "pred": 0.6616,
+                "obs": 0.5357,
+                "count": 28
+              },
+              {
+                "pred": 0.7687,
+                "obs": 0.4583,
+                "count": 24
+              },
+              {
+                "pred": 0.8564,
+                "obs": 0.6486,
+                "count": 37
+              },
+              {
+                "pred": 0.9793,
+                "obs": 0.9307,
+                "count": 101
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9917,
+            "prAuc": 0.8088,
+            "brier": 0.0163,
+            "brierSkill": 0.5564,
+            "logLoss": 0.0572,
+            "f1": 0.6725,
+            "precision": 0.5321,
+            "recall": 0.9134,
+            "expectedSum": 174,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.001,
+                "obs": 0.0003,
+                "count": 3038
+              },
+              {
+                "pred": 0.1394,
+                "obs": 0.1515,
+                "count": 33
+              },
+              {
+                "pred": 0.2422,
+                "obs": 0.1563,
+                "count": 32
+              },
+              {
+                "pred": 0.3447,
+                "obs": 0.1154,
+                "count": 26
+              },
+              {
+                "pred": 0.4544,
+                "obs": 0.1935,
+                "count": 31
+              },
+              {
+                "pred": 0.5493,
+                "obs": 0.1765,
+                "count": 17
+              },
+              {
+                "pred": 0.6533,
+                "obs": 0.4211,
+                "count": 19
+              },
+              {
+                "pred": 0.7594,
+                "obs": 0.5833,
+                "count": 24
+              },
+              {
+                "pred": 0.86,
+                "obs": 0.68,
+                "count": 25
+              },
+              {
+                "pred": 0.9732,
+                "obs": 0.8553,
+                "count": 76
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9907,
+            "prAuc": 0.8947,
+            "brier": 0.0264,
+            "brierSkill": 0.6524,
+            "logLoss": 0.0934,
+            "f1": 0.7622,
+            "precision": 0.6288,
+            "recall": 0.9673,
+            "expectedSum": 361.1,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.0015,
+                "obs": 0,
+                "count": 2788
+              },
+              {
+                "pred": 0.1468,
+                "obs": 0.0635,
+                "count": 63
+              },
+              {
+                "pred": 0.2441,
+                "obs": 0.1064,
+                "count": 47
+              },
+              {
+                "pred": 0.3479,
+                "obs": 0.1143,
+                "count": 35
+              },
+              {
+                "pred": 0.4504,
+                "obs": 0.1667,
+                "count": 30
+              },
+              {
+                "pred": 0.5585,
+                "obs": 0.3871,
+                "count": 31
+              },
+              {
+                "pred": 0.6509,
+                "obs": 0.439,
+                "count": 41
+              },
+              {
+                "pred": 0.7649,
+                "obs": 0.5556,
+                "count": 36
+              },
+              {
+                "pred": 0.8616,
+                "obs": 0.5091,
+                "count": 55
+              },
+              {
+                "pred": 0.9826,
+                "obs": 0.9179,
+                "count": 195
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9808,
+            "prAuc": 0.847,
+            "brier": 0.0288,
+            "brierSkill": 0.6317,
+            "logLoss": 0.0991,
+            "f1": 0.7518,
+            "precision": 0.6458,
+            "recall": 0.8996,
+            "expectedSum": 256.4,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0018,
+                "obs": 0.0018,
+                "count": 2251
+              },
+              {
+                "pred": 0.1317,
+                "obs": 0.1077,
+                "count": 65
+              },
+              {
+                "pred": 0.2571,
+                "obs": 0.2727,
+                "count": 44
+              },
+              {
+                "pred": 0.3517,
+                "obs": 0.3333,
+                "count": 36
+              },
+              {
+                "pred": 0.4507,
+                "obs": 0.3529,
+                "count": 34
+              },
+              {
+                "pred": 0.5538,
+                "obs": 0.4444,
+                "count": 36
+              },
+              {
+                "pred": 0.6567,
+                "obs": 0.5,
+                "count": 28
+              },
+              {
+                "pred": 0.7597,
+                "obs": 0.65,
+                "count": 40
+              },
+              {
+                "pred": 0.8617,
+                "obs": 0.72,
+                "count": 50
+              },
+              {
+                "pred": 0.9747,
+                "obs": 0.9474,
+                "count": 95
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.9794,
+            "prAuc": 0.883,
+            "brier": 0.0493,
+            "brierSkill": 0.6234,
+            "logLoss": 0.1699,
+            "f1": 0.7686,
+            "precision": 0.6371,
+            "recall": 0.9687,
+            "expectedSum": 531,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0035,
+                "obs": 0.001,
+                "count": 1912
+              },
+              {
+                "pred": 0.1388,
+                "obs": 0.058,
+                "count": 69
+              },
+              {
+                "pred": 0.2472,
+                "obs": 0.1045,
+                "count": 67
+              },
+              {
+                "pred": 0.3587,
+                "obs": 0.1731,
+                "count": 52
+              },
+              {
+                "pred": 0.4581,
+                "obs": 0.25,
+                "count": 48
+              },
+              {
+                "pred": 0.5525,
+                "obs": 0.38,
+                "count": 50
+              },
+              {
+                "pred": 0.662,
+                "obs": 0.4,
+                "count": 50
+              },
+              {
+                "pred": 0.7613,
+                "obs": 0.56,
+                "count": 75
+              },
+              {
+                "pred": 0.8586,
+                "obs": 0.6494,
+                "count": 77
+              },
+              {
+                "pred": 0.9806,
+                "obs": 0.8961,
+                "count": 279
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.9654,
+            "prAuc": 0.7834,
+            "brier": 0.0494,
+            "brierSkill": 0.5436,
+            "logLoss": 0.181,
+            "f1": 0.7183,
+            "precision": 0.5965,
+            "recall": 0.9027,
+            "expectedSum": 271.1,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0036,
+                "obs": 0.0044,
+                "count": 1367
+              },
+              {
+                "pred": 0.1421,
+                "obs": 0.0923,
+                "count": 65
+              },
+              {
+                "pred": 0.2446,
+                "obs": 0.1786,
+                "count": 56
+              },
+              {
+                "pred": 0.3599,
+                "obs": 0.3077,
+                "count": 39
+              },
+              {
+                "pred": 0.4485,
+                "obs": 0.2857,
+                "count": 42
+              },
+              {
+                "pred": 0.5539,
+                "obs": 0.5111,
+                "count": 45
+              },
+              {
+                "pred": 0.6645,
+                "obs": 0.4474,
+                "count": 38
+              },
+              {
+                "pred": 0.7652,
+                "obs": 0.6757,
+                "count": 37
+              },
+              {
+                "pred": 0.8518,
+                "obs": 0.6585,
+                "count": 41
+              },
+              {
+                "pred": 0.9696,
+                "obs": 0.88,
+                "count": 100
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.9633,
+            "prAuc": 0.8529,
+            "brier": 0.0769,
+            "brierSkill": 0.5666,
+            "logLoss": 0.3037,
+            "f1": 0.7569,
+            "precision": 0.619,
+            "recall": 0.9739,
+            "expectedSum": 550.3,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.005,
+                "obs": 0.0019,
+                "count": 1052
+              },
+              {
+                "pred": 0.1384,
+                "obs": 0.0303,
+                "count": 66
+              },
+              {
+                "pred": 0.2461,
+                "obs": 0.1458,
+                "count": 48
+              },
+              {
+                "pred": 0.3505,
+                "obs": 0.1569,
+                "count": 51
+              },
+              {
+                "pred": 0.4545,
+                "obs": 0.1915,
+                "count": 47
+              },
+              {
+                "pred": 0.5554,
+                "obs": 0.2264,
+                "count": 53
+              },
+              {
+                "pred": 0.6568,
+                "obs": 0.4237,
+                "count": 59
+              },
+              {
+                "pred": 0.7607,
+                "obs": 0.5844,
+                "count": 77
+              },
+              {
+                "pred": 0.8592,
+                "obs": 0.7126,
+                "count": 87
+              },
+              {
+                "pred": 0.9771,
+                "obs": 0.8621,
+                "count": 290
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.9434,
+            "prAuc": 0.8149,
+            "brier": 0.0828,
+            "brierSkill": 0.5578,
+            "logLoss": 0.3092,
+            "f1": 0.7849,
+            "precision": 0.693,
+            "recall": 0.905,
+            "expectedSum": 250.5,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0067,
+                "obs": 0.0123,
+                "count": 570
+              },
+              {
+                "pred": 0.1422,
+                "obs": 0.125,
+                "count": 40
+              },
+              {
+                "pred": 0.2577,
+                "obs": 0.25,
+                "count": 44
+              },
+              {
+                "pred": 0.3489,
+                "obs": 0.4118,
+                "count": 34
+              },
+              {
+                "pred": 0.459,
+                "obs": 0.5313,
+                "count": 32
+              },
+              {
+                "pred": 0.5516,
+                "obs": 0.65,
+                "count": 40
+              },
+              {
+                "pred": 0.6611,
+                "obs": 0.5769,
+                "count": 26
+              },
+              {
+                "pred": 0.7579,
+                "obs": 0.6735,
+                "count": 49
+              },
+              {
+                "pred": 0.863,
+                "obs": 0.8043,
+                "count": 46
+              },
+              {
+                "pred": 0.9782,
+                "obs": 0.8652,
+                "count": 89
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.9474,
+            "prAuc": 0.9085,
+            "brier": 0.0896,
+            "brierSkill": 0.6326,
+            "logLoss": 0.3395,
+            "f1": 0.8534,
+            "precision": 0.7723,
+            "recall": 0.9535,
+            "expectedSum": 431.5,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0073,
+                "obs": 0.0105,
+                "count": 382
+              },
+              {
+                "pred": 0.1375,
+                "obs": 0.0889,
+                "count": 45
+              },
+              {
+                "pred": 0.2401,
+                "obs": 0.2895,
+                "count": 38
+              },
+              {
+                "pred": 0.3551,
+                "obs": 0.3529,
+                "count": 34
+              },
+              {
+                "pred": 0.4534,
+                "obs": 0.4545,
+                "count": 33
+              },
+              {
+                "pred": 0.5625,
+                "obs": 0.4688,
+                "count": 32
+              },
+              {
+                "pred": 0.6603,
+                "obs": 0.5588,
+                "count": 34
+              },
+              {
+                "pred": 0.7518,
+                "obs": 0.8537,
+                "count": 41
+              },
+              {
+                "pred": 0.855,
+                "obs": 0.75,
+                "count": 72
+              },
+              {
+                "pred": 0.9791,
+                "obs": 0.9266,
+                "count": 259
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Current assimilation + LOCO logit recalibration",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.9296,
+        "prAuc": 0.4491,
+        "brier": 0.0471,
+        "brierSkill": 0.2914,
+        "logLoss": 0.1499,
+        "f1": 0.505,
+        "precision": 0.4288,
+        "recall": 0.6143,
+        "expectedSum": 901.2,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0066,
+            "obs": 0.0068,
+            "count": 9782
+          },
+          {
+            "pred": 0.1487,
+            "obs": 0.1196,
+            "count": 744
+          },
+          {
+            "pred": 0.2484,
+            "obs": 0.268,
+            "count": 709
+          },
+          {
+            "pred": 0.3499,
+            "obs": 0.3684,
+            "count": 551
+          },
+          {
+            "pred": 0.4485,
+            "obs": 0.44,
+            "count": 475
+          },
+          {
+            "pred": 0.5372,
+            "obs": 0.5166,
+            "count": 211
+          },
+          {
+            "pred": 0.6357,
+            "obs": 0.6522,
+            "count": 46
+          },
+          {
+            "pred": 0.7022,
+            "obs": 0,
+            "count": 2
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9306,
+        "prAuc": 0.6234,
+        "brier": 0.0686,
+        "brierSkill": 0.4133,
+        "logLoss": 0.2139,
+        "f1": 0.652,
+        "precision": 0.5323,
+        "recall": 0.8411,
+        "expectedSum": 1700.8,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0069,
+            "obs": 0.0082,
+            "count": 8642
+          },
+          {
+            "pred": 0.146,
+            "obs": 0.1185,
+            "count": 650
+          },
+          {
+            "pred": 0.25,
+            "obs": 0.2188,
+            "count": 553
+          },
+          {
+            "pred": 0.35,
+            "obs": 0.358,
+            "count": 609
+          },
+          {
+            "pred": 0.4495,
+            "obs": 0.4832,
+            "count": 625
+          },
+          {
+            "pred": 0.5498,
+            "obs": 0.527,
+            "count": 592
+          },
+          {
+            "pred": 0.6464,
+            "obs": 0.6745,
+            "count": 510
+          },
+          {
+            "pred": 0.7407,
+            "obs": 0.7181,
+            "count": 259
+          },
+          {
+            "pred": 0.8391,
+            "obs": 0.7692,
+            "count": 78
+          },
+          {
+            "pred": 0.9042,
+            "obs": 1,
+            "count": 2
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9906,
+            "prAuc": 0.6213,
+            "brier": 0.012,
+            "brierSkill": 0.3755,
+            "logLoss": 0.0402,
+            "f1": 0.6058,
+            "precision": 0.4667,
+            "recall": 0.863,
+            "expectedSum": 98.2,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0028,
+                "obs": 0,
+                "count": 3406
+              },
+              {
+                "pred": 0.1475,
+                "obs": 0.0104,
+                "count": 96
+              },
+              {
+                "pred": 0.2467,
+                "obs": 0.1084,
+                "count": 83
+              },
+              {
+                "pred": 0.3475,
+                "obs": 0.358,
+                "count": 81
+              },
+              {
+                "pred": 0.4543,
+                "obs": 0.6,
+                "count": 40
+              },
+              {
+                "pred": 0.5424,
+                "obs": 0.7143,
+                "count": 14
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9904,
+            "prAuc": 0.8043,
+            "brier": 0.0196,
+            "brierSkill": 0.5552,
+            "logLoss": 0.064,
+            "f1": 0.6914,
+            "precision": 0.535,
+            "recall": 0.9767,
+            "expectedSum": 197.3,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0036,
+                "obs": 0,
+                "count": 3250
+              },
+              {
+                "pred": 0.1455,
+                "obs": 0.022,
+                "count": 91
+              },
+              {
+                "pred": 0.2473,
+                "obs": 0.0308,
+                "count": 65
+              },
+              {
+                "pred": 0.3553,
+                "obs": 0.2152,
+                "count": 79
+              },
+              {
+                "pred": 0.4467,
+                "obs": 0.4111,
+                "count": 90
+              },
+              {
+                "pred": 0.5512,
+                "obs": 0.6849,
+                "count": 73
+              },
+              {
+                "pred": 0.6389,
+                "obs": 0.8824,
+                "count": 51
+              },
+              {
+                "pred": 0.7249,
+                "obs": 0.9048,
+                "count": 21
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.9726,
+            "prAuc": 0.5256,
+            "brier": 0.0248,
+            "brierSkill": 0.325,
+            "logLoss": 0.0805,
+            "f1": 0.545,
+            "precision": 0.4167,
+            "recall": 0.7874,
+            "expectedSum": 168.3,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0055,
+                "obs": 0.0004,
+                "count": 2807
+              },
+              {
+                "pred": 0.1507,
+                "obs": 0.0516,
+                "count": 155
+              },
+              {
+                "pred": 0.2499,
+                "obs": 0.1513,
+                "count": 119
+              },
+              {
+                "pred": 0.3486,
+                "obs": 0.3097,
+                "count": 113
+              },
+              {
+                "pred": 0.4524,
+                "obs": 0.5056,
+                "count": 89
+              },
+              {
+                "pred": 0.5296,
+                "obs": 0.5135,
+                "count": 37
+              },
+              {
+                "pred": 0.6225,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9721,
+            "prAuc": 0.7271,
+            "brier": 0.0396,
+            "brierSkill": 0.4786,
+            "logLoss": 0.1252,
+            "f1": 0.6557,
+            "precision": 0.5039,
+            "recall": 0.9382,
+            "expectedSum": 332.4,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.0057,
+                "obs": 0.0004,
+                "count": 2527
+              },
+              {
+                "pred": 0.148,
+                "obs": 0.0255,
+                "count": 157
+              },
+              {
+                "pred": 0.2487,
+                "obs": 0.096,
+                "count": 125
+              },
+              {
+                "pred": 0.3504,
+                "obs": 0.2813,
+                "count": 128
+              },
+              {
+                "pred": 0.4501,
+                "obs": 0.3714,
+                "count": 105
+              },
+              {
+                "pred": 0.5523,
+                "obs": 0.4922,
+                "count": 128
+              },
+              {
+                "pred": 0.6468,
+                "obs": 0.7565,
+                "count": 115
+              },
+              {
+                "pred": 0.7307,
+                "obs": 0.9143,
+                "count": 35
+              },
+              {
+                "pred": 0.8006,
+                "obs": 1,
+                "count": 1
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9165,
+            "prAuc": 0.5813,
+            "brier": 0.0514,
+            "brierSkill": 0.3426,
+            "logLoss": 0.1861,
+            "f1": 0.5726,
+            "precision": 0.5455,
+            "recall": 0.6026,
+            "expectedSum": 197.3,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.008,
+                "obs": 0.0173,
+                "count": 2085
+              },
+              {
+                "pred": 0.1489,
+                "obs": 0.1209,
+                "count": 182
+              },
+              {
+                "pred": 0.2473,
+                "obs": 0.2075,
+                "count": 159
+              },
+              {
+                "pred": 0.3512,
+                "obs": 0.2929,
+                "count": 99
+              },
+              {
+                "pred": 0.4501,
+                "obs": 0.5946,
+                "count": 74
+              },
+              {
+                "pred": 0.5422,
+                "obs": 0.8333,
+                "count": 54
+              },
+              {
+                "pred": 0.6403,
+                "obs": 0.8,
+                "count": 25
+              },
+              {
+                "pred": 0.7038,
+                "obs": 0,
+                "count": 1
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.8889,
+            "prAuc": 0.6215,
+            "brier": 0.0876,
+            "brierSkill": 0.3308,
+            "logLoss": 0.3075,
+            "f1": 0.5731,
+            "precision": 0.4858,
+            "recall": 0.6988,
+            "expectedSum": 409.1,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0091,
+                "obs": 0.033,
+                "count": 1790
+              },
+              {
+                "pred": 0.1455,
+                "obs": 0.1824,
+                "count": 170
+              },
+              {
+                "pred": 0.2526,
+                "obs": 0.2869,
+                "count": 122
+              },
+              {
+                "pred": 0.3529,
+                "obs": 0.2768,
+                "count": 112
+              },
+              {
+                "pred": 0.4516,
+                "obs": 0.3037,
+                "count": 135
+              },
+              {
+                "pred": 0.5504,
+                "obs": 0.3545,
+                "count": 110
+              },
+              {
+                "pred": 0.6454,
+                "obs": 0.6598,
+                "count": 97
+              },
+              {
+                "pred": 0.7508,
+                "obs": 0.7895,
+                "count": 76
+              },
+              {
+                "pred": 0.8411,
+                "obs": 0.8154,
+                "count": 65
+              },
+              {
+                "pred": 0.9042,
+                "obs": 1,
+                "count": 2
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.8245,
+            "prAuc": 0.3027,
+            "brier": 0.0975,
+            "brierSkill": 0.0993,
+            "logLoss": 0.2901,
+            "f1": 0.3872,
+            "precision": 0.2953,
+            "recall": 0.5619,
+            "expectedSum": 274.4,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0113,
+                "obs": 0.0125,
+                "count": 1042
+              },
+              {
+                "pred": 0.1465,
+                "obs": 0.1617,
+                "count": 167
+              },
+              {
+                "pred": 0.2513,
+                "obs": 0.3089,
+                "count": 191
+              },
+              {
+                "pred": 0.3512,
+                "obs": 0.3605,
+                "count": 147
+              },
+              {
+                "pred": 0.4472,
+                "obs": 0.2241,
+                "count": 174
+              },
+              {
+                "pred": 0.5388,
+                "obs": 0.2955,
+                "count": 88
+              },
+              {
+                "pred": 0.6306,
+                "obs": 0.45,
+                "count": 20
+              },
+              {
+                "pred": 0.7005,
+                "obs": 0,
+                "count": 1
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.836,
+            "prAuc": 0.4995,
+            "brier": 0.1367,
+            "brierSkill": 0.2295,
+            "logLoss": 0.3909,
+            "f1": 0.6151,
+            "precision": 0.4738,
+            "recall": 0.8768,
+            "expectedSum": 486,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0126,
+                "obs": 0.0064,
+                "count": 787
+              },
+              {
+                "pred": 0.1408,
+                "obs": 0.1473,
+                "count": 129
+              },
+              {
+                "pred": 0.2491,
+                "obs": 0.2105,
+                "count": 133
+              },
+              {
+                "pred": 0.3469,
+                "obs": 0.3893,
+                "count": 149
+              },
+              {
+                "pred": 0.4494,
+                "obs": 0.4938,
+                "count": 162
+              },
+              {
+                "pred": 0.5491,
+                "obs": 0.4393,
+                "count": 173
+              },
+              {
+                "pred": 0.6509,
+                "obs": 0.5085,
+                "count": 177
+              },
+              {
+                "pred": 0.7424,
+                "obs": 0.5556,
+                "count": 108
+              },
+              {
+                "pred": 0.8316,
+                "obs": 0.5,
+                "count": 12
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.8288,
+            "prAuc": 0.5206,
+            "brier": 0.1514,
+            "brierSkill": 0.1915,
+            "logLoss": 0.444,
+            "f1": 0.5245,
+            "precision": 0.5419,
+            "recall": 0.5083,
+            "expectedSum": 163.1,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0253,
+                "obs": 0.0385,
+                "count": 442
+              },
+              {
+                "pred": 0.1494,
+                "obs": 0.2153,
+                "count": 144
+              },
+              {
+                "pred": 0.2457,
+                "obs": 0.4522,
+                "count": 157
+              },
+              {
+                "pred": 0.3499,
+                "obs": 0.5135,
+                "count": 111
+              },
+              {
+                "pred": 0.4439,
+                "obs": 0.5816,
+                "count": 98
+              },
+              {
+                "pred": 0.5253,
+                "obs": 0.5,
+                "count": 18
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.869,
+            "prAuc": 0.765,
+            "brier": 0.1745,
+            "brierSkill": 0.2844,
+            "logLoss": 0.4991,
+            "f1": 0.7682,
+            "precision": 0.7176,
+            "recall": 0.8264,
+            "expectedSum": 276.1,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0243,
+                "obs": 0.0208,
+                "count": 288
+              },
+              {
+                "pred": 0.1507,
+                "obs": 0.2039,
+                "count": 103
+              },
+              {
+                "pred": 0.2514,
+                "obs": 0.4074,
+                "count": 108
+              },
+              {
+                "pred": 0.3477,
+                "obs": 0.539,
+                "count": 141
+              },
+              {
+                "pred": 0.4491,
+                "obs": 0.7895,
+                "count": 133
+              },
+              {
+                "pred": 0.5462,
+                "obs": 0.7778,
+                "count": 108
+              },
+              {
+                "pred": 0.6411,
+                "obs": 0.8286,
+                "count": 70
+              },
+              {
+                "pred": 0.7261,
+                "obs": 0.7895,
+                "count": 19
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Oracle-obs bound (real sensor mask, oracle wind)",
+      "new3": {
+        "n": 12520,
+        "baseRate": 0.0716,
+        "rocAuc": 0.944,
+        "prAuc": 0.5522,
+        "brier": 0.0448,
+        "brierSkill": 0.326,
+        "logLoss": 0.1442,
+        "f1": 0.4981,
+        "precision": 0.585,
+        "recall": 0.4337,
+        "expectedSum": 686.8,
+        "observedSum": 897,
+        "reliabilityBins": [
+          {
+            "pred": 0.0077,
+            "obs": 0.0115,
+            "count": 10314
+          },
+          {
+            "pred": 0.1387,
+            "obs": 0.2101,
+            "count": 966
+          },
+          {
+            "pred": 0.2443,
+            "obs": 0.3235,
+            "count": 575
+          },
+          {
+            "pred": 0.3518,
+            "obs": 0.4542,
+            "count": 273
+          },
+          {
+            "pred": 0.4481,
+            "obs": 0.6452,
+            "count": 155
+          },
+          {
+            "pred": 0.5565,
+            "obs": 0.6667,
+            "count": 75
+          },
+          {
+            "pred": 0.6555,
+            "obs": 0.5263,
+            "count": 57
+          },
+          {
+            "pred": 0.7518,
+            "obs": 0.7317,
+            "count": 41
+          },
+          {
+            "pred": 0.8525,
+            "obs": 0.8286,
+            "count": 35
+          },
+          {
+            "pred": 0.956,
+            "obs": 0.8966,
+            "count": 29
+          }
+        ]
+      },
+      "new6": {
+        "n": 12520,
+        "baseRate": 0.1352,
+        "rocAuc": 0.9513,
+        "prAuc": 0.7295,
+        "brier": 0.0619,
+        "brierSkill": 0.4706,
+        "logLoss": 0.1889,
+        "f1": 0.6715,
+        "precision": 0.6346,
+        "recall": 0.7129,
+        "expectedSum": 1418.6,
+        "observedSum": 1693,
+        "reliabilityBins": [
+          {
+            "pred": 0.0071,
+            "obs": 0.0069,
+            "count": 9015
+          },
+          {
+            "pred": 0.1413,
+            "obs": 0.188,
+            "count": 851
+          },
+          {
+            "pred": 0.2481,
+            "obs": 0.3511,
+            "count": 752
+          },
+          {
+            "pred": 0.3542,
+            "obs": 0.4431,
+            "count": 492
+          },
+          {
+            "pred": 0.4532,
+            "obs": 0.5659,
+            "count": 417
+          },
+          {
+            "pred": 0.555,
+            "obs": 0.632,
+            "count": 375
+          },
+          {
+            "pred": 0.653,
+            "obs": 0.7737,
+            "count": 243
+          },
+          {
+            "pred": 0.7513,
+            "obs": 0.7987,
+            "count": 154
+          },
+          {
+            "pred": 0.8533,
+            "obs": 0.8812,
+            "count": 101
+          },
+          {
+            "pred": 0.9649,
+            "obs": 0.9667,
+            "count": 120
+          }
+        ]
+      },
+      "perCutoff": {
+        "18": {
+          "new3": {
+            "n": 3720,
+            "baseRate": 0.0196,
+            "rocAuc": 0.9905,
+            "prAuc": 0.5728,
+            "brier": 0.0114,
+            "brierSkill": 0.4067,
+            "logLoss": 0.0351,
+            "f1": 0.5616,
+            "precision": 0.5616,
+            "recall": 0.5616,
+            "expectedSum": 70.1,
+            "observedSum": 73,
+            "reliabilityBins": [
+              {
+                "pred": 0.0025,
+                "obs": 0.0003,
+                "count": 3520
+              },
+              {
+                "pred": 0.1397,
+                "obs": 0.1392,
+                "count": 79
+              },
+              {
+                "pred": 0.2482,
+                "obs": 0.4167,
+                "count": 48
+              },
+              {
+                "pred": 0.3538,
+                "obs": 0.3913,
+                "count": 23
+              },
+              {
+                "pred": 0.4562,
+                "obs": 0.6875,
+                "count": 16
+              },
+              {
+                "pred": 0.5455,
+                "obs": 0.9091,
+                "count": 11
+              },
+              {
+                "pred": 0.649,
+                "obs": 0.25,
+                "count": 12
+              },
+              {
+                "pred": 0.7417,
+                "obs": 1,
+                "count": 3
+              },
+              {
+                "pred": 0.8417,
+                "obs": 0.6667,
+                "count": 6
+              },
+              {
+                "pred": 0.9187,
+                "obs": 0.5,
+                "count": 2
+              }
+            ]
+          },
+          "new6": {
+            "n": 3720,
+            "baseRate": 0.0462,
+            "rocAuc": 0.9931,
+            "prAuc": 0.8664,
+            "brier": 0.0155,
+            "brierSkill": 0.6483,
+            "logLoss": 0.0493,
+            "f1": 0.7896,
+            "precision": 0.7136,
+            "recall": 0.8837,
+            "expectedSum": 156.9,
+            "observedSum": 172,
+            "reliabilityBins": [
+              {
+                "pred": 0.0024,
+                "obs": 0.0003,
+                "count": 3358
+              },
+              {
+                "pred": 0.1395,
+                "obs": 0.069,
+                "count": 87
+              },
+              {
+                "pred": 0.2415,
+                "obs": 0.2097,
+                "count": 62
+              },
+              {
+                "pred": 0.3509,
+                "obs": 0.4545,
+                "count": 55
+              },
+              {
+                "pred": 0.4537,
+                "obs": 0.6216,
+                "count": 37
+              },
+              {
+                "pred": 0.5595,
+                "obs": 0.7143,
+                "count": 42
+              },
+              {
+                "pred": 0.6587,
+                "obs": 0.9565,
+                "count": 23
+              },
+              {
+                "pred": 0.7589,
+                "obs": 0.8571,
+                "count": 28
+              },
+              {
+                "pred": 0.8275,
+                "obs": 1,
+                "count": 10
+              },
+              {
+                "pred": 0.9667,
+                "obs": 1,
+                "count": 18
+              }
+            ]
+          }
+        },
+        "30": {
+          "new3": {
+            "n": 3321,
+            "baseRate": 0.0382,
+            "rocAuc": 0.973,
+            "prAuc": 0.5982,
+            "brier": 0.0224,
+            "brierSkill": 0.3903,
+            "logLoss": 0.0728,
+            "f1": 0.5515,
+            "precision": 0.5172,
+            "recall": 0.5906,
+            "expectedSum": 131.4,
+            "observedSum": 127,
+            "reliabilityBins": [
+              {
+                "pred": 0.0048,
+                "obs": 0.0031,
+                "count": 2930
+              },
+              {
+                "pred": 0.1419,
+                "obs": 0.1458,
+                "count": 144
+              },
+              {
+                "pred": 0.2431,
+                "obs": 0.2157,
+                "count": 102
+              },
+              {
+                "pred": 0.3521,
+                "obs": 0.3438,
+                "count": 64
+              },
+              {
+                "pred": 0.4429,
+                "obs": 0.6286,
+                "count": 35
+              },
+              {
+                "pred": 0.5625,
+                "obs": 0.3,
+                "count": 10
+              },
+              {
+                "pred": 0.6591,
+                "obs": 0.6364,
+                "count": 11
+              },
+              {
+                "pred": 0.7625,
+                "obs": 0.7778,
+                "count": 9
+              },
+              {
+                "pred": 0.8537,
+                "obs": 0.9,
+                "count": 10
+              },
+              {
+                "pred": 0.9771,
+                "obs": 0.8333,
+                "count": 6
+              }
+            ]
+          },
+          "new6": {
+            "n": 3321,
+            "baseRate": 0.0828,
+            "rocAuc": 0.9741,
+            "prAuc": 0.7494,
+            "brier": 0.0355,
+            "brierSkill": 0.5326,
+            "logLoss": 0.1094,
+            "f1": 0.7026,
+            "precision": 0.6096,
+            "recall": 0.8291,
+            "expectedSum": 279.9,
+            "observedSum": 275,
+            "reliabilityBins": [
+              {
+                "pred": 0.0055,
+                "obs": 0.0022,
+                "count": 2690
+              },
+              {
+                "pred": 0.1383,
+                "obs": 0.1081,
+                "count": 148
+              },
+              {
+                "pred": 0.2522,
+                "obs": 0.2294,
+                "count": 109
+              },
+              {
+                "pred": 0.3532,
+                "obs": 0.3514,
+                "count": 74
+              },
+              {
+                "pred": 0.4525,
+                "obs": 0.5789,
+                "count": 76
+              },
+              {
+                "pred": 0.5612,
+                "obs": 0.55,
+                "count": 80
+              },
+              {
+                "pred": 0.658,
+                "obs": 0.7455,
+                "count": 55
+              },
+              {
+                "pred": 0.7493,
+                "obs": 0.6579,
+                "count": 38
+              },
+              {
+                "pred": 0.8554,
+                "obs": 0.8571,
+                "count": 21
+              },
+              {
+                "pred": 0.9729,
+                "obs": 1,
+                "count": 30
+              }
+            ]
+          }
+        },
+        "42": {
+          "new3": {
+            "n": 2679,
+            "baseRate": 0.0855,
+            "rocAuc": 0.9423,
+            "prAuc": 0.6506,
+            "brier": 0.0485,
+            "brierSkill": 0.3797,
+            "logLoss": 0.1667,
+            "f1": 0.6005,
+            "precision": 0.7195,
+            "recall": 0.5153,
+            "expectedSum": 172.7,
+            "observedSum": 229,
+            "reliabilityBins": [
+              {
+                "pred": 0.0098,
+                "obs": 0.0145,
+                "count": 2133
+              },
+              {
+                "pred": 0.1332,
+                "obs": 0.1101,
+                "count": 227
+              },
+              {
+                "pred": 0.2447,
+                "obs": 0.3548,
+                "count": 155
+              },
+              {
+                "pred": 0.3502,
+                "obs": 0.6197,
+                "count": 71
+              },
+              {
+                "pred": 0.4492,
+                "obs": 0.8065,
+                "count": 31
+              },
+              {
+                "pred": 0.5625,
+                "obs": 0.875,
+                "count": 16
+              },
+              {
+                "pred": 0.6523,
+                "obs": 0.6875,
+                "count": 16
+              },
+              {
+                "pred": 0.7531,
+                "obs": 0.6667,
+                "count": 12
+              },
+              {
+                "pred": 0.8547,
+                "obs": 0.875,
+                "count": 8
+              },
+              {
+                "pred": 0.95,
+                "obs": 0.9,
+                "count": 10
+              }
+            ]
+          },
+          "new6": {
+            "n": 2679,
+            "baseRate": 0.1549,
+            "rocAuc": 0.9455,
+            "prAuc": 0.7674,
+            "brier": 0.0665,
+            "brierSkill": 0.492,
+            "logLoss": 0.2196,
+            "f1": 0.6986,
+            "precision": 0.6488,
+            "recall": 0.7566,
+            "expectedSum": 369.5,
+            "observedSum": 415,
+            "reliabilityBins": [
+              {
+                "pred": 0.0095,
+                "obs": 0.0091,
+                "count": 1756
+              },
+              {
+                "pred": 0.1435,
+                "obs": 0.1228,
+                "count": 228
+              },
+              {
+                "pred": 0.2491,
+                "obs": 0.2701,
+                "count": 211
+              },
+              {
+                "pred": 0.3545,
+                "obs": 0.376,
+                "count": 125
+              },
+              {
+                "pred": 0.4531,
+                "obs": 0.5536,
+                "count": 112
+              },
+              {
+                "pred": 0.5523,
+                "obs": 0.734,
+                "count": 94
+              },
+              {
+                "pred": 0.6456,
+                "obs": 0.8596,
+                "count": 57
+              },
+              {
+                "pred": 0.7515,
+                "obs": 0.84,
+                "count": 25
+              },
+              {
+                "pred": 0.8597,
+                "obs": 0.9355,
+                "count": 31
+              },
+              {
+                "pred": 0.96,
+                "obs": 0.925,
+                "count": 40
+              }
+            ]
+          }
+        },
+        "54": {
+          "new3": {
+            "n": 1830,
+            "baseRate": 0.1235,
+            "rocAuc": 0.8765,
+            "prAuc": 0.4926,
+            "brier": 0.0819,
+            "brierSkill": 0.2434,
+            "logLoss": 0.2547,
+            "f1": 0.4482,
+            "precision": 0.4921,
+            "recall": 0.4115,
+            "expectedSum": 197.7,
+            "observedSum": 226,
+            "reliabilityBins": [
+              {
+                "pred": 0.0167,
+                "obs": 0.0181,
+                "count": 1158
+              },
+              {
+                "pred": 0.1403,
+                "obs": 0.2226,
+                "count": 310
+              },
+              {
+                "pred": 0.2439,
+                "obs": 0.2486,
+                "count": 173
+              },
+              {
+                "pred": 0.354,
+                "obs": 0.358,
+                "count": 81
+              },
+              {
+                "pred": 0.4468,
+                "obs": 0.5116,
+                "count": 43
+              },
+              {
+                "pred": 0.5562,
+                "obs": 0.5417,
+                "count": 24
+              },
+              {
+                "pred": 0.6658,
+                "obs": 0.4667,
+                "count": 15
+              },
+              {
+                "pred": 0.7452,
+                "obs": 0.7692,
+                "count": 13
+              },
+              {
+                "pred": 0.8625,
+                "obs": 0.8333,
+                "count": 6
+              },
+              {
+                "pred": 0.95,
+                "obs": 1,
+                "count": 7
+              }
+            ]
+          },
+          "new6": {
+            "n": 1830,
+            "baseRate": 0.2306,
+            "rocAuc": 0.8705,
+            "prAuc": 0.6469,
+            "brier": 0.1203,
+            "brierSkill": 0.322,
+            "logLoss": 0.3558,
+            "f1": 0.6029,
+            "precision": 0.5327,
+            "recall": 0.6943,
+            "expectedSum": 393.4,
+            "observedSum": 422,
+            "reliabilityBins": [
+              {
+                "pred": 0.0178,
+                "obs": 0.0152,
+                "count": 853
+              },
+              {
+                "pred": 0.1404,
+                "obs": 0.1963,
+                "count": 219
+              },
+              {
+                "pred": 0.2478,
+                "obs": 0.351,
+                "count": 208
+              },
+              {
+                "pred": 0.3531,
+                "obs": 0.3741,
+                "count": 147
+              },
+              {
+                "pred": 0.4539,
+                "obs": 0.4803,
+                "count": 127
+              },
+              {
+                "pred": 0.5533,
+                "obs": 0.4952,
+                "count": 105
+              },
+              {
+                "pred": 0.6526,
+                "obs": 0.5753,
+                "count": 73
+              },
+              {
+                "pred": 0.747,
+                "obs": 0.8,
+                "count": 50
+              },
+              {
+                "pred": 0.8553,
+                "obs": 0.8462,
+                "count": 26
+              },
+              {
+                "pred": 0.9574,
+                "obs": 0.9545,
+                "count": 22
+              }
+            ]
+          }
+        },
+        "66": {
+          "new3": {
+            "n": 970,
+            "baseRate": 0.2495,
+            "rocAuc": 0.8139,
+            "prAuc": 0.5602,
+            "brier": 0.1695,
+            "brierSkill": 0.0948,
+            "logLoss": 0.5364,
+            "f1": 0.369,
+            "precision": 0.6596,
+            "recall": 0.2562,
+            "expectedSum": 114.9,
+            "observedSum": 242,
+            "reliabilityBins": [
+              {
+                "pred": 0.0286,
+                "obs": 0.0995,
+                "count": 573
+              },
+              {
+                "pred": 0.1397,
+                "obs": 0.3738,
+                "count": 206
+              },
+              {
+                "pred": 0.2437,
+                "obs": 0.4742,
+                "count": 97
+              },
+              {
+                "pred": 0.3478,
+                "obs": 0.5882,
+                "count": 34
+              },
+              {
+                "pred": 0.4504,
+                "obs": 0.6667,
+                "count": 30
+              },
+              {
+                "pred": 0.5545,
+                "obs": 0.7143,
+                "count": 14
+              },
+              {
+                "pred": 0.6333,
+                "obs": 0.6667,
+                "count": 3
+              },
+              {
+                "pred": 0.7531,
+                "obs": 0.5,
+                "count": 4
+              },
+              {
+                "pred": 0.8475,
+                "obs": 0.8,
+                "count": 5
+              },
+              {
+                "pred": 0.9687,
+                "obs": 1,
+                "count": 4
+              }
+            ]
+          },
+          "new6": {
+            "n": 970,
+            "baseRate": 0.4216,
+            "rocAuc": 0.8567,
+            "prAuc": 0.7861,
+            "brier": 0.2068,
+            "brierSkill": 0.1519,
+            "logLoss": 0.5963,
+            "f1": 0.6377,
+            "precision": 0.7829,
+            "recall": 0.5379,
+            "expectedSum": 218.9,
+            "observedSum": 409,
+            "reliabilityBins": [
+              {
+                "pred": 0.0261,
+                "obs": 0.0726,
+                "count": 358
+              },
+              {
+                "pred": 0.1433,
+                "obs": 0.3964,
+                "count": 169
+              },
+              {
+                "pred": 0.2471,
+                "obs": 0.5926,
+                "count": 162
+              },
+              {
+                "pred": 0.3585,
+                "obs": 0.7143,
+                "count": 91
+              },
+              {
+                "pred": 0.4525,
+                "obs": 0.7077,
+                "count": 65
+              },
+              {
+                "pred": 0.5505,
+                "obs": 0.7778,
+                "count": 54
+              },
+              {
+                "pred": 0.6546,
+                "obs": 0.9714,
+                "count": 35
+              },
+              {
+                "pred": 0.7567,
+                "obs": 1,
+                "count": 13
+              },
+              {
+                "pred": 0.851,
+                "obs": 0.7692,
+                "count": 13
+              },
+              {
+                "pred": 0.9737,
+                "obs": 1,
+                "count": 10
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "recalibrationFolds": {
+    "18": {
+      "h3": {
+        "a": 0.6790133754531679,
+        "b": 0.3287947836696543
+      },
+      "h6": {
+        "a": 0.658768449919757,
+        "b": 0.40398445412489487
+      }
+    },
+    "30": {
+      "h3": {
+        "a": 0.6755472485869723,
+        "b": 0.34769470803242253
+      },
+      "h6": {
+        "a": 0.6536934469240469,
+        "b": 0.4325769767395672
+      }
+    },
+    "42": {
+      "h3": {
+        "a": 0.8162903733452447,
+        "b": 0.49163176628080496
+      },
+      "h6": {
+        "a": 0.9014050360147022,
+        "b": 0.6621809004172339
+      }
+    },
+    "54": {
+      "h3": {
+        "a": 0.810812580795395,
+        "b": 0.6195403734791168
+      },
+      "h6": {
+        "a": 0.7661628940910465,
+        "b": 0.5876448967252247
+      }
+    },
+    "66": {
+      "h3": {
+        "a": 0.7351306180280809,
+        "b": 0.2599440203284982
+      },
+      "h6": {
+        "a": 0.6914715683407852,
+        "b": 0.26565199339851525
+      }
+    }
+  },
+  "nearFrontByLandCover": {
+    "forest": {
+      "54": {
+        "n": 243,
+        "obsRate6": 0.712,
+        "predMean6": 0.309
+      },
+      "66": {
+        "n": 223,
+        "obsRate6": 0.758,
+        "predMean6": 0.297
+      }
+    },
+    "grass": {
+      "54": {
+        "n": 132,
+        "obsRate6": 0.72,
+        "predMean6": 0.309
+      },
+      "66": {
+        "n": 123,
+        "obsRate6": 0.732,
+        "predMean6": 0.32
+      }
+    },
+    "shrub": {
+      "54": {
+        "n": 116,
+        "obsRate6": 0.655,
+        "predMean6": 0.33
+      },
+      "66": {
+        "n": 135,
+        "obsRate6": 0.719,
+        "predMean6": 0.321
+      }
+    }
+  },
+  "distanceToFrontMix": {
+    "18": {
+      "d1": 0.424,
+      "d2": 0.308,
+      "d3p": 0.267,
+      "total": 172,
+      "missedP10": 0.017
+    },
+    "30": {
+      "d1": 0.465,
+      "d2": 0.298,
+      "d3p": 0.236,
+      "total": 275,
+      "missedP10": 0.047
+    },
+    "42": {
+      "d1": 0.484,
+      "d2": 0.313,
+      "d3p": 0.202,
+      "total": 415,
+      "missedP10": 0.224
+    },
+    "54": {
+      "d1": 0.528,
+      "d2": 0.287,
+      "d3p": 0.185,
+      "total": 422,
+      "missedP10": 0.095
+    },
+    "66": {
+      "d1": 0.594,
+      "d2": 0.276,
+      "d3p": 0.13,
+      "total": 409,
+      "missedP10": 0.083
+    }
+  },
+  "expectedVsObservedCounts": [
+    {
+      "cutoff": 18,
+      "expNew3": 50,
+      "obsNew3": 73,
+      "expNew6": 125,
+      "obsNew6": 172,
+      "fpOver03": 48
+    },
+    {
+      "cutoff": 30,
+      "expNew3": 87,
+      "obsNew3": 127,
+      "expNew6": 212,
+      "obsNew6": 275,
+      "fpOver03": 109
+    },
+    {
+      "cutoff": 42,
+      "expNew3": 114,
+      "obsNew3": 229,
+      "expNew6": 278,
+      "obsNew6": 415,
+      "fpOver03": 161
+    },
+    {
+      "cutoff": 54,
+      "expNew3": 147,
+      "obsNew3": 226,
+      "expNew6": 324,
+      "obsNew6": 422,
+      "fpOver03": 253
+    },
+    {
+      "cutoff": 66,
+      "expNew3": 100,
+      "obsNew3": 242,
+      "expNew6": 203,
+      "obsNew6": 409,
+      "fpOver03": 59
+    }
+  ]
+}

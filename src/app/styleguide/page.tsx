@@ -266,6 +266,7 @@ export default function StyleguidePage() {
                   <IconDot size={9} />
                   REAL DATA
                 </Badge>
+                <SyntheticMark source="benchmark" variant="pill" />
                 <SyntheticMark source="synthetic" variant="pill" />
               </div>
               <Legend

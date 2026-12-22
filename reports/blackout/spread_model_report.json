@@ -103,7 +103,7 @@
     "slope_deg": "atan((z_neighbour - z_source) / distance_m) in degrees; positive = uphill toward target",
     "wind_toward_target_ms": "speed_ms * cos(angle between wind_toward vector and neighbour vector); wind_toward = (wind_from_deg + 180) mod 360 in north-up data frame (sin, cos)"
   },
-  "source": "real",
+  "source": "benchmark",
   "stds": [
     0.274104,
     0.12832,

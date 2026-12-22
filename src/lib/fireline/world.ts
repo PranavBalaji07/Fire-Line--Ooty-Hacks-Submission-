@@ -1,9 +1,11 @@
 import { angDiff, CELL_M, DEFAULT_PHYSICS, DIRS, DIST, GRID, N, PhysicsParams } from "./config";
 import { mulberry32 } from "./rng";
 
+export type DataSourceKind = "real" | "benchmark" | "synthetic";
+
 export interface WorldMeta {
   schema_version: number;
-  source: "real" | "synthetic";
+  source: DataSourceKind;
   risk_source: "model" | "heuristic";
   grid: number;
   cell_m: number;
@@ -219,7 +221,7 @@ export function buildWorldFromContract(doc: WorldContractDoc, seed = 0): World {
   const m = doc.meta;
   if (!m || m.schema_version !== 1) throw new Error(`Unsupported schema_version: ${m?.schema_version}`);
   if (m.grid !== GRID) throw new Error(`Expected grid=${GRID}, got ${m.grid}`);
-  if (m.source !== "real" && m.source !== "synthetic") throw new Error(`Invalid meta.source: ${m.source}`);
+  if (m.source !== "real" && m.source !== "benchmark" && m.source !== "synthetic") throw new Error(`Invalid meta.source: ${m.source}`);
   if (m.risk_source !== "model" && m.risk_source !== "heuristic") throw new Error(`Invalid meta.risk_source: ${m.risk_source}`);
   if (!Array.isArray(doc.bases) || doc.bases.length < 1) throw new Error("world.bases must have at least one base");
 

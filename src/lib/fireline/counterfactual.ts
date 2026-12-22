@@ -3,7 +3,7 @@ import { ensembleForecast, type Forecast } from "./forecast";
 import { hash32 } from "./rng";
 import type { Simulator } from "./sim";
 import type { Ctx, Decision, Strategy } from "./strategies";
-import type { Unit } from "./units";
+import { validTarget, type Unit } from "./units";
 import type { Weather } from "./weather";
 
 export interface CFConfig {
@@ -29,7 +29,7 @@ export const DEFAULT_CF: CFConfig = {
   Kc: 8,
   Ke: 10,
   H: 8,
-  R: 6,
+  R: 3,
   lambdaCost: 0.25,
   stepCost: 0.8,
   capacityCost: 0.3,
@@ -222,10 +222,67 @@ export class CounterfactualDispatch implements Strategy {
     return Math.max(0, octile(u.y, u.x, y, x) - u.reach) / u.speed + 0.5 * u.remainingCooldown;
   }
 
+  private retarget(ctx: Ctx): Decision[] {
+    const { sim, units } = ctx;
+    const threat = this.priority;
+    if (!threat) return [];
+    const front: number[] = [];
+    let maxThreat = 0;
+    for (let i = 0; i < N; i++) {
+      if (sim.state[i] !== STATE.BURNING) continue;
+      const [y, x] = yx(i);
+      let isFront = false;
+      for (let k = 0; k < 8; k++) {
+        const yy = y + DIRS[k][0];
+        const xx = x + DIRS[k][1];
+        if (yy >= 0 && xx >= 0 && yy < GRID && xx < GRID && sim.state[yy * GRID + xx] === STATE.UNBURNED) {
+          isFront = true;
+          break;
+        }
+      }
+      if (!isFront) continue;
+      front.push(i);
+      if (threat[i] > maxThreat) maxThreat = threat[i];
+    }
+    if (!front.length) return [];
+    const invMax = maxThreat > 0 ? 8 / maxThreat : 0;
+    const claimed = new Set<number>();
+    for (const u of units) {
+      if (validTarget(u, sim) && u.target?.kind === "suppress") {
+        claimed.add(u.target.y * GRID + u.target.x);
+      }
+    }
+    const out: Decision[] = [];
+    for (const u of units) {
+      if (validTarget(u, sim)) continue;
+      let best = -1;
+      let bestScore = Infinity;
+      for (const c of front) {
+        if (claimed.has(c)) continue;
+        const score = this.travel(u, c) - threat[c] * invMax;
+        if (score < bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+      if (best < 0) continue;
+      claimed.add(best);
+      const [by, bx] = yx(best);
+      out.push({
+        unitId: u.id,
+        kind: "suppress",
+        y: by,
+        x: bx,
+        reason: `Unit ${u.id} -> (${by},${bx}): CF retarget (front cell, score=${bestScore.toFixed(2)})`,
+      });
+    }
+    return out;
+  }
+
   decide(ctx: Ctx): Decision[] {
     if (ctx.sim.burning === 0) return [];
     if (this.forecast && ctx.t - this.lastPlanT < this.cfg.R) {
-      return [];
+      return this.retarget(ctx);
     }
     const { sim, units, weather, seed, t, weatherHorizon } = ctx;
     const cfg = this.cfg;
@@ -268,7 +325,13 @@ export class CounterfactualDispatch implements Strategy {
     const evalCost = (u: Unit, c: number) => {
       const tr = this.travel(u, c);
       const arrivalStep = Math.min(hEff - 1, Math.round(tr));
-      const cost = tr * cfg.stepCost + cfg.capacityCost;
+      let cost = tr * cfg.stepCost + cfg.capacityCost;
+      if (validTarget(u, sim) && u.target) {
+        const [cy, cx] = yx(c);
+        if (cheb(u.target.y, u.target.x, cy, cx) <= 2) {
+          cost -= 3 * cfg.stepCost;
+        }
+      }
       return { tr, arrivalStep, cost };
     };
 

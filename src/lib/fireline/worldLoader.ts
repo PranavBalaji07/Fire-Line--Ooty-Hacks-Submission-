@@ -18,7 +18,7 @@ function resolveFromRoot(p: string): string {
 export interface WeatherSeriesEntry {
   id: string;
   description: string;
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   steps: Array<{ t: number; speed: number; dir: number; temp: number; rh: number; interpolated?: boolean }>;
 }
 
@@ -85,7 +85,7 @@ export function resolveWorld(scn: Scenario, worldPath = DEFAULT_WORLD_EXPORT): W
 }
 
 /** Resolve active data-source metadata without crashing if export is missing. */
-export function getActiveWorldMeta(worldPath = DEFAULT_WORLD_EXPORT): { source: "real" | "synthetic"; risk_source: "model" | "heuristic"; region: string | null } {
+export function getActiveWorldMeta(worldPath = DEFAULT_WORLD_EXPORT): { source: "real" | "benchmark" | "synthetic"; risk_source: "model" | "heuristic"; region: string | null } {
   if (hasExportedWorld(worldPath)) {
     const m = loadWorld(worldPath).meta;
     if (m) return { source: m.source, risk_source: m.risk_source, region: m.region };

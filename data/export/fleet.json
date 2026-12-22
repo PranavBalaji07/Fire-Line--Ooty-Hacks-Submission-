@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-21T00:00:00Z",
-  "source": "real",
+  "source": "benchmark",
   "units": [
     {
       "capacity_cells": 8,

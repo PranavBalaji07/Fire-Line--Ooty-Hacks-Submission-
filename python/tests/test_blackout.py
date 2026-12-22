@@ -116,7 +116,7 @@ def test_row_flip_round_trip_and_exported_real_contract() -> None:
     doc = json.loads(world_path.read_text(encoding="utf-8"))
     errs = validate_world_contract(doc)
     assert errs == [], f"world.json errors: {errs}"
-    assert doc["meta"]["source"] == "real"
+    assert doc["meta"]["source"] == "benchmark"
     assert "fuel_moisture" in doc["layers"]
     assert len(doc["layers"]["fuel_moisture"]) == 4096
 

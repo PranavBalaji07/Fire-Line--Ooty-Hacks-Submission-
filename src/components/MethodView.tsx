@@ -168,8 +168,22 @@ export default function MethodView() {
         {/* Provenance & hashes */}
         <Collapsible
           id="sec-provenance"
-          title={isSynthetic ? "Data provenance (SYNTHETIC DRY-RUN)" : "Data provenance (REAL DATA)"}
-          badge={<Badge tone={isSynthetic ? "synthetic" : "real"}>{isSynthetic ? <><IconTriangle size={9} /> SYNTHETIC</> : "REAL DATA"}</Badge>}
+          title={
+            isSynthetic
+              ? "Data provenance (SYNTHETIC DRY-RUN)"
+              : w?.meta?.source === "benchmark"
+                ? "Data provenance (ORGANISER BENCHMARK - synthetic)"
+                : "Data provenance (REAL DATA)"
+          }
+          badge={
+            <Badge tone={isSynthetic ? "synthetic" : w?.meta?.source === "benchmark" ? "benchmark" : "real"}>
+              {isSynthetic
+                ? <><IconTriangle size={9} /> SYNTHETIC</>
+                : w?.meta?.source === "benchmark"
+                  ? <><IconTriangle size={9} /> BENCHMARK (synthetic)</>
+                  : "REAL DATA"}
+            </Badge>
+          }
         >
           {isSynthetic ? (
             <div className="rounded-[8px] border border-amber-500/50 bg-amber-950/30 p-3 text-amber-100">
@@ -177,7 +191,8 @@ export default function MethodView() {
             </div>
           ) : (
             <p>
-              Active world loaded from <code>data/export/world.json</code> with <code>source = &quot;real&quot;</code> and <code>risk_source = &quot;{w?.riskSource}&quot;</code>. Region: <b>{w?.meta?.region ?? "unspecified"}</b>.
+              Active world loaded from <code>data/export/world.json</code> with <code>source = &quot;{w?.meta?.source ?? "benchmark"}&quot;</code> and <code>risk_source = &quot;{w?.riskSource}&quot;</code>. Region: <b>{w?.meta?.region ?? "unspecified"}</b>.
+              {w?.meta?.source === "benchmark" ? " Organiser-supplied PS 01 benchmark; brief states Synthetic benchmark only." : ""}
             </p>
           )}
 
@@ -316,7 +331,7 @@ export default function MethodView() {
         {/* Model report */}
         <Collapsible
           id="sec-model"
-          title={`Model report — LightGBM ignition risk (${modelIsSynthetic ? "SYNTHETIC DRY-RUN" : "REAL DATA"})`}
+          title={`Model report - LightGBM ignition risk (${modelIsSynthetic ? "SYNTHETIC DRY-RUN" : "REAL DATA"})`}
           badge={
             <>
               {modelIsSynthetic && <Badge tone="synthetic"><IconTriangle size={9} /> Phase A synthetic</Badge>}

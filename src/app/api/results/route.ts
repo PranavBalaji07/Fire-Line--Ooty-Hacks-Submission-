@@ -19,6 +19,7 @@ function loadSummaryExtras() {
       mpcConfig: raw.mpcConfig,
       cfConfig: raw.cfConfig,
       multiTerrain: raw.multiTerrain,
+      provenance: raw.provenance,
     };
   } catch {
     return {};

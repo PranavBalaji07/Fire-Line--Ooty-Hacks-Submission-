@@ -177,7 +177,7 @@ def main() -> None:
 
     export_doc = {
         "schema_version": 1,
-        "source": "real",
+        "source": "benchmark",
         "model_type": "logistic",
         "selected_model": selected,
         "selection_note": (

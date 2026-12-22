@@ -4,6 +4,9 @@
    Writes reports/{results.csv,summary.json,RESULTS.md} and optionally persists to PostgreSQL if DATABASE_URL is set. */
 import "dotenv/config";
 import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { execSync } from "node:child_process";
 import {
   EVAL_STRATEGIES,
   evaluateMultiTerrain,
@@ -20,28 +23,71 @@ import { DEFAULT_CF } from "../src/lib/fireline/counterfactual";
 import { DEFAULT_PHYSICS } from "../src/lib/fireline/config";
 import { saveBatch } from "../src/lib/fireline/store";
 import { isDbConfigured, pool } from "../src/db";
-import { resolveWorld } from "../src/lib/fireline/worldLoader";
+import { buildWorld } from "../src/lib/fireline/world";
+import { DEFAULT_WORLD_EXPORT, resolveWorld } from "../src/lib/fireline/worldLoader";
 
-const n = Number(process.argv[2] ?? 50);
+const args = process.argv.slice(2);
+const numArg = args.find((a) => !a.startsWith("--"));
+const n = Number(numArg ?? 50);
+const worldArg = args.find((a) => a.startsWith("--world="))?.split("=")[1] ?? "export";
+if (worldArg !== "export" && worldArg !== "procedural") {
+  throw new Error(`Invalid --world=${worldArg}; expected 'export' or 'procedural'`);
+}
+const outArg = args.find((a) => a.startsWith("--out="))?.split("=")[1];
+const outDir = outArg ?? (worldArg === "procedural" ? path.join("reports", "synthetic") : "reports");
 const f = (x: number, d = 1) => x.toFixed(d);
 const fmtP = (p: number) => (p < 0.001 ? "<0.001" : f(p, 3));
 
+function getGitCommit(): string {
+  try {
+    return execSync("git rev-parse --short HEAD", { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "unknown";
+  }
+}
+
+function getDataLabel(source: string): string {
+  if (source === "real") return "REAL DATA";
+  if (source === "benchmark") return "ORGANISER BENCHMARK (synthetic)";
+  return "SYNTHETIC DATA";
+}
+
+function sha256File(p: string): string | null {
+  if (!fs.existsSync(p)) return null;
+  return crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+}
+
 async function main() {
-  fs.mkdirSync("reports", { recursive: true });
-  const defaultWorld = resolveWorld(SCENARIOS[0]);
+  fs.mkdirSync(outDir, { recursive: true });
+  const pickWorld = (scn: (typeof SCENARIOS)[number]) =>
+    worldArg === "procedural" ? buildWorld(scn.terrainSeed) : resolveWorld(scn);
+  const defaultWorld = pickWorld(SCENARIOS[0]);
   const dataSource = defaultWorld.meta?.source ?? "synthetic";
   const riskSource = defaultWorld.meta?.risk_source ?? "heuristic";
+  const worldFileHash = worldArg === "export" ? sha256File(DEFAULT_WORLD_EXPORT) : null;
+  const provenance = {
+    dataLabel: getDataLabel(dataSource),
+    worldOrigin: worldArg === "export" ? DEFAULT_WORLD_EXPORT : `procedural(terrainSeed=${SCENARIOS[0].terrainSeed})`,
+    worldSource: dataSource,
+    riskSource,
+    weatherSource: "scenario_shift_model",
+    worldSha256: worldFileHash,
+    inputHashes: defaultWorld.meta?.inputs ?? [],
+    gitCommit: getGitCommit(),
+  };
   const all: RunRow[] = [];
   const sums: ScenarioSummary[] = [];
   const tStartAll = Date.now();
 
   for (const scn of SCENARIOS) {
-    const world = resolveWorld(scn);
+    const world = pickWorld(scn);
     const t0 = Date.now();
     const rows = evaluateScenario(scn.id, n, { world });
     const ms = Date.now() - t0;
     console.log(`${scn.id}: ${rows.length} runs in ${(ms / 1000).toFixed(1)}s`);
-    await saveBatch(scn.id, rows, { mpc: DEFAULT_MPC, cf: DEFAULT_CF, physics: DEFAULT_PHYSICS }, ms);
+    if (worldArg === "export" && !outArg) {
+      await saveBatch(scn.id, rows, { mpc: DEFAULT_MPC, cf: DEFAULT_CF, physics: DEFAULT_PHYSICS }, ms);
+    }
     all.push(...rows);
     sums.push(summarize(scn.id, rows));
   }
@@ -68,12 +114,12 @@ async function main() {
 
   const totalSec = ((Date.now() - tStartAll) / 1000).toFixed(1);
   const cols = ["scenario", "strategy", "seed", "burnedCells", "burnedHa", "peakFire", "containmentStep", "contained", "unitsDeployed", "actions", "cellsTreated", "travelKm", "valueLost", "firebreakCells"] as const;
-  fs.writeFileSync("reports/results.csv", [cols.join(","), ...all.map((r) => cols.map((c) => r[c]).join(","))].join("\n"));
-  fs.writeFileSync("reports/summary.json", JSON.stringify({
+  fs.writeFileSync(path.join(outDir, "results.csv"), [cols.join(","), ...all.map((r) => cols.map((c) => r[c]).join(","))].join("\n"));
+  fs.writeFileSync(path.join(outDir, "summary.json"), JSON.stringify({
     source: dataSource,
     riskSource,
+    provenance,
     generatedAt: new Date().toISOString(),
-    runtimeSec: Number(totalSec),
     nSeeds: n,
     seedStart: SEED_START,
     mpcConfig: DEFAULT_MPC,
@@ -84,7 +130,7 @@ async function main() {
     scenarios: sums,
   }, null, 2));
 
-  let md = `> **DATA SOURCE: ${dataSource.toUpperCase()}** (risk layer: \`${riskSource}\` · runtime: ${totalSec}s · ${n} paired seeds/scenario)\n\n`;
+  let md = `> **DATA SOURCE: ${provenance.dataLabel}** (world: \`${provenance.worldOrigin}\` | risk: \`${riskSource}\` | weather: \`${provenance.weatherSource}\` | commit: \`${provenance.gitCommit}\` | ${n} paired seeds/scenario)\n\n`;
   md += `# FIRELINE evaluation results\n\n`;
   md += `Generated by \`npx tsx scripts/evaluate.ts ${n}\` (seeds ${SEED_START}..${SEED_START + n - 1}, identical across every strategy).\n`;
   md += `CIs are 95% percentile-bootstrap CIs of the mean (2000 resamples). Improvement = \`(baseline - method) / baseline\`. Raw \`p\` = two-sided paired Wilcoxon signed-rank; \`p_adj\` = **Holm-Bonferroni** adjusted across all headline paired tests (\`burnedHa\` and \`containmentStep\`) per scenario.\n`;
@@ -122,8 +168,8 @@ async function main() {
   }
 
   void EVAL_STRATEGIES;
-  fs.writeFileSync("reports/RESULTS.md", md);
-  console.log(`wrote reports/RESULTS.md in ${totalSec}s`);
+  fs.writeFileSync(path.join(outDir, "RESULTS.md"), md);
+  console.log(`wrote ${path.join(outDir, "RESULTS.md")} in ${totalSec}s`);
   if (isDbConfigured()) await pool.end();
 }
 

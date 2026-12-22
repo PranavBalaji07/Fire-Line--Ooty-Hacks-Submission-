@@ -15,7 +15,7 @@ interface Props {
   stratA: string;
   stratB: string;
   frame: number;
-  source: "real" | "synthetic" | string;
+  source: "real" | "benchmark" | "synthetic" | string;
   onSeek: (step: number) => void;
   onSelectUnit: (unitId: number) => void;
 }
@@ -267,8 +267,12 @@ export default function TelemetryPanel({
       <Card className="space-y-2 p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-[14px] font-semibold text-slate-100">Strategy run summary</h4>
-          <Badge tone={source === "real" ? "real" : "synthetic"}>
-            {source === "real" ? "REAL DATA" : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC DATA</span>}
+          <Badge tone={source === "real" ? "real" : source === "benchmark" ? "benchmark" : "synthetic"}>
+            {source === "real"
+              ? "REAL DATA"
+              : source === "benchmark"
+                ? <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> ORGANISER BENCHMARK (synthetic)</span>
+                : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC DATA</span>}
           </Badge>
         </div>
         <div className="overflow-x-auto">

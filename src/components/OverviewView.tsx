@@ -89,6 +89,7 @@ export default function OverviewView({
   const { reduceEffects, quality } = useFx();
   const source = lastRun?.source ?? world?.source ?? results?.source ?? "synthetic";
   const isReal = source === "real";
+  const isBenchmark = source === "benchmark";
 
   // Derive KPI pair either from the live interactive run or from the stored default scenario summary
   const summaryPair = useMemo(() => {
@@ -470,8 +471,8 @@ export default function OverviewView({
                 Active world contract metadata from <code className="text-slate-300">/api/world</code>
               </p>
             </div>
-            <Badge tone={isReal ? "real" : "synthetic"}>
-              {isReal ? "REAL DATA" : "SYNTHETIC DATA"}
+            <Badge tone={isReal ? "real" : isBenchmark ? "benchmark" : "synthetic"}>
+              {isReal ? "REAL DATA" : isBenchmark ? "ORGANISER BENCHMARK (synthetic)" : "SYNTHETIC DATA"}
             </Badge>
           </div>
           {loadingWorld && !world ? (

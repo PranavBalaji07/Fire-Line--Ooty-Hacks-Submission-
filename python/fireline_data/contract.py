@@ -37,8 +37,8 @@ def validate_world_contract(doc: dict[str, Any]) -> list[str]:
     else:
         if meta.get("schema_version") != SCHEMA_VERSION:
             errs.append(f"meta.schema_version must be {SCHEMA_VERSION}")
-        if meta.get("source") not in ("real", "synthetic"):
-            errs.append("meta.source must be 'real' or 'synthetic'")
+        if meta.get("source") not in ("real", "benchmark", "synthetic"):
+            errs.append("meta.source must be 'real', 'benchmark', or 'synthetic'")
         if meta.get("risk_source") not in ("model", "heuristic"):
             errs.append("meta.risk_source must be 'model' or 'heuristic'")
         if meta.get("grid") != GRID:
@@ -161,8 +161,8 @@ def validate_weather_contract(doc: Any) -> list[str]:
             continue
         if not isinstance(entry.get("id"), str) or not entry["id"]:
             errs.append(f"weather[{i}].id must be a non-empty string")
-        if entry.get("source") not in ("real", "synthetic"):
-            errs.append(f"weather[{i}].source must be 'real' or 'synthetic'")
+        if entry.get("source") not in ("real", "benchmark", "synthetic"):
+            errs.append(f"weather[{i}].source must be 'real', 'benchmark', or 'synthetic'")
         steps = entry.get("steps")
         if not isinstance(steps, list) or len(steps) == 0:
             errs.append(f"weather[{i}].steps must be a non-empty list")

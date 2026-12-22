@@ -54,7 +54,7 @@ interface BoSummaryDoc {
 }
 
 interface SummaryDoc {
-  source?: "real" | "synthetic";
+  source?: "real" | "benchmark" | "synthetic";
   riskSource?: "model" | "heuristic";
   nSeeds?: number;
   scenarios?: Array<{
@@ -393,9 +393,13 @@ function renderResults(sum: SummaryDoc | null) {
   const rb = el("results-source-badge");
   const rn = el("results-source-note");
   if (sum?.source === "real") {
-    rb.textContent = "REAL DATA (brief: synthetic benchmark)";
+    rb.textContent = "REAL DATA";
     rb.className = "badge badge-real";
-    rn.textContent = `Loaded from reports/summary.json evaluated on the active PS1 Blackout world (source=real, risk=${sum.riskSource ?? "heuristic"}, n=${sum.nSeeds ?? "?"} seeds). Official PS 01 brief notes Synthetic benchmark only.`;
+    rn.textContent = `Loaded from reports/summary.json evaluated on real data (risk=${sum.riskSource ?? "heuristic"}, n=${sum.nSeeds ?? "?"} seeds).`;
+  } else if (sum?.source === "benchmark") {
+    rb.textContent = "ORGANISER BENCHMARK (synthetic)";
+    rb.className = "badge badge-warn";
+    rn.textContent = `Loaded from reports/summary.json evaluated on the active PS1 Blackout organiser benchmark (source=benchmark, risk=${sum.riskSource ?? "heuristic"}, n=${sum.nSeeds ?? "?"} seeds). Official PS 01 brief notes Synthetic benchmark only.`;
   } else {
     rb.textContent = "SYNTHETIC DATA";
     rb.className = "badge badge-warn";
@@ -462,9 +466,10 @@ async function init() {
   bgCanvas = buildBgCanvas(world);
 
   const badge = el("source-badge");
-  const isReal = world.meta?.source === "real";
-  badge.textContent = isReal ? "REAL DATA" : "SYNTHETIC DATA";
-  badge.className = `badge ${isReal ? "badge-real" : "badge-syn"}`;
+  const src = world.meta?.source;
+  badge.textContent =
+    src === "real" ? "REAL DATA" : src === "benchmark" ? "ORGANISER BENCHMARK (synthetic)" : "SYNTHETIC DATA";
+  badge.className = `badge ${src === "real" ? "badge-real" : "badge-syn"}`;
 
   el("about-meta").innerHTML = `
     <div>Source: ${world.meta?.source} (risk: ${world.meta?.risk_source})</div>

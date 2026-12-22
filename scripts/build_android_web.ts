@@ -135,9 +135,9 @@ async function main() {
   }
 
   const blackoutSummary = {
-    source: "real",
+    source: "benchmark",
     benchmarkDisclosure:
-      "Organiser-supplied PS 01 The Blackout: Wind Shift benchmark (source: real). Official brief notes: Synthetic benchmark only.",
+      "Organiser-supplied PS 01 The Blackout: Wind Shift benchmark (source: benchmark). Official brief notes: Synthetic benchmark only.",
     calibrated: readJsonOptional("configs/blackout_calibrated.json"),
     spreadModel: readJsonOptional("reports/blackout/spread_model_report.json"),
     calibration: readJsonOptional("reports/blackout/calibration.json"),

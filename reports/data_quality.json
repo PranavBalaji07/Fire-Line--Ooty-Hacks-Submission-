@@ -36,7 +36,7 @@
       "new_affected_6": 409
     }
   ],
-  "dataset": "PS1 The Blackout: Wind Shift",
+  "dataset": "PS1 The Blackout: Wind Shift (Organiser Benchmark - synthetic)",
   "datasets": [
     {
       "details": {
@@ -203,7 +203,7 @@
       "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
     }
   ],
-  "source": "real",
+  "source": "benchmark",
   "stats_raw": {
     "core_weather": {
       "details": {

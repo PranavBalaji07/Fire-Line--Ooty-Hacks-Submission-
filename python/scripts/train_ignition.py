@@ -25,8 +25,12 @@ from sklearn.calibration import calibration_curve
 from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (average_precision_score, brier_score_loss,
-                             precision_recall_curve, roc_auc_score)
+from sklearn.metrics import (
+    average_precision_score,
+    brier_score_loss,
+    precision_recall_curve,
+    roc_auc_score,
+)
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -93,7 +97,7 @@ def make_holdout(df: pd.DataFrame, blocks: np.ndarray, cfg: dict, rng: np.random
         test = (order > 1 - frac).to_numpy()
     else:
         ub = np.unique(blocks)
-        k = max(1, int(round(frac * len(ub))))
+        k = max(1, round(frac * len(ub)))
         chosen = rng.choice(ub, size=k, replace=False)
         test = np.isin(blocks, chosen)
     log.info("holdout mode=%s test_rows=%d train_rows=%d", mode, test.sum(), (~test).sum())
@@ -139,8 +143,8 @@ def bootstrap_ci(y, p, n=500, seed=0) -> dict:
         if y[s].min() == y[s].max():
             continue
         m = metrics(y[s], p[s])
-        for k in out:
-            out[k].append(m[k])
+        for k, vals in out.items():
+            vals.append(m[k])
     return {k: [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))] for k, v in out.items() if v}
 
 
@@ -200,7 +204,7 @@ def save_plots(rep: Path, y, p_raw, p_cal, model, features, X_test, cfg):
         plt.figure()
         shap.summary_plot(sv, Xs, show=False)
         plt.tight_layout(); plt.savefig(rep / "shap_summary.png", dpi=150, bbox_inches="tight"); plt.close()
-    except Exception as e:  # SHAP is a nice-to-have, never block training
+    except Exception as e:  # noqa: BLE001 — SHAP is optional, never block training
         log.warning("SHAP skipped: %s", e)
 
 

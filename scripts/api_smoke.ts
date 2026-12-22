@@ -35,7 +35,7 @@ async function main() {
     assert.equal(j.ok, true);
     assert.equal(typeof j.version, "string");
     assert.equal(typeof j.uptimeSec, "number");
-    assert.ok(j.source === "synthetic" || j.source === "real");
+    assert.ok(j.source === "synthetic" || j.source === "benchmark" || j.source === "real");
   });
 
   await check("world rejects unknown scenario with 400 (no stack trace)", async () => {

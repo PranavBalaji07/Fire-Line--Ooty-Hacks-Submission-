@@ -11,7 +11,7 @@ export interface CsvExportSpec {
 interface Props {
   title: string;
   subtitle?: string;
-  source?: "real" | "synthetic" | string;
+  source?: "real" | "benchmark" | "synthetic" | string;
   legend?: React.ReactNode;
   controls?: React.ReactNode;
   csv?: CsvExportSpec;
@@ -31,6 +31,7 @@ export default function ChartFrame({
 }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const isReal = source === "real";
+  const isBenchmark = source === "benchmark";
 
   return (
     <div className={`fl-card relative flex flex-col gap-2.5 p-3.5 ${className}`}>
@@ -41,8 +42,14 @@ export default function ChartFrame({
         </div>
         <div className="no-print flex flex-wrap items-center gap-1.5">
           {!isReal && (
-            <span className="inline-flex items-center gap-1 rounded border border-[#e5a93c]/40 bg-[#271c08]/85 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[#fce1ad] uppercase">
-              <IconTriangle size={8} /> SYNTHETIC
+            <span
+              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
+                isBenchmark
+                  ? "border border-[#4ea1d9]/45 bg-[#0d1d2b]/85 text-[#bfe4fc]"
+                  : "border border-[#e5a93c]/40 bg-[#271c08]/85 text-[#fce1ad]"
+              }`}
+            >
+              <IconTriangle size={8} /> {isBenchmark ? "BENCHMARK (synth)" : "SYNTHETIC"}
             </span>
           )}
           {controls}

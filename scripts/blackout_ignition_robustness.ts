@@ -1,5 +1,5 @@
 /* Real-world ignition-location robustness check (PART 1 section 5.6 item 4).
-   When world.meta.source === "real", varies ignition locations deterministically
+   When world.meta.source !== "synthetic", varies ignition locations deterministically
    across 5 spread-out burnable cells on the active exported world instead of
    relying solely on procedural terrain seeds.
    Usage: npx tsx scripts/blackout_ignition_robustness.ts [nSeeds=5] */

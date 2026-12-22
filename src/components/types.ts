@@ -26,7 +26,7 @@ export interface LastRunSnapshot {
   metricsB: RunMetrics;
   burnedA: number[];
   burnedB: number[];
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   riskSource: "model" | "heuristic";
   responseDelay: number;
   maxSteps: number;
@@ -46,9 +46,18 @@ export interface MultiTerrainScenario {
 }
 
 export interface ResultsApiResponse {
-  source?: "real" | "synthetic";
+  source?: "real" | "benchmark" | "synthetic";
   riskSource?: "model" | "heuristic";
   storage?: "postgres" | "file";
+  provenance?: {
+    dataLabel: string;
+    worldOrigin: string;
+    worldSource: string;
+    riskSource: string;
+    weatherSource: string;
+    inputHashes: Array<{ name: string; sha256: string }>;
+    gitCommit: string;
+  };
   nSeeds?: number;
   seedStart?: number;
   runtimeSec?: number;
@@ -61,7 +70,7 @@ export interface ResultsApiResponse {
 
 export interface WorldData {
   meta?: WorldMeta;
-  source?: "real" | "synthetic";
+  source?: "real" | "benchmark" | "synthetic";
   riskSource?: "model" | "heuristic";
   scenario: Scenario;
   scenarios: Array<{ id: string; name: string; description: string }>;
@@ -91,7 +100,7 @@ export interface ReplayIndexEntry {
   fleet: Record<string, number>;
   file: string;
   bytes: number;
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   riskSource: "model" | "heuristic";
   worldHash: string;
   inputs: Array<{ name: string; sha256: string }>;
@@ -104,7 +113,7 @@ export interface ReplayIndex {
   generatedAt: string;
   gitCommit: string;
   worldHash: string;
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   riskSource: "model" | "heuristic";
   inputs: Array<{ name: string; sha256: string }>;
   totalBytes: number;
@@ -112,9 +121,9 @@ export interface ReplayIndex {
 }
 
 export interface SimResponse {
-  source?: "real" | "synthetic";
+  source?: "real" | "benchmark" | "synthetic";
   riskSource?: "model" | "heuristic";
-  meta: { scenario: string; strategy: string; seed: number; steps: number; fleet: Record<string, number>; computeMs: number; responseDelay: number; source?: "real" | "synthetic"; riskSource?: "model" | "heuristic" };
+  meta: { scenario: string; strategy: string; seed: number; steps: number; fleet: Record<string, number>; computeMs: number; responseDelay: number; source?: "real" | "benchmark" | "synthetic"; riskSource?: "model" | "heuristic" };
   metrics: RunMetrics;
   recording: Recording;
   replayMeta?: ReplayMeta;

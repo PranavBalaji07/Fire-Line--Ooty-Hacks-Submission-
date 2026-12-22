@@ -2,13 +2,18 @@
  * Usage:
  *   npx tsx scripts/prod_smoke.ts https://your-deployed-url
  *   BASE_URL=https://your-deployed-url npm run prod-smoke
- * Optional env: EXPECTED_SOURCE=synthetic|real
+ * Optional env: EXPECTED_SOURCE=synthetic|benchmark|real
  */
 import assert from "node:assert/strict";
 
 const BASE = (process.argv[2] ?? process.env.BASE_URL ?? "http://127.0.0.1:3000").replace(/\/+$/, "");
 const EXPECTED_SOURCE = process.env.EXPECTED_SOURCE ?? "synthetic";
-const EXPECTED_BADGE = EXPECTED_SOURCE === "real" ? "REAL DATA" : "SYNTHETIC DATA";
+const EXPECTED_BADGE =
+  EXPECTED_SOURCE === "real"
+    ? "REAL DATA"
+    : EXPECTED_SOURCE === "benchmark"
+      ? "ORGANISER BENCHMARK (synthetic)"
+      : "SYNTHETIC DATA";
 
 let passed = 0;
 let failed = 0;

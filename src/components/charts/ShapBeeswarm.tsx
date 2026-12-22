@@ -10,7 +10,7 @@ export interface ShapFeatureRow {
 }
 
 export interface ShapSampleDoc {
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   n_rows: number;
   note?: string;
   features: ShapFeatureRow[];

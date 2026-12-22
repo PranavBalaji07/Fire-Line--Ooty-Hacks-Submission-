@@ -1,4 +1,4 @@
-"""Deterministic exporter for the PS1 Blackout real dataset to Fireline contracts."""
+"""Deterministic exporter for the PS1 Blackout organiser benchmark dataset to Fireline contracts."""
 from __future__ import annotations
 
 import json
@@ -136,7 +136,7 @@ def export_blackout_contracts(
     world_doc = {
         "meta": {
             "schema_version": 1,
-            "source": "real",
+            "source": "benchmark",
             "risk_source": "heuristic",
             "grid": GRID,
             "cell_m": int(cfg["grid"]["cell_m"]),
@@ -194,7 +194,7 @@ def export_blackout_contracts(
 
     # Write fleet.json
     fleet_doc = {
-        "source": "real",
+        "source": "benchmark",
         "generated_at": generated_at,
         "units": fleet_entries,
     }
@@ -232,7 +232,7 @@ def export_blackout_contracts(
                 "quality_hint": _round4(float(r.quality_hint)) if np.isfinite(r.quality_hint) else None,
             })
         (sdir / "thermal.json").write_text(
-            json.dumps({"scenario_id": scn_id, "source": "real", "packets": th_records}, separators=(",", ":")) + "\n",
+            json.dumps({"scenario_id": scn_id, "source": "benchmark", "packets": th_records}, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
 
@@ -259,7 +259,7 @@ def export_blackout_contracts(
                 "flag_rh_masked": bool(r.flag_rh_masked),
             })
         (sdir / "weather.json").write_text(
-            json.dumps({"scenario_id": scn_id, "source": "real", "packets": wx_records}, separators=(",", ":")) + "\n",
+            json.dumps({"scenario_id": scn_id, "source": "benchmark", "packets": wx_records}, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
 
@@ -305,7 +305,7 @@ def export_blackout_contracts(
         weather_contract.append({
             "id": f"blackout_{scn_id.lower()}",
             "description": f"Cleaned station-median 10-min series for {scn_id} (wind dir = toward bearing).",
-            "source": "real",
+            "source": "benchmark",
             "steps": steps,
         })
         scenario_counts[scn_id] = {"thermal": len(th_records), "weather": len(wx_records)}

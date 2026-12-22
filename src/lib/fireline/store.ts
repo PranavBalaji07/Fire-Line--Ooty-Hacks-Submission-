@@ -11,7 +11,7 @@ export interface StoredSummary extends ScenarioSummary {
   createdAt: string;
   durationMs: number;
   config: unknown;
-  source?: "real" | "synthetic";
+  source?: "real" | "benchmark" | "synthetic";
   riskSource?: "model" | "heuristic";
   storage?: "postgres" | "file";
 }

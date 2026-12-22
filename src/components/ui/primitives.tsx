@@ -42,6 +42,7 @@ export type BadgeTone =
   | "bad"
   | "purple"
   | "synthetic"
+  | "benchmark"
   | "real";
 
 const BADGE_CLASSES: Record<BadgeTone, string> = {
@@ -53,8 +54,21 @@ const BADGE_CLASSES: Record<BadgeTone, string> = {
   bad: "border-[#d96b96]/55 bg-[#27101b]/80 text-[#f5c7d9]",
   purple: "border-[#9b82f3]/55 bg-[#1b1530]/80 text-[#dcd2ff]",
   synthetic: "border-[#e5a93c]/70 bg-[#271c08]/95 text-[#fce1ad]",
+  benchmark: "border-[#4ea1d9]/70 bg-[#0d1d2b]/95 text-[#bfe4fc]",
   real: "border-[#38b8a6]/70 bg-[#0a2320]/95 text-[#adf3e8]",
 };
+
+export function formatDataSourceLabel(source?: string, compact = false): string {
+  if (source === "real") return compact ? "REAL" : "REAL DATA";
+  if (source === "benchmark") return compact ? "BENCHMARK (synth)" : "ORGANISER BENCHMARK (synthetic)";
+  return compact ? "SYNTHETIC" : "SYNTHETIC DATA";
+}
+
+export function dataSourceTone(source?: string): BadgeTone {
+  if (source === "real") return "real";
+  if (source === "benchmark") return "benchmark";
+  return "synthetic";
+}
 
 export function Badge({
   children,
@@ -125,26 +139,30 @@ export function SyntheticMark({
   variant = "caption",
   className = "",
 }: {
-  source?: "real" | "synthetic" | string;
+  source?: "real" | "benchmark" | "synthetic" | string;
   variant?: "caption" | "pill";
   className?: string;
 }) {
-  const isReal = source === "real";
-  if (isReal) return null;
+  if (source === "real") return null;
+  const isBenchmark = source === "benchmark";
   if (variant === "pill") {
     return (
-      <Badge tone="synthetic" className={`font-bold tracking-wider uppercase ${className}`}>
+      <Badge tone={isBenchmark ? "benchmark" : "synthetic"} className={`font-bold tracking-wider uppercase ${className}`}>
         <IconTriangle size={9} />
-        SYNTHETIC DATA
+        {isBenchmark ? "ORGANISER BENCHMARK (synthetic)" : "SYNTHETIC DATA"}
       </Badge>
     );
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[11px] font-medium tracking-wider text-[#e5a93c] uppercase ${className}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-medium tracking-wider uppercase ${
+        isBenchmark ? "text-[#7cc4f0]" : "text-[#e5a93c]"
+      } ${className}`}
     >
       <IconTriangle size={9} />
-      SYNTHETIC DATA - illustrative dry-run output
+      {isBenchmark
+        ? "ORGANISER BENCHMARK (synthetic) - PS 01 supplied benchmark"
+        : "SYNTHETIC DATA - illustrative dry-run output"}
     </span>
   );
 }

@@ -706,8 +706,12 @@ export default function SimView({
                 </Badge>
               )}
               {effectivePb?.res.replayMeta?.isReplay && (
-                <Badge tone={effectivePb.res.source === "real" ? "real" : "synthetic"}>
-                  {effectivePb.res.source === "real" ? "REAL" : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC</span>}
+                <Badge tone={effectivePb.res.source === "real" ? "real" : effectivePb.res.source === "benchmark" ? "benchmark" : "synthetic"}>
+                  {effectivePb.res.source === "real"
+                    ? "REAL"
+                    : effectivePb.res.source === "benchmark"
+                      ? <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> BENCHMARK (synth)</span>
+                      : <span className="inline-flex items-center gap-1"><IconTriangle size={9} /> SYNTHETIC</span>}
                 </Badge>
               )}
               {key === "B" && wiGhostOn && wiRes && (

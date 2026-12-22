@@ -26,6 +26,7 @@ py-lint:
 	$(RUFF) check python/fireline_data python/tests
 
 blackout-data:
+	@if [ ! -d "data/raw/blackout" ]; then echo "ERROR: data/raw/blackout/ is missing. Place the unzipped PS1 Blackout CSVs there before running blackout-data."; exit 1; fi
 	$(PYTHON) python/scripts/blackout_data.py --config python/configs/blackout.yaml
 
 blackout-all: blackout-data
@@ -34,6 +35,7 @@ blackout-all: blackout-data
 	npm run blackout:calibrate
 	npm run blackout:obs
 	npm run blackout:evaluate
+	npm run blackout:diagnostics
 	npm run blackout:predict
 	npm run blackout:dispatch
 	npm run blackout:test

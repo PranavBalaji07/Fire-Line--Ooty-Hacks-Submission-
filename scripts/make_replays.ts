@@ -52,7 +52,7 @@ function main() {
     fleet: Record<string, number>;
     file: string;
     bytes: number;
-    source: "real" | "synthetic";
+    source: "real" | "benchmark" | "synthetic";
     riskSource: "model" | "heuristic";
     worldHash: string;
     inputs: Array<{ name: string; sha256: string }>;

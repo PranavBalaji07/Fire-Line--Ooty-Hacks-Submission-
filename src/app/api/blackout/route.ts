@@ -21,7 +21,7 @@ import { getAppRoot } from "@/lib/fireline/worldLoader";
 export const dynamic = "force-dynamic";
 
 const BENCHMARK_DISCLOSURE =
-  "Organiser-supplied PS 01 The Blackout: Wind Shift dataset (source: real). Official brief notes: Synthetic benchmark only.";
+  "Organiser-supplied PS 01 The Blackout: Wind Shift dataset (source: benchmark). Official brief notes: Synthetic benchmark only.";
 
 function readJsonOptional(relPath: string): unknown {
   const abs = path.resolve(/*turbopackIgnore: true*/ getAppRoot(), relPath);
@@ -105,7 +105,7 @@ export async function GET(req: Request) {
         : null;
       return Response.json(
         {
-          source: "real",
+          source: "benchmark",
           benchmarkDisclosure: BENCHMARK_DISCLOSURE,
           scenarios: BLACKOUT_SCENARIOS,
           cutoffs: BLACKOUT_CUTOFFS,
@@ -200,7 +200,7 @@ export async function GET(req: Request) {
 
     return Response.json(
       {
-        source: "real",
+        source: "benchmark",
         benchmarkDisclosure: BENCHMARK_DISCLOSURE,
         scenario,
         cutoff: cutoffNum,

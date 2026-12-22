@@ -12,6 +12,8 @@ import { useFx, type QualityOverride } from "./fx";
 import {
   Badge,
   ContourBackdrop,
+  dataSourceTone,
+  formatDataSourceLabel,
   IconCommand,
   IconContrast,
   IconDot,
@@ -74,7 +76,7 @@ const STATUS_BADGE = {
 export default function Dashboard() {
   const tab = useSyncExternalStore(subscribeHash, readHashTab, () => "overview" as TabId);
   const { theme, setTheme, reduceEffects, setReduceEffects, quality, qualityOverride, setQualityOverride } = useFx();
-  const [meta, setMeta] = useState<{ source: "real" | "synthetic"; riskSource: "model" | "heuristic"; db: string }>({
+  const [meta, setMeta] = useState<{ source: "real" | "benchmark" | "synthetic"; riskSource: "model" | "heuristic"; db: string }>({
     source: "synthetic",
     riskSource: "heuristic",
     db: "offline-file-mode",
@@ -291,6 +293,8 @@ export default function Dashboard() {
   );
 
   const isReal = meta.source === "real";
+  const isBenchmark = meta.source === "benchmark";
+  const badgeLabel = formatDataSourceLabel(meta.source);
   const stBadge = STATUS_BADGE[runStatus];
 
   return (
@@ -325,17 +329,23 @@ export default function Dashboard() {
 
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge
-                tone={isReal ? "real" : "synthetic"}
+                tone={dataSourceTone(meta.source)}
                 className="font-bold tracking-wider uppercase"
                 popoverContent={
                   <div className="space-y-1.5 text-[11px]">
                     <div className="font-semibold text-slate-100">
-                      {isReal ? "Verified real-world dataset" : "Synthetic dry-run dataset"}
+                      {isReal
+                        ? "Verified real-world dataset"
+                        : isBenchmark
+                          ? "Organiser-supplied synthetic benchmark"
+                          : "Synthetic dry-run dataset"}
                     </div>
                     <p className="text-[var(--ea-text-muted)]">
                       {isReal
-                        ? "Loaded from data/export/world.json with source = real (organiser-supplied PS 01 The Blackout benchmark; brief notes Synthetic benchmark only)."
-                        : "Phase C is pending: data/raw/ has no real dataset yet. Outputs verify pipeline wiring and must not be cited as real wildfire accuracy."}
+                        ? "Loaded from data/export/world.json with source = real."
+                        : isBenchmark
+                          ? "Loaded from data/export/world.json with source = benchmark (PS 01 The Blackout: Wind Shift; official brief notes Synthetic benchmark only). Do not cite as real-world wildfire accuracy."
+                          : "No real dataset is loaded. Outputs verify pipeline wiring and must not be cited as real wildfire accuracy."}
                     </p>
                     {world?.meta?.inputs && world.meta.inputs.length > 0 && (
                       <div className="border-t border-white/10 pt-1 font-mono text-[10px] text-slate-300">
@@ -351,7 +361,7 @@ export default function Dashboard() {
                 }
               >
                 {isReal ? <IconDot size={9} /> : <IconTriangle size={9} />}
-                {isReal ? "REAL DATA" : "SYNTHETIC DATA"}
+                {badgeLabel}
               </Badge>
               <Badge
                 tone={meta.riskSource === "model" ? "purple" : "neutral"}
@@ -508,8 +518,10 @@ export default function Dashboard() {
           </span>
           <span className="inline-flex items-center gap-1">
             {isReal
-              ? <><IconDot size={9} /> Active dataset marked REAL DATA (PS 01 brief: synthetic benchmark only)</>
-              : <><IconTriangle size={9} /> SYNTHETIC DATA active - all metrics are dry-run pipeline outputs</>}
+              ? <><IconDot size={9} /> REAL DATA active</>
+              : isBenchmark
+                ? <><IconTriangle size={9} /> ORGANISER BENCHMARK (synthetic) active - PS 01 brief: synthetic benchmark only</>
+                : <><IconTriangle size={9} /> SYNTHETIC DATA active - all metrics are dry-run pipeline outputs</>}
           </span>
         </div>
       </footer>

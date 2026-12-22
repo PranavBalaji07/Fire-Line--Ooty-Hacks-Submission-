@@ -15,7 +15,7 @@ export const TOUR_STEPS: ReadonlyArray<TourStep> = [
     id: "dq",
     title: "1. Data quality & provenance",
     badge: "Method & data",
-    body: "Start with honesty: verify the active data-source badge (SYNTHETIC DATA vs REAL DATA), input SHA-256 hashes, before/after cleaning counts, and automated world-contract sanity checks.",
+    body: "Start with honesty: verify the active data-source badge (SYNTHETIC DATA, ORGANISER BENCHMARK (synthetic), or REAL DATA), input SHA-256 hashes, before/after cleaning counts, and automated world-contract sanity checks.",
     detail: "Every metric on screen comes from the API or reports/. Synthetic dry-runs are stamped everywhere.",
   },
   {

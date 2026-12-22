@@ -6,7 +6,7 @@ import { getAppRoot } from "../worldLoader";
 
 export interface SpreadModelDoc {
   schema_version: number;
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   model_type: "logistic";
   selected_model: string;
   selection_note: string;

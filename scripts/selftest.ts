@@ -227,7 +227,7 @@ test("world layers: no NaN, ranges valid", () => {
 test("exported world contract loads and validates in TypeScript", () => {
   if (!hasExportedWorld()) return;
   const w = loadWorld();
-  assert.ok(w.meta && (w.meta.source === "real" || w.meta.source === "synthetic"));
+  assert.ok(w.meta && (w.meta.source === "real" || w.meta.source === "benchmark" || w.meta.source === "synthetic"));
   assert.ok(w.quality.checks.every((c) => c.ok), JSON.stringify(w.quality.checks));
   assert.ok(w.bases.length >= 1);
   const wx = loadWeatherSeries();

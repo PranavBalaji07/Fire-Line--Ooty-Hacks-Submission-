@@ -31,13 +31,15 @@ export function exportCsv(
   title: string,
   headers: string[],
   rows: Array<Array<string | number | null | undefined>>,
-  source: "real" | "synthetic" | string = "synthetic",
+  source: "real" | "benchmark" | "synthetic" | string = "synthetic",
 ): void {
   const lines: string[] = [];
-  if (source !== "real") {
-    lines.push(`# SYNTHETIC DATA - Fireline export: ${title}`);
-  } else {
+  if (source === "real") {
     lines.push(`# REAL DATA - Fireline export: ${title}`);
+  } else if (source === "benchmark") {
+    lines.push(`# ORGANISER BENCHMARK (synthetic) - Fireline export: ${title}`);
+  } else {
+    lines.push(`# SYNTHETIC DATA - Fireline export: ${title}`);
   }
   lines.push(headers.map(escapeCsvCell).join(","));
   for (const r of rows) {
@@ -52,7 +54,7 @@ export function exportCsv(
 export function exportSvgPng(
   svgEl: SVGSVGElement | null,
   title: string,
-  source: "real" | "synthetic" | string = "synthetic",
+  source: "real" | "benchmark" | "synthetic" | string = "synthetic",
   subtitle?: string,
 ): void {
   if (!svgEl) return;
@@ -109,32 +111,36 @@ export function exportSvgPng(
     // Draw chart SVG
     ctx.drawImage(img, padX, headerH, width, height);
 
-    // Watermark badge if synthetic
+    // Watermark badge if non-real
     const isReal = source === "real";
+    const isBenchmark = source === "benchmark";
     if (!isReal) {
       ctx.save();
-      ctx.fillStyle = "rgba(245, 158, 11, 0.16)";
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+      ctx.fillStyle = isBenchmark ? "rgba(78, 161, 217, 0.16)" : "rgba(245, 158, 11, 0.16)";
+      ctx.strokeStyle = isBenchmark ? "rgba(78, 161, 217, 0.70)" : "rgba(251, 191, 36, 0.65)";
       ctx.lineWidth = 1;
-      const badgeW = 128;
+      const badgeText = isBenchmark ? "BENCHMARK (synthetic)" : "SYNTHETIC DATA";
+      const badgeW = isBenchmark ? 168 : 128;
       ctx.beginPath();
       ctx.roundRect(canvasW - padX - badgeW, 10, badgeW, 20, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#fde68a";
+      ctx.fillStyle = isBenchmark ? "#bfe4fc" : "#fde68a";
       ctx.font = "700 10px ui-sans-serif, system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("SYNTHETIC DATA", canvasW - padX - badgeW / 2, 23.5);
+      ctx.fillText(badgeText, canvasW - padX - badgeW / 2, 23.5);
       ctx.restore();
     }
 
     // Footer caption
-    ctx.fillStyle = isReal ? "#5eead4" : "#fbbf24";
+    ctx.fillStyle = isReal ? "#5eead4" : isBenchmark ? "#7cc4f0" : "#fbbf24";
     ctx.font = "500 10px ui-sans-serif, system-ui, sans-serif";
     ctx.fillText(
       isReal
         ? "FIRELINE · REAL DATA export"
-        : "FIRELINE · SYNTHETIC DATA — illustrative dry-run output",
+        : isBenchmark
+          ? "FIRELINE · ORGANISER BENCHMARK (synthetic) export"
+          : "FIRELINE · SYNTHETIC DATA - illustrative dry-run output",
       padX,
       canvasH - 12,
     );

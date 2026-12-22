@@ -2,7 +2,7 @@
   {
     "description": "Cleaned station-median 10-min series for BLIND01 (wind dir = toward bearing).",
     "id": "blackout_blind01",
-    "source": "real",
+    "source": "benchmark",
     "steps": [
       {
         "dir": 254.1742,
@@ -568,7 +568,7 @@
   {
     "description": "Cleaned station-median 10-min series for BLIND02 (wind dir = toward bearing).",
     "id": "blackout_blind02",
-    "source": "real",
+    "source": "benchmark",
     "steps": [
       {
         "dir": 248.7218,
@@ -1134,7 +1134,7 @@
   {
     "description": "Cleaned station-median 10-min series for CAL01 (wind dir = toward bearing).",
     "id": "blackout_cal01",
-    "source": "real",
+    "source": "benchmark",
     "steps": [
       {
         "dir": 249.7383,

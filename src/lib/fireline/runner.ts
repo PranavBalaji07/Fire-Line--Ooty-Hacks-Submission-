@@ -47,7 +47,7 @@ export interface RunResult {
   metrics: RunMetrics;
   recording?: Recording;
   steps: number;
-  dataSource: "real" | "synthetic";
+  dataSource: "real" | "benchmark" | "synthetic";
   riskSource: "model" | "heuristic";
 }
 

@@ -102,8 +102,8 @@ def write_audit_and_quality(
     ]
 
     dq_doc = {
-        "source": "real",
-        "dataset": "PS1 The Blackout: Wind Shift",
+        "source": "benchmark",
+        "dataset": "PS1 The Blackout: Wind Shift (Organiser Benchmark - synthetic)",
         "generated_at": generated_at,
         "inputs": raw.hashes,
         "datasets": datasets_list,
@@ -125,7 +125,7 @@ def write_audit_and_quality(
     wp = st["weather_packets"].details
     tp = st["thermal_packets"].details
 
-    audit_md = f"""# Data Audit — PS1 The Blackout: Wind Shift (`source: real`)
+    audit_md = f"""# Data Audit - PS1 The Blackout: Wind Shift (`source: benchmark`, synthetic benchmark)
 
 Generated directly from `data/raw/blackout/` (no values copied from prompt text).
 Generated at: `{generated_at}`
@@ -201,7 +201,7 @@ Assumptions in section 3 of the integration prompt apply until the official rubr
     (docs_dir / "DATA_AUDIT.md").write_text(audit_md, encoding="utf-8")
 
     # Write docs/DATA_QUALITY.md with before/after summary
-    dq_md = f"""# Data Quality Report — PS1 The Blackout: Wind Shift (`source: real`)
+    dq_md = f"""# Data Quality Report - PS1 The Blackout: Wind Shift (`source: benchmark`, synthetic benchmark)
 
 Generated at: `{generated_at}`
 

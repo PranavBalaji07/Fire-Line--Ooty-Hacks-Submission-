@@ -4,7 +4,7 @@ import ChartFrame from "./ChartFrame";
 import { Legend, STRATEGY_COLORS } from "../ui";
 
 export interface ModelCurvesDoc {
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   holdout_mode: string;
   base_rate: number;
   calibration_raw: Array<{ pred: number; obs: number }>;

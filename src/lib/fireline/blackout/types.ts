@@ -52,7 +52,7 @@ export interface FleetUnitSpec {
 }
 
 export interface FleetDoc {
-  source: "real" | "synthetic";
+  source: "real" | "benchmark" | "synthetic";
   generated_at: string;
   units: FleetUnitSpec[];
 }

@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Badge, Card, IconAlert, IconDot, IconFlame, IconLayers, IconWind } from "./ui";
+import { Badge, Card, IconFlame, IconLayers, IconTriangle, IconWind } from "./ui";
 
 function SectionHeader({ title, subtitle, icon }: { title: string; subtitle?: string; icon?: React.ReactNode }) {
   return (
@@ -18,7 +18,7 @@ type ScenarioId = "CAL01" | "BLIND01" | "BLIND02";
 type LayerKey = "p_burning_now" | "p_affected_now" | "p_new_affected_3" | "p_new_affected_6" | "truth_affected" | "truth_burning";
 
 interface SummaryDoc {
-  source: "real";
+  source: "real" | "benchmark" | "synthetic";
   benchmarkDisclosure: string;
   scenarios: ScenarioId[];
   cutoffs: number[];
@@ -98,7 +98,7 @@ interface SummaryDoc {
 }
 
 interface CutoffDoc {
-  source: "real";
+  source: "real" | "benchmark" | "synthetic";
   benchmarkDisclosure: string;
   scenario: ScenarioId;
   cutoff: number;
@@ -308,13 +308,9 @@ export default function BlackoutView({ elevation, fuel }: { elevation?: number[]
             <h1 className="text-[18px] font-semibold text-slate-100">
               PS1 The Blackout: Wind Shift
             </h1>
-            <Badge tone="real">
-              <IconDot size={9} />
-              REAL DATA
-            </Badge>
-            <Badge tone="warn">
-              <IconAlert size={11} />
-              Brief: synthetic benchmark only
+            <Badge tone="benchmark">
+              <IconTriangle size={9} />
+              ORGANISER BENCHMARK (synthetic)
             </Badge>
           </div>
           <span className="font-mono text-[11px] text-[var(--ea-text-muted)]">
@@ -388,7 +384,7 @@ export default function BlackoutView({ elevation, fuel }: { elevation?: number[]
               {loading ? "loading..." : `${LAYER_LABELS[layer]} · C2015 ring`}
             </div>
             <div className="pointer-events-none absolute right-2 bottom-2 rounded border border-white/15 bg-[#080a0f]/82 px-2 py-0.5 font-mono text-[10px] text-slate-300">
-              REAL DATA · {scenario}
+              BENCHMARK (synthetic) · {scenario}
             </div>
           </div>
 

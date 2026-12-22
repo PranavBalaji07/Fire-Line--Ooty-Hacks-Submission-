@@ -287,6 +287,22 @@ export default function ResultsView() {
     <div className="ea-enter space-y-5">
       {/* Control header */}
       <Card className="space-y-3">
+        {resp.provenance && (
+          <div className="flex flex-wrap items-center gap-2 rounded-[7px] border border-white/10 bg-[#0d111a]/80 px-3 py-2 text-[11px] text-slate-300">
+            <Badge tone={resp.provenance.worldSource === "real" ? "real" : resp.provenance.worldSource === "benchmark" ? "benchmark" : "synthetic"}>
+              {resp.provenance.dataLabel}
+            </Badge>
+            <span className="font-mono text-slate-400">world: {resp.provenance.worldOrigin}</span>
+            <span className="font-mono text-slate-400">risk: {resp.provenance.riskSource}</span>
+            <span className="font-mono text-slate-400">weather: {resp.provenance.weatherSource}</span>
+            <span className="font-mono text-slate-400">commit: {resp.provenance.gitCommit}</span>
+            {resp.provenance.inputHashes.length > 0 && (
+              <span className="font-mono text-slate-400">
+                inputs: {resp.provenance.inputHashes.slice(0, 2).map((h) => `${h.name}:${h.sha256.slice(0, 8)}`).join(", ")}
+              </span>
+            )}
+          </div>
+        )}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="no-print flex flex-wrap items-end gap-3">
             <label className="block">
