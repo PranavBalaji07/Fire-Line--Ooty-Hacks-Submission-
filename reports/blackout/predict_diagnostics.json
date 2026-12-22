@@ -1,11 +1,11 @@
 {
   "generatedAt": "2026-12-22T00:00:00Z",
   "source": "benchmark",
-  "numParticles": 600,
+  "numParticles": 1200,
   "assimMode": "local",
   "useSmoothObs": true,
   "recalibrationMethod": "logit",
-  "totalRuntimeMs": 154088,
+  "totalRuntimeMs": 319655,
   "calibratedConfig": {
     "burnDuration": 6,
     "speedScale": -0.15,
@@ -20,152 +20,152 @@
     {
       "scenarioId": "CAL01",
       "cutoffStep": 18,
-      "numParticles": 600,
-      "essMean": 515.8,
-      "essMin": 374.4,
+      "numParticles": 1200,
+      "essMean": 1033.1,
+      "essMin": 750.5,
       "resampleCount": 0,
       "fallbackUsed": false,
-      "runtimeMs": 3029
+      "runtimeMs": 6831
     },
     {
       "scenarioId": "CAL01",
       "cutoffStep": 30,
-      "numParticles": 600,
-      "essMean": 487.1,
-      "essMin": 267.4,
+      "numParticles": 1200,
+      "essMean": 973.5,
+      "essMin": 505.1,
       "resampleCount": 2,
       "fallbackUsed": false,
-      "runtimeMs": 6245
+      "runtimeMs": 14082
     },
     {
       "scenarioId": "CAL01",
       "cutoffStep": 42,
-      "numParticles": 600,
-      "essMean": 454.8,
-      "essMin": 246.9,
-      "resampleCount": 4,
+      "numParticles": 1200,
+      "essMean": 916.4,
+      "essMin": 467,
+      "resampleCount": 5,
       "fallbackUsed": false,
-      "runtimeMs": 10006
+      "runtimeMs": 21840
     },
     {
       "scenarioId": "CAL01",
       "cutoffStep": 54,
-      "numParticles": 600,
-      "essMean": 440.6,
-      "essMin": 150.2,
+      "numParticles": 1200,
+      "essMean": 885,
+      "essMin": 468.8,
       "resampleCount": 8,
       "fallbackUsed": false,
-      "runtimeMs": 13918
+      "runtimeMs": 31641
     },
     {
       "scenarioId": "CAL01",
       "cutoffStep": 66,
-      "numParticles": 600,
-      "essMean": 424.1,
-      "essMin": 177,
+      "numParticles": 1200,
+      "essMean": 858.9,
+      "essMin": 356.5,
       "resampleCount": 11,
       "fallbackUsed": false,
-      "runtimeMs": 18214
+      "runtimeMs": 40446
     },
     {
       "scenarioId": "BLIND01",
       "cutoffStep": 18,
-      "numParticles": 600,
-      "essMean": 503.3,
-      "essMin": 300.9,
+      "numParticles": 1200,
+      "essMean": 1006,
+      "essMin": 606.9,
       "resampleCount": 0,
       "fallbackUsed": false,
-      "runtimeMs": 2762
+      "runtimeMs": 6153
     },
     {
       "scenarioId": "BLIND01",
       "cutoffStep": 30,
-      "numParticles": 600,
-      "essMean": 481.3,
-      "essMin": 267.7,
+      "numParticles": 1200,
+      "essMean": 968.1,
+      "essMin": 553.2,
       "resampleCount": 2,
       "fallbackUsed": false,
-      "runtimeMs": 5925
+      "runtimeMs": 12689
     },
     {
       "scenarioId": "BLIND01",
       "cutoffStep": 42,
-      "numParticles": 600,
-      "essMean": 449.3,
-      "essMin": 246.6,
-      "resampleCount": 4,
+      "numParticles": 1200,
+      "essMean": 933.8,
+      "essMin": 462.7,
+      "resampleCount": 5,
       "fallbackUsed": false,
-      "runtimeMs": 9618
+      "runtimeMs": 20363
     },
     {
       "scenarioId": "BLIND01",
       "cutoffStep": 54,
-      "numParticles": 600,
-      "essMean": 441,
-      "essMin": 175,
-      "resampleCount": 8,
+      "numParticles": 1200,
+      "essMean": 887,
+      "essMin": 380.7,
+      "resampleCount": 9,
       "fallbackUsed": false,
-      "runtimeMs": 13963
+      "runtimeMs": 29210
     },
     {
       "scenarioId": "BLIND01",
       "cutoffStep": 66,
-      "numParticles": 600,
-      "essMean": 433.4,
-      "essMin": 178.8,
-      "resampleCount": 11,
-      "fallbackUsed": false,
-      "runtimeMs": 18457
-    },
-    {
-      "scenarioId": "BLIND02",
-      "cutoffStep": 18,
-      "numParticles": 600,
-      "essMean": 499.3,
-      "essMin": 283.7,
-      "resampleCount": 0,
-      "fallbackUsed": false,
-      "runtimeMs": 2957
-    },
-    {
-      "scenarioId": "BLIND02",
-      "cutoffStep": 30,
-      "numParticles": 600,
-      "essMean": 480,
-      "essMin": 227.3,
-      "resampleCount": 2,
-      "fallbackUsed": false,
-      "runtimeMs": 5856
-    },
-    {
-      "scenarioId": "BLIND02",
-      "cutoffStep": 42,
-      "numParticles": 600,
-      "essMean": 456.3,
-      "essMin": 204.4,
-      "resampleCount": 4,
-      "fallbackUsed": false,
-      "runtimeMs": 9863
-    },
-    {
-      "scenarioId": "BLIND02",
-      "cutoffStep": 54,
-      "numParticles": 600,
-      "essMean": 440.7,
-      "essMin": 206.3,
-      "resampleCount": 8,
-      "fallbackUsed": false,
-      "runtimeMs": 14316
-    },
-    {
-      "scenarioId": "BLIND02",
-      "cutoffStep": 66,
-      "numParticles": 600,
-      "essMean": 435,
-      "essMin": 165.4,
+      "numParticles": 1200,
+      "essMean": 846.9,
+      "essMin": 374.5,
       "resampleCount": 12,
       "fallbackUsed": false,
-      "runtimeMs": 18635
+      "runtimeMs": 37252
+    },
+    {
+      "scenarioId": "BLIND02",
+      "cutoffStep": 18,
+      "numParticles": 1200,
+      "essMean": 1000.8,
+      "essMin": 583.2,
+      "resampleCount": 0,
+      "fallbackUsed": false,
+      "runtimeMs": 6097
+    },
+    {
+      "scenarioId": "BLIND02",
+      "cutoffStep": 30,
+      "numParticles": 1200,
+      "essMean": 974.8,
+      "essMin": 427.7,
+      "resampleCount": 2,
+      "fallbackUsed": false,
+      "runtimeMs": 11694
+    },
+    {
+      "scenarioId": "BLIND02",
+      "cutoffStep": 42,
+      "numParticles": 1200,
+      "essMean": 907.7,
+      "essMin": 424,
+      "resampleCount": 4,
+      "fallbackUsed": false,
+      "runtimeMs": 19021
+    },
+    {
+      "scenarioId": "BLIND02",
+      "cutoffStep": 54,
+      "numParticles": 1200,
+      "essMean": 883.9,
+      "essMin": 363,
+      "resampleCount": 8,
+      "fallbackUsed": false,
+      "runtimeMs": 26969
+    },
+    {
+      "scenarioId": "BLIND02",
+      "cutoffStep": 66,
+      "numParticles": 1200,
+      "essMean": 846.6,
+      "essMin": 328.4,
+      "resampleCount": 10,
+      "fallbackUsed": false,
+      "runtimeMs": 34977
     }
   ]
 }

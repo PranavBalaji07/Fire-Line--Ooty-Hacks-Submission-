@@ -132,8 +132,11 @@ Generated at: `{generated_at}`
 
 ## Written Problem Statement / Rubric Check
 
-No written PS1 Blackout problem statement or rubric file exists in this repository.
-Assumptions in section 3 of the integration prompt apply until the official rubric is supplied.
+Official PS1 brief (supplied verbatim):
+
+> Dataset & Operational Constraints: Utilise the supplied datasets with the original 64 x 64 grid, 100 m cell resolution and 10-minute simulation interval. Use the labelled CAL01 scenario for development; process BLIND01 and BLIND02 at the supplied checkpoints. At each checkpoint, only packets available by that simulation step may be used. The event step represents measurement time; the available step represents arrival time. Existing firefighting units and their operational constraints remain unchanged. Core execution must function offline. Forecast targets: For each cell and blind checkpoint, estimate the probability of active burning, cumulative affected state and new spread within 30 and 60 minutes. Newly affected means unaffected at the checkpoint and affected within the forecast horizon. Synthetic benchmark only.
+
+No separate custom numeric scoring formula or threshold was supplied, so evaluation reports standard proper scoring rules (Log Loss, Brier score, Brier Skill Score) alongside ranking metrics (ROC-AUC, PR-AUC) on the candidate set (`burnable && !affected_now`).
 
 ## File Inventory & SHA-256 Hashes
 

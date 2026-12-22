@@ -57,9 +57,9 @@ npm run blackout:calibrate:dynamics   # Phase B state-initialised 12-step LOCO d
 npm run blackout:obs:smooth           # Phase C3 cross-fitted contaminated-Gaussian obs likelihoods
 npm run blackout:assim                # Phase C local/hybrid assimilation ablation
 npm run blackout:recalibrate          # Phase D per-horizon LOCO recalibration & thresholds
-npm run blackout:evaluate -- --particles=600  # candidate-set primary evaluation + secondary all-4,096
+npm run blackout:evaluate -- --particles=1200 # candidate-set primary evaluation + secondary all-4,096
 npm run blackout:diagnostics          # true-state ceiling & error-source decomposition
-npm run blackout:predict -- --particles=600   # blind/CAL01 CSVs in submission/ (zero truth imports)
+npm run blackout:predict -- --particles=1200  # blind/CAL01 CSVs in submission/ (zero truth imports)
 npm run blackout:dispatch             # simulated 6-unit U1..U6 containment dispatch on CAL01
 npm run blackout:test                 # leakage, determinism, row-flip, recalibrator, fixture, provenance checks
 ```
@@ -71,18 +71,18 @@ Primary forecast denominator: **candidate set** (`burnable && !affected_now`, po
 - **Fitted logistic spread model (`reports/blackout/spread_model_report.json`):** 12,000 deduplicated transitions across 120 scenarios, 5-fold GroupKFold by `scenario_id`: logistic `ROC-AUC 0.8322` (`Brier 0.1164`, `LL 0.3709`) vs LightGBM `0.8253` (`Brier 0.1181`, `LL 0.3769`).
 - **Orientation check (`blackout:orient`):** north-up (`engine_row = 63 - data_row`) beats flipped on `CAL01` `affected_now` (`0.9777` vs `0.9479` pooled ROC-AUC).
 - **Phase B dynamics (`reports/blackout/dynamics_calibration.md`):** state-initialised 12-step LOCO selected `speedScale = -0.15, burnDuration = 6` (`3/4` folds), improving 6-step true-state `new_6` LL `0.1144 -> 0.1127` (`4/5` cutoffs won).
-- **Candidate-set `CAL01` progression (`reports/blackout/evaluation.md`, `N = 600`):**
+- **Candidate-set `CAL01` progression (`reports/blackout/evaluation.md`, `N = 1200`):**
   - Persistence (no physics): `n3 0.500/0.072/0.990 (BSS -0.077)` | `n6 0.500/0.135/1.868 (BSS -0.156)` | all-4,096 mean AUC `0.5736`
   - Thermal-only smoothing: `n3 0.668/0.160/0.253 (BSS 0.013)` | `n6 0.695/0.292/0.385 (BSS 0.022)` | all-4,096 mean AUC `0.7162`
-  - Physics-only (`s=-0.15`): `n3 0.895/0.315/0.182 (BSS 0.152)` | `n6 0.896/0.464/0.262 (BSS 0.251)` | all-4,096 mean AUC `0.9316`
+  - Physics-only (`s=-0.15`): `n3 0.896/0.309/0.181 (BSS 0.152)` | `n6 0.896/0.462/0.261 (BSS 0.251)` | all-4,096 mean AUC `0.9321`
   - Legacy global PF (`s=-0.20`, 5-bin, `N=300` prior): `n3 0.935/0.473/0.166 (BSS 0.243)` | `n6 0.936/0.641/0.233 (BSS 0.379)` | `E[n6] 1143/1693` | all-4,096 mean AUC `0.9476`
-  - Matched legacy global PF (`s=-0.20`, `N=600`): `n3 0.942/0.468/0.156 (BSS 0.254)` | `n6 0.940/0.642/0.221 (BSS 0.392)` | all-4,096 mean AUC `0.9542`
-  - Phase B+C hybrid (`g=0.05, l=0.20`, LOCO smooth mix, coherent `noReignite`, `N=600`): `n3 0.949/0.496/0.148 (BSS 0.275)` | `n6 0.948/0.670/0.205 (BSS 0.420)` | all-4,096 mean AUC `0.9585`
-  - **Phase B+C+D submitted (`+ n6 logit_shrunk`, `N=600`)**: **`n3 0.949/0.496/0.148 (BSS 0.275)`** | **`n6 0.943/0.647/0.197 (BSS 0.443)`** | **`E[n6] 1589/1693`** | all-4,096 mean AUC **`0.9583`** (0 fallbacks across all 15 cutoffs)
+  - Matched legacy global PF (`s=-0.20`, `N=1200`): `n3 0.943/0.465/0.155 (BSS 0.253)` | `n6 0.943/0.644/0.214 (BSS 0.399)` | all-4,096 mean AUC `0.9547`
+  - Phase B+C hybrid (`g=0.05, l=0.20`, LOCO smooth mix, coherent `noReignite`, `N=1200`): `n3 0.949/0.498/0.148 (BSS 0.277)` | `n6 0.948/0.670/0.205 (BSS 0.420)` | all-4,096 mean AUC `0.9586`
+  - **Phase B+C+D submitted (`+ n6 logit_shrunk`, `N=1200`)**: **`n3 0.949/0.498/0.148 (BSS 0.277)`** | **`n6 0.943/0.646/0.198 (BSS 0.440)`** | **`E[n6] 1631/1693 (-3.7%)`** | all-4,096 mean AUC **`0.9583`** (0 fallbacks across all 15 cutoffs, ESS 847-1033)
   - True-state ceiling (`s=-0.15`, oracle wind): `n3 0.983/0.815/0.085` | `n6 0.984/0.899/0.113` | `E[n6] 1601/1693`
-- **Simulated 6-unit dispatch (`reports/blackout/dispatch.json`, `U1..U6`, 10 seeds, 72 steps):**
-  - 60-min delay (`t=6`): `none 3245.9 ha` vs `front 1566.6 ha` (-51.7%, 3/10 contained) vs **`mpc 1392.9 ha` (-57.1%, 4/10 contained)** vs `cf` (pre-fix `2283.1 ha`)
-  - 180-min delay (`t=18`): `none 3245.9 ha` vs `front 2830.9 ha` (-12.8%) vs **`mpc 2734.7 ha` (-15.8%)**, all 0/10 contained
+- **Simulated 6-unit dispatch (`reports/blackout/dispatch.json`, `U1..U6`, `s=-0.15`, 10 seeds, 72 steps):**
+  - 60-min delay (`t=6`): `none 3329.7 ha` vs `front 1638.2 ha` (-50.8%, 3/10 contained) vs **`mpc 1453.2 ha` (-56.4%, 2/10 contained)** vs `cf 1682.7 ha` (-49.5%, 3/10 contained; down from old `2283.1 ha`)
+  - 180-min delay (`t=18`): `none 3329.7 ha` vs `front 2955.1 ha` (-11.3%) vs **`mpc 2825.8 ha` (-15.1%)** vs `cf 2867.0 ha` (-13.9%), all 0/10 contained
 - **Leakage, invariance & schema tests (`blackout:test`):** checks row-flip bijection, static zero-truth import in `blackout_predict.ts` and `recalibrator.ts`, no-leakage for both global and hybrid local assimilation, determinism, candidate-set fixture, recalibrator joint probability axioms, diagnostics ceiling tolerance, provenance alignment, and 61,440-row submission CSV schema.
 
 ## Key verified findings - active benchmark world (`source: benchmark`, `risk: heuristic`, 20 seeds)
@@ -102,9 +102,10 @@ Primary forecast denominator: **candidate set** (`burnable && !affected_now`, po
 - **Calibration (`reports/validation.md`):** synthetic recovery passed (`pBase` 21.5%, `kWind` 0.4%, `kSlope` 2.1% error vs 25% threshold). Real-footprint calibration awaits `data/export/history.json`.
 - **Data quality & Phase A dry-run (`reports/data_quality.json`):** top-level report now serves all 6 real PS1 Blackout datasets. PS1 has no cell-level daily ignition labels (`risk_source: heuristic` defined in `python/configs/blackout.yaml`); the Phase A LightGBM dry-run (`reports/ignition_metrics.json`, `source: synthetic`) is kept clearly labelled synthetic and never presented as real PS1 accuracy.
 
-## Deployment (optional public URL)
+## Deployment (GitHub Pages + optional public Node host)
 
-See [`docs/DEPLOY.md`](docs/DEPLOY.md) for hardened hosting configs (`Dockerfile`, `render.yaml`, `fly.toml`, optional `vercel.json`) and local demo tunnels (`scripts/share-demo.sh` / `scripts/share-demo.ps1`). The offline workflow above remains unchanged.
+- **GitHub Pages (static client-side Fireline app):** `.github/workflows/pages.yml` builds `scripts/build_android_web.ts` (~1.35 MB, zero backend server) and deploys to `https://pranavbalaji07.github.io/Fire-Line--Ooty-Hacks-Submission-/`. Enable once in **Settings -> Pages -> Source: GitHub Actions**.
+- **Full Next.js Ember Atlas UI (`/api/*`):** See [`docs/DEPLOY.md`](docs/DEPLOY.md) for hardened hosting configs (`Dockerfile`, `render.yaml`, `fly.toml`, optional `vercel.json`) and local demo tunnels (`scripts/share-demo.sh` / `scripts/share-demo.ps1`). The offline workflow above remains unchanged.
 
 - **Serverless note (Vercel):** On serverless deployments, each function instance keeps its own in-memory rate limiter, concurrency gate, and simulate LRU cache — limits and cache hits are **not shared** across instances. Use a single-container host (Render or Fly.io) if you want shared per-instance limits and cache warmth.
 
