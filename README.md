@@ -1,6 +1,6 @@
-#  FIRELINE — wildfire simulation & containment intelligence (Ooty Hacks 2026, Mission 01)
+# FIRELINE - wildfire simulation & containment intelligence (Ooty Hacks 2026, Mission 01)
 
-> **DATA SOURCE STATUS: `real` (PS1 The Blackout: Wind Shift organiser benchmark — official brief states "Synthetic benchmark only")** — `data/raw/blackout/` is integrated end-to-end (`bo-1` .. `bo-8`). The dashboard displays a **REAL DATA** badge on every page with the PS 01 benchmark disclosure. Earlier synthetic-pipeline results below are preserved for reproducibility and explicitly labelled synthetic.
+> **DATA SOURCE STATUS: `benchmark` (`ORGANISER BENCHMARK (synthetic)` - official brief states "Synthetic benchmark only")** - `data/raw/blackout/` is integrated end-to-end (`bo-1` .. `bo-8`, accuracy overhaul `fix-A` .. `fix-G`). The dashboard displays **`ORGANISER BENCHMARK (synthetic)`** on every page (`REAL DATA` is strictly reserved for real field observations). Synthetic procedural results live separately in `reports/synthetic/`.
 
 A fully offline wildfire simulation, predictive-modelling, multi-agent coordination, and statistical evaluation platform on a **64×64 grid (100 m cells, 10-minute steps)** with **no database required** (`DATABASE_URL` is optional).
 
@@ -51,41 +51,49 @@ npm run build && npm start            # dashboard at http://localhost:3000
 # PS1 The Blackout: Wind Shift pipeline (offline, requires data/raw/blackout/)
 # Windows: python/.venv/Scripts/python.exe python/scripts/blackout_data.py --config python/configs/blackout.yaml
 # Windows: python/.venv/Scripts/python.exe python/scripts/fit_spread_model.py
-make blackout-all                     # POSIX/make: clean, fit, orient, calibrate, obs, eval, predict, dispatch, test
+make blackout-all                     # POSIX/make: clean, fit, orient, calibrate, obs, eval, diagnostics, predict, dispatch, test
 npm run blackout:orient               # north-up vs flipped orientation regression check
-npm run blackout:calibrate            # LOCO-CV global physics calibration on CAL01
-npm run blackout:obs                  # exact-match per-source observation likelihoods (CAL01)
-npm run blackout:evaluate             # 6-method CAL01 evaluation + tempering sweep
-npm run blackout:predict              # blind/CAL01 CSVs in submission/ (zero truth imports)
+npm run blackout:calibrate:dynamics   # Phase B state-initialised 12-step LOCO dynamics calibration
+npm run blackout:obs:smooth           # Phase C3 cross-fitted contaminated-Gaussian obs likelihoods
+npm run blackout:assim                # Phase C local/hybrid assimilation ablation
+npm run blackout:recalibrate          # Phase D per-horizon LOCO recalibration & thresholds
+npm run blackout:evaluate -- --particles=600  # candidate-set primary evaluation + secondary all-4,096
+npm run blackout:diagnostics          # true-state ceiling & error-source decomposition
+npm run blackout:predict -- --particles=600   # blind/CAL01 CSVs in submission/ (zero truth imports)
 npm run blackout:dispatch             # simulated 6-unit U1..U6 containment dispatch on CAL01
-npm run blackout:test                 # leakage, determinism, row-flip, sanity, CSV schema checks
+npm run blackout:test                 # leakage, determinism, row-flip, recalibrator, fixture, provenance checks
 ```
 
-## PS1 The Blackout: Wind Shift verified results (`CAL01` — brief notes "Synthetic benchmark only")
+## PS1 The Blackout: Wind Shift verified results (`CAL01`, `ORGANISER BENCHMARK (synthetic)`)
 
-- **Fitted logistic spread model (`reports/blackout/spread_model_report.json`):** 12,000 deduplicated transitions across 120 scenarios, 5-fold GroupKFold by `scenario_id`: logistic `ROC-AUC 0.8322` (`Brier 0.1164`) vs LightGBM `0.8253` (`Brier 0.1181`).
-- **Orientation check (`blackout:orient`):** north-up (`engine_row = 63 - data_row`) beats flipped on `CAL01` `affected_now` (`0.9777` vs `0.9479` pooled ROC-AUC; cutoff 42: `0.9761` vs `0.9076`, cutoff 54: `0.9442` vs `0.8345`).
-- **Calibration (`reports/blackout/calibration.json`):** `burnDuration=6, speedScale=-0.2, windUncertaintyScale=1.0, obsTempering=0.05`. In-sample `meanLL=0.1638` / LOCO-CV `meanLL=0.1675` (`AUC aff/burn/n3/n6 = 0.9796/0.9159/0.8862/0.9031`).
-- **6-method `CAL01` evaluation (`reports/blackout/evaluation.md`, 300 particles, pooled 20,480 rows):**
-  - Persistence (no physics): `AUC 0.5736`, `PR 0.2001`, `Brier 0.1161`, `LL 0.9513`
-  - Thermal-only smoothing (no physics): `AUC 0.7162`, `PR 0.2972`, `Brier 0.0902`, `LL 0.3181`
-  - Physics-only (`bo-4`): `AUC 0.9349`, `PR 0.5232`, `Brier 0.0457`, `LL 0.1471`
-  - **Full assimilation (`bo-6`, `obsTempering=0.05`)**: **`AUC 0.9476`, `PR 0.5899`, `Brier 0.0416`, `LL 0.1386`** (0 fallbacks across all 15 cutoffs; 26.0 s total runtime for all 3 scenarios)
-  - Assimilation (wind uncertainty OFF): `AUC 0.9511`, `PR 0.6031`, `Brier 0.0404`, `LL 0.1346` (slightly better on `CAL01`; uncertainty stays ON for blind scenarios)
-  - Assimilation (`quality_hint` weighting): `AUC 0.9435`, `PR 0.5774`, `Brier 0.0426`, `LL 0.1429`
+Primary forecast denominator: **candidate set** (`burnable && !affected_now`, pooled `n = 12,520` cell-cutoffs across `[18, 30, 42, 54, 66]`). All `CAL01` numbers are single-scenario (`obs` model cross-fitted via LOCO folds; see `docs/NEGATIVE_RESULTS.md` for rejected experiments).
+
+- **Fitted logistic spread model (`reports/blackout/spread_model_report.json`):** 12,000 deduplicated transitions across 120 scenarios, 5-fold GroupKFold by `scenario_id`: logistic `ROC-AUC 0.8322` (`Brier 0.1164`, `LL 0.3709`) vs LightGBM `0.8253` (`Brier 0.1181`, `LL 0.3769`).
+- **Orientation check (`blackout:orient`):** north-up (`engine_row = 63 - data_row`) beats flipped on `CAL01` `affected_now` (`0.9777` vs `0.9479` pooled ROC-AUC).
+- **Phase B dynamics (`reports/blackout/dynamics_calibration.md`):** state-initialised 12-step LOCO selected `speedScale = -0.15, burnDuration = 6` (`3/4` folds), improving 6-step true-state `new_6` LL `0.1144 -> 0.1127` (`4/5` cutoffs won).
+- **Candidate-set `CAL01` progression (`reports/blackout/evaluation.md`, `N = 600`):**
+  - Persistence (no physics): `n3 0.500/0.072/0.990 (BSS -0.077)` | `n6 0.500/0.135/1.868 (BSS -0.156)` | all-4,096 mean AUC `0.5736`
+  - Thermal-only smoothing: `n3 0.668/0.160/0.253 (BSS 0.013)` | `n6 0.695/0.292/0.385 (BSS 0.022)` | all-4,096 mean AUC `0.7162`
+  - Physics-only (`s=-0.15`): `n3 0.895/0.315/0.182 (BSS 0.152)` | `n6 0.896/0.464/0.262 (BSS 0.251)` | all-4,096 mean AUC `0.9316`
+  - Legacy global PF (`s=-0.20`, 5-bin, `N=300` prior): `n3 0.935/0.473/0.166 (BSS 0.243)` | `n6 0.936/0.641/0.233 (BSS 0.379)` | `E[n6] 1143/1693` | all-4,096 mean AUC `0.9476`
+  - Matched legacy global PF (`s=-0.20`, `N=600`): `n3 0.942/0.468/0.156 (BSS 0.254)` | `n6 0.940/0.642/0.221 (BSS 0.392)` | all-4,096 mean AUC `0.9542`
+  - Phase B+C hybrid (`g=0.05, l=0.20`, LOCO smooth mix, coherent `noReignite`, `N=600`): `n3 0.949/0.496/0.148 (BSS 0.275)` | `n6 0.948/0.670/0.205 (BSS 0.420)` | all-4,096 mean AUC `0.9585`
+  - **Phase B+C+D submitted (`+ n6 logit_shrunk`, `N=600`)**: **`n3 0.949/0.496/0.148 (BSS 0.275)`** | **`n6 0.943/0.647/0.197 (BSS 0.443)`** | **`E[n6] 1589/1693`** | all-4,096 mean AUC **`0.9583`** (0 fallbacks across all 15 cutoffs)
+  - True-state ceiling (`s=-0.15`, oracle wind): `n3 0.983/0.815/0.085` | `n6 0.984/0.899/0.113` | `E[n6] 1601/1693`
 - **Simulated 6-unit dispatch (`reports/blackout/dispatch.json`, `U1..U6`, 10 seeds, 72 steps):**
-  - 60-min delay (`t=6`): `none 3245.9 ha` vs `front 1566.6 ha` (-51.7%, 3/10 contained) vs **`mpc 1392.9 ha` (-57.1%, 4/10 contained)** vs `cf 2283.1 ha` (-29.7%, 0/10 contained)
-  - 180-min delay (`t=18`): `none 3245.9 ha` vs `front 2830.9 ha` (-12.8%) vs **`mpc 2734.7 ha` (-15.8%)** vs `cf 2833.6 ha` (-12.7%), all 0/10 contained
-- **Leakage & schema tests (`blackout:test`):** 5/5 passed (mutating/deleting `available_step > c` produces byte-identical forecasts; static check proves zero truth imports in `blackout_predict.ts`; CSV schema/bounds/non-burnable zeros verified for 61,440 rows in `submission/predictions_all.csv`).
+  - 60-min delay (`t=6`): `none 3245.9 ha` vs `front 1566.6 ha` (-51.7%, 3/10 contained) vs **`mpc 1392.9 ha` (-57.1%, 4/10 contained)** vs `cf` (pre-fix `2283.1 ha`)
+  - 180-min delay (`t=18`): `none 3245.9 ha` vs `front 2830.9 ha` (-12.8%) vs **`mpc 2734.7 ha` (-15.8%)**, all 0/10 contained
+- **Leakage, invariance & schema tests (`blackout:test`):** checks row-flip bijection, static zero-truth import in `blackout_predict.ts` and `recalibrator.ts`, no-leakage for both global and hybrid local assimilation, determinism, candidate-set fixture, recalibrator joint probability axioms, diagnostics ceiling tolerance, provenance alignment, and 61,440-row submission CSV schema.
 
-## Key verified findings — active PS1 Blackout world (`source: real`, `risk: heuristic`, brief notes "Synthetic benchmark only")
+## Key verified findings - active benchmark world (`source: benchmark`, `risk: heuristic`, 20 seeds)
 
-- **5-scenario paired evaluation** (20 seeds, `reports/RESULTS.md`, Holm-Bonferroni `p_adj`):
-  - `default`: `none 2178` · `front 107` · `mpc 101` (`-5%` vs `front`, `p_adj=1.000`; `-95%` vs `none`) · `mpc_noreplan` (stale) `873` · `mpc_noreplan_live` `93` · `cf 1012`
-  - `wind_shift`: `none 1307` · `front 390` · `mpc 171` (`-56%` vs `front`, `p_adj=0.065`; `-59%` vs `greedy`, `p_adj=0.046`) · `mpc_noens 207` · `cf 955`
-  - `reduced_fleet`: `none 2178` · `front 1208` · `mpc 501` (**`-59%` vs `front`, `p_adj=0.035`**) · `mpc_noens 453` · `cf 1763`
-  - `dry_extreme`: `none 2833` · `front 1781` · `mpc 896` (`-50%` vs `front`, `p_adj=0.062`) · `mpc_noens 997` · `cf 2518`
-  - `multi_ignition`: `none 2814` · `front 1072` · `mpc 560`
+- **5-scenario paired evaluation** (`reports/RESULTS.md`, Holm-Bonferroni `p_adj`, fixed `cf` `R=3` + live-threat `greedy_prio`/`front_prio`):
+  - `default`: `none 2178` · `greedy 108` · `front 107` · `mpc 101` (`5%` vs `front`, `p_adj=1.000`) · **`cf 108`** (down from `1012 ha`)
+  - `wind_shift`: `none 1307` · `greedy 415` · `front 390` · `mpc 171` (`56%` vs `front`, `p_adj=0.075`) · **`cf 431`** (down from `955 ha`)
+  - `reduced_fleet`: `none 2178` · `greedy 1301` · `front 1208` · `mpc 501` (**`59%` vs `front`, `p_adj=0.036`**) · **`cf 538`** (down from `1763 ha`)
+  - `dry_extreme`: `none 2833` · `greedy 1899` · `front 1781` · `mpc 896` (`50%` vs `front`, `p_adj=0.066`) · **`cf 1585`** (down from `2518 ha`)
+  - `multi_ignition`: `none 2814` · `greedy 1202` (`greedy_prio 1175`) · `front 1072` (`front_prio 1096`) · `mpc 560` (`48%` vs `front`, `p_adj=0.062`) · **`cf 685`**
+- **Procedural synthetic baseline (`reports/synthetic/RESULTS.md`, `source: synthetic`, 20 seeds):** `default` `front 260` / `cf 101` / `mpc 77`; `wind_shift` `front 213` / `cf 131` / `mpc 94`; `reduced_fleet` `front 1114` / `cf 670` / `mpc 281`; `dry_extreme` `front 1968` / `cf 1887` / `mpc 1709`; `multi_ignition` `front 1424` / `cf 1097` / `mpc 770`. Fixed `cf` beats `front` on all 5 procedural scenarios yet still trails `mpc`.
 - **Real-world ignition-location robustness (`reports/blackout/ignition_robustness.json`, 5 sites x 5 seeds):** `front 84 ha` vs `mpc 79 ha` (`-6%`, `p_adj=0.455`, not significant with 6 corner/edge bases and no settlements).
 - **Ensemble & firebreak ablations (`reports/ablations.md`, 20 seeds):**
   - Ensemble forecast shows **no significant gain** over static risk scoring in `wind_shift` (persistence: `170.9 vs 207.3 ha`, `p=0.492`; known weather: `142.2 vs 207.3 ha`, `p=0.185`) or `dry_extreme` (`895.8 vs 996.7 ha`, `p=0.717`).

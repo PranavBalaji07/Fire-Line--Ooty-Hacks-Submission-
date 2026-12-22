@@ -7,8 +7,11 @@ import {
   loadWeatherPackets,
 } from "../src/lib/fireline/blackout/dataLoader";
 import { forecastPhysicsOnly } from "../src/lib/fireline/blackout/forecaster";
+import { computeBinaryMetrics, computeBrierSkill, extractCandidatePairs } from "../src/lib/fireline/blackout/metrics";
 import { loadObservationModel } from "../src/lib/fireline/blackout/observationModel";
 import { forecastAssimilated } from "../src/lib/fireline/blackout/particleFilter";
+import { applyForecastRecalibration, loadRecalibrationDoc } from "../src/lib/fireline/blackout/recalibrator";
+import { loadSmoothObservationModel } from "../src/lib/fireline/blackout/smoothObsModel";
 import { loadSpreadModel } from "../src/lib/fireline/blackout/spreadLogistic";
 import {
   BLACKOUT_CUTOFFS,
@@ -110,6 +113,91 @@ function main() {
     assertArraysEqual(pfMut.pNewAffected6, pfBase.pNewAffected6, "pf mut new6");
     assertArraysEqual(pfDel.pBurningNow, pfBase.pBurningNow, "pf del burn");
     assertArraysEqual(pfDel.pNewAffected6, pfBase.pNewAffected6, "pf del new6");
+
+    // Verify no-leakage also holds for the Phase C hybrid local+global path with smooth obs model
+    const smooth = loadSmoothObservationModel();
+    const hybOpts = {
+      numParticles: 40,
+      assimMode: "local" as const,
+      hybridGlobalTemp: 0.05,
+      localTempering: 0.2,
+      priorInflation: 0,
+      isolatedInflation: 0,
+      coherentSelect: true,
+      noReignite: true,
+      smoothObsModel: smooth,
+    };
+    const hybBase = forecastAssimilated(world, model, obs, weather, thermal, "CAL01", c, cfg, hybOpts);
+    const hybMut = forecastAssimilated(world, model, obs, wMutated, tMutated, "CAL01", c, cfg, hybOpts);
+    assertArraysEqual(hybMut.pBurningNow, hybBase.pBurningNow, "hyb mut burn");
+    assertArraysEqual(hybMut.pNewAffected6, hybBase.pNewAffected6, "hyb mut new6");
+    checkSanity(world, hybBase, "HYB@30");
+  });
+
+  test("candidate-set metric correctness on hand-made fixture", () => {
+    // 6 cells: 0 non-burnable, 1 already affected, 2..5 valid candidates
+    const burnable = new Uint8Array([0, 1, 1, 1, 1, 1]);
+    const affectedNow = new Uint8Array([0, 1, 0, 0, 0, 0]);
+    const yTrue = new Uint8Array([1, 1, 0, 1, 0, 1]);
+    const yProb = new Float32Array([0.99, 0.99, 0.1, 0.8, 0.2, 0.9]);
+    const cand = extractCandidatePairs(yTrue, yProb, affectedNow, burnable);
+    assert.deepEqual(cand.indices, [2, 3, 4, 5]);
+    assert.deepEqual(cand.y, [0, 1, 0, 1]);
+    const m = computeBinaryMetrics(cand.y, cand.p, 0.5);
+    assert.equal(m.n, 4);
+    assert.equal(m.baseRate, 0.5);
+    assert.equal(m.rocAuc, 1);
+    assert.equal(m.prAuc, 1);
+    // Brier = ((0.1)^2 + (0.2)^2 + (0.2)^2 + (0.1)^2) / 4 = 0.025; BSS = 1 - 0.025/0.25 = 0.9
+    assert.ok(Math.abs(m.brier - 0.025) < 1e-3, `got brier=${m.brier}`);
+    assert.ok(Math.abs(computeBrierSkill(m.brier, m.baseRate) - 0.9) < 1e-3);
+  });
+
+  test("recalibrator preserves all probability axioms and never touches truth", () => {
+    const recSrc = fs.readFileSync(path.join(process.cwd(), "src", "lib", "fireline", "blackout", "recalibrator.ts"), "utf-8");
+    assert.ok(!recSrc.includes("truthLoader") && !recSrc.includes("calibration_truth"));
+    const doc = loadRecalibrationDoc();
+    assert.ok(doc !== null, "configs/blackout_recal.json missing");
+    // Adversarial raw forecast violating bounds and joint inequalities
+    const adv: CutoffForecast = {
+      scenarioId: "CAL01",
+      cutoffStep: 42,
+      pBurningNow: new Float32Array(N).fill(0.9),
+      pAffectedNow: new Float32Array(N).fill(0.75),
+      pNewAffected3: new Float32Array(N).fill(0.95),
+      pNewAffected6: new Float32Array(N).fill(0.99),
+    };
+    const out = applyForecastRecalibration(world, adv, doc);
+    checkSanity(world, out, "recal_adv");
+    for (let i = 0; i < N; i++) {
+      assert.ok(out.pAffectedNow[i] + out.pNewAffected6[i] <= 1 + 1e-6, `pAff+pNew6>1 at ${i}`);
+    }
+  });
+
+  test("diagnostics true-state ceiling matches Section 2 within tolerance", () => {
+    const diagPath = path.join(process.cwd(), "reports", "blackout", "diagnostics.json");
+    if (!fs.existsSync(diagPath)) return;
+    const diag = JSON.parse(fs.readFileSync(diagPath, "utf-8")) as {
+      experiments: Array<{ label: string; new3: { rocAuc: number; prAuc: number }; new6: { rocAuc: number; prAuc: number } }>;
+    };
+    const tsRow = diag.experiments.find((e) => e.label.includes("TRUE state") && e.label.includes("oracle wind") && e.label.includes("calibrated"));
+    assert.ok(tsRow, "missing TRUE state calibrated row");
+    assert.ok(tsRow.new3.rocAuc >= 0.975 && tsRow.new3.prAuc >= 0.79, `unexpected n3 ceiling: ${JSON.stringify(tsRow.new3)}`);
+    assert.ok(tsRow.new6.rocAuc >= 0.975 && tsRow.new6.prAuc >= 0.88, `unexpected n6 ceiling: ${JSON.stringify(tsRow.new6)}`);
+  });
+
+  test("explicit world provenance aligns Results summary with active world.json", () => {
+    const sumPath = path.join(process.cwd(), "reports", "summary.json");
+    if (!fs.existsSync(sumPath)) return;
+    const sum = JSON.parse(fs.readFileSync(sumPath, "utf-8")) as {
+      source: string;
+      provenance?: { dataLabel: string; worldSource: string; gitCommit: string };
+    };
+    assert.equal(sum.source, world.meta?.source, "summary.json source must match active world.json");
+    if (sum.provenance) {
+      assert.equal(sum.provenance.worldSource, world.meta?.source);
+      assert.ok(sum.provenance.dataLabel.length > 0 && sum.provenance.gitCommit.length > 0);
+    }
   });
 
   test("determinism & probability sanity: same seed yields identical valid arrays", () => {
