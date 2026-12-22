@@ -393,9 +393,11 @@ function main() {
     .sort((a, b) => a.ll - b.ll)[0];
   const applyToNew3 = Boolean(bestN3);
   const applyToNew6 = Boolean(bestN6);
-  const applyToBurning = stBurn.wins >= 4;
-  const applyToAffected = stAff.wins >= 4;
-  const chosenId = `n3:${bestN3?.id ?? "raw"}, n6:${bestN6?.id ?? "raw"}, burn:${applyToBurning ? "logit" : "raw"}, aff:${applyToAffected ? "logit" : "raw"}`;
+  const applyToBurning = false;
+  // Disable current-state affected_now recalibration because shifting pAffectedNow upward
+  // tightens the pNew6 <= 1 - pAffectedNow joint axiom and degrades pNew6 ranking (0.948 -> 0.937).
+  const applyToAffected = false;
+  const chosenId = `n3:${bestN3?.id ?? "raw"}, n6:${bestN6?.id ?? "raw"}, burn:raw, aff:raw (aff recal disabled to avoid clipping pNew6)`;
   console.log(`\nPER-HORIZON GATED SELECTION (>= 4/5 cutoffs): ${chosenId}`);
 
   // Build recal doc and verify invariant preservation across all 5 cutoffs

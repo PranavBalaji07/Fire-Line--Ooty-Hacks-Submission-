@@ -105,17 +105,27 @@ export class NearestFireGreedy extends Base {
   }
 }
 
-function unburnedNeighbourPriority(sim: Simulator): Float32Array {
+function liveSpreadThreatPriority(ctx: Ctx): Float32Array {
+  const { sim, world, weather } = ctx;
+  const wf = sim.windFactors(weather);
+  const mf = sim.moistureFactor(weather);
   const prio = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     if (sim.state[i] !== STATE.BURNING) continue;
     const [y, x] = yx(i);
-    let cnt = 0;
-    for (const [dy, dx] of DIRS) {
-      const yy = y + dy, xx = x + dx;
-      if (yy >= 0 && xx >= 0 && yy < GRID && xx < GRID && sim.state[yy * GRID + xx] === STATE.UNBURNED) cnt++;
+    let score = 0;
+    for (let k = 0; k < 8; k++) {
+      const yy = y + DIRS[k][0];
+      const xx = x + DIRS[k][1];
+      if (yy < 0 || xx < 0 || yy >= GRID || xx >= GRID) continue;
+      const j = yy * GRID + xx;
+      if (sim.state[j] !== STATE.UNBURNED) continue;
+      const p = sim.spreadProb(i, k, wf, mf);
+      if (p <= 0) continue;
+      const val = 1 + 2 * Math.min(1, world.value[j] / 10);
+      score += p * val * (1 + world.load[j]);
     }
-    prio[i] = cnt;
+    prio[i] = score;
   }
   return prio;
 }
@@ -125,7 +135,7 @@ export class NearestFrontGreedy extends Base {
     super(id, label);
   }
   decide(ctx: Ctx): Decision[] {
-    this.priority = this.usePrio ? unburnedNeighbourPriority(ctx.sim) : null;
+    this.priority = this.usePrio ? liveSpreadThreatPriority(ctx) : null;
     const front = burningCells(ctx.sim).filter((c) => {
       const [y, x] = yx(c);
       return DIRS.some(([dy, dx]) => {
@@ -158,10 +168,10 @@ export class NearestFireGreedyPrio extends NearestFireGreedy {
   constructor() {
     super();
     this.id = "greedy_prio";
-    this.label = "Nearest-fire greedy + local priority";
+    this.label = "Nearest-fire greedy + live threat priority";
   }
   decide(ctx: Ctx): Decision[] {
-    this.priority = unburnedNeighbourPriority(ctx.sim);
+    this.priority = liveSpreadThreatPriority(ctx);
     return super.decide(ctx);
   }
 }
@@ -418,7 +428,7 @@ export function makeStrategy(id: string, mpc: Partial<MPCConfig> = {}): Strategy
     case "greedy": return new NearestFireGreedy();
     case "front": return new NearestFrontGreedy(false);
     case "greedy_prio": return new NearestFireGreedyPrio();
-    case "front_prio": return new NearestFrontGreedy(true, "front_prio", "Nearest-front greedy + local priority");
+    case "front_prio": return new NearestFrontGreedy(true, "front_prio", "Nearest-front greedy + live threat priority");
     case "risk": return new RiskPrioritised();
     case "mpc": return new OptimisedMPC("mpc", "Optimised MPC", mpc);
     case "mpc_fb": return new OptimisedMPC("mpc_fb", "MPC + firebreak min-cut", { useFirebreaks: true, ...mpc });
@@ -434,8 +444,8 @@ export const STRATEGY_LABELS: Record<string, string> = {
   random: "Random static placement",
   greedy: "Nearest-fire greedy",
   front: "Nearest-front greedy",
-  greedy_prio: "Nearest-fire greedy + prio",
-  front_prio: "Nearest-front greedy + prio",
+  greedy_prio: "Nearest-fire greedy + threat prio",
+  front_prio: "Nearest-front greedy + threat prio",
   risk: "Risk-prioritised (static map)",
   mpc: "Optimised MPC",
   mpc_fb: "MPC + firebreak min-cut",

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T09:50:04.530Z",
-  "gitCommit": "920c42b",
-  "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
-  "source": "real",
+  "generatedAt": "2026-12-22T04:02:59.308Z",
+  "gitCommit": "5efcb52",
+  "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
+  "source": "benchmark",
   "riskSource": "heuristic",
   "inputs": [
     {
@@ -47,7 +47,7 @@
       "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
     }
   ],
-  "totalBytes": 3668515,
+  "totalBytes": 4101902,
   "replays": [
     {
       "scenario": "default",
@@ -58,10 +58,10 @@
         "crew": 3
       },
       "file": "default__greedy__101.json",
-      "bytes": 26240,
-      "source": "real",
+      "bytes": 26250,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -104,8 +104,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "default",
@@ -116,10 +116,10 @@
         "crew": 3
       },
       "file": "default__front__101.json",
-      "bytes": 24579,
-      "source": "real",
+      "bytes": 24589,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -162,8 +162,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "default",
@@ -174,10 +174,10 @@
         "crew": 3
       },
       "file": "default__mpc__101.json",
-      "bytes": 159312,
-      "source": "real",
+      "bytes": 159322,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -220,8 +220,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "default",
@@ -232,10 +232,10 @@
         "crew": 3
       },
       "file": "default__cf__101.json",
-      "bytes": 309516,
-      "source": "real",
+      "bytes": 117973,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -278,8 +278,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "wind_shift",
@@ -290,10 +290,10 @@
         "crew": 2
       },
       "file": "wind_shift__greedy__101.json",
-      "bytes": 50732,
-      "source": "real",
+      "bytes": 50742,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -336,8 +336,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "wind_shift",
@@ -348,10 +348,10 @@
         "crew": 2
       },
       "file": "wind_shift__front__101.json",
-      "bytes": 46232,
-      "source": "real",
+      "bytes": 46242,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -394,8 +394,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "wind_shift",
@@ -406,10 +406,10 @@
         "crew": 2
       },
       "file": "wind_shift__mpc__101.json",
-      "bytes": 376397,
-      "source": "real",
+      "bytes": 376407,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -452,8 +452,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "wind_shift",
@@ -464,10 +464,10 @@
         "crew": 2
       },
       "file": "wind_shift__cf__101.json",
-      "bytes": 192897,
-      "source": "real",
+      "bytes": 319704,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -510,8 +510,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "reduced_fleet",
@@ -522,10 +522,10 @@
         "crew": 1
       },
       "file": "reduced_fleet__greedy__101.json",
-      "bytes": 68888,
-      "source": "real",
+      "bytes": 68898,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -568,8 +568,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "reduced_fleet",
@@ -580,10 +580,10 @@
         "crew": 1
       },
       "file": "reduced_fleet__front__101.json",
-      "bytes": 72601,
-      "source": "real",
+      "bytes": 72611,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -626,8 +626,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "reduced_fleet",
@@ -638,10 +638,10 @@
         "crew": 1
       },
       "file": "reduced_fleet__mpc__101.json",
-      "bytes": 506689,
-      "source": "real",
+      "bytes": 506699,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -684,8 +684,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "reduced_fleet",
@@ -696,10 +696,10 @@
         "crew": 1
       },
       "file": "reduced_fleet__cf__101.json",
-      "bytes": 296436,
-      "source": "real",
+      "bytes": 561227,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -742,8 +742,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "dry_extreme",
@@ -754,10 +754,10 @@
         "crew": 3
       },
       "file": "dry_extreme__greedy__101.json",
-      "bytes": 104024,
-      "source": "real",
+      "bytes": 104035,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -800,8 +800,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "dry_extreme",
@@ -812,10 +812,10 @@
         "crew": 3
       },
       "file": "dry_extreme__front__101.json",
-      "bytes": 98206,
-      "source": "real",
+      "bytes": 98216,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -858,8 +858,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "dry_extreme",
@@ -870,10 +870,10 @@
         "crew": 3
       },
       "file": "dry_extreme__mpc__101.json",
-      "bytes": 366234,
-      "source": "real",
+      "bytes": 366244,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -916,8 +916,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "dry_extreme",
@@ -928,10 +928,10 @@
         "crew": 3
       },
       "file": "dry_extreme__cf__101.json",
-      "bytes": 319824,
-      "source": "real",
+      "bytes": 517595,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -974,8 +974,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "multi_ignition",
@@ -986,10 +986,10 @@
         "crew": 3
       },
       "file": "multi_ignition__greedy__101.json",
-      "bytes": 62804,
-      "source": "real",
+      "bytes": 62814,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -1032,8 +1032,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "multi_ignition",
@@ -1044,10 +1044,10 @@
         "crew": 3
       },
       "file": "multi_ignition__front__101.json",
-      "bytes": 60623,
-      "source": "real",
+      "bytes": 60633,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -1090,8 +1090,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "multi_ignition",
@@ -1102,10 +1102,10 @@
         "crew": 3
       },
       "file": "multi_ignition__mpc__101.json",
-      "bytes": 267407,
-      "source": "real",
+      "bytes": 267417,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -1148,8 +1148,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     },
     {
       "scenario": "multi_ignition",
@@ -1160,10 +1160,10 @@
         "crew": 3
       },
       "file": "multi_ignition__cf__101.json",
-      "bytes": 258874,
-      "source": "real",
+      "bytes": 294284,
+      "source": "benchmark",
       "riskSource": "heuristic",
-      "worldHash": "3f1967f8548abfa75337242b42fa51c602677c90a323b5610c382391c4708a28",
+      "worldHash": "ab228c6997db8aa7225202b8d2c65df343f3dc0462522089eaed11c66f4559dd",
       "inputs": [
         {
           "name": "calibration_truth.csv",
@@ -1206,8 +1206,8 @@
           "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464"
         }
       ],
-      "generatedAt": "2026-12-21T09:50:04.530Z",
-      "gitCommit": "920c42b"
+      "generatedAt": "2026-12-22T04:02:59.308Z",
+      "gitCommit": "5efcb52"
     }
   ]
 }

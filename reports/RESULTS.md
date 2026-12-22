@@ -1,4 +1,4 @@
-> **DATA SOURCE: REAL** (risk layer: `heuristic` · runtime: 678.0s · 20 paired seeds/scenario)
+> **DATA SOURCE: ORGANISER BENCHMARK (synthetic)** (world: `data\export\world.json` | risk: `heuristic` | weather: `scenario_shift_model` | commit: `5efcb52` | 20 paired seeds/scenario)
 
 # FIRELINE evaluation results
 
@@ -15,15 +15,15 @@ Single ignition in the west, steady 6 m/s wind toward the east (towards a settle
 | Random static placement | 1793 [1438, 2102] | 130 | 10 | 29.9 | 567 | 35 |
 | Nearest-fire greedy | 108 [87, 127] | 32 | 100 | 27.9 | 33 | 35 |
 | Nearest-front greedy | 107 [86, 126] | 32 | 100 | 27.8 | 33 | 34 |
-| Nearest-fire greedy + prio | 108 [87, 127] | 32 | 100 | 27.9 | 33 | 35 |
-| Nearest-front greedy + prio | 107 [86, 126] | 32 | 100 | 27.8 | 33 | 34 |
+| Nearest-fire greedy + threat prio | 108 [87, 127] | 32 | 100 | 27.9 | 33 | 35 |
+| Nearest-front greedy + threat prio | 107 [86, 126] | 32 | 100 | 27.7 | 33 | 34 |
 | Risk-prioritised (static map) | 143 [88, 235] | 37 | 100 | 37.9 | 44 | 49 |
 | Optimised MPC | 101 [77, 130] | 31 | 100 | 27.7 | 31 | 36 |
 | MPC + firebreak min-cut | 101 [77, 130] | 31 | 100 | 27.7 | 31 | 36 |
 | MPC without ensemble | 92 [74, 109] | 29 | 100 | 26.2 | 28 | 30 |
 | MPC plan-once (stale forecast) | 873 [490, 1254] | 85 | 50 | 31.8 | 276 | 36 |
 | MPC plan-once (live threat) | 93 [74, 110] | 29 | 100 | 27.9 | 28 | 31 |
-| Counterfactual dispatch (CRN) | 1012 [742, 1283] | 119 | 45 | 31.8 | 318 | 144 |
+| Counterfactual dispatch (CRN) | 108 [86, 127] | 32 | 100 | 25.6 | 33 | 34 |
 
 **Paired comparison on burned area (positive = fewer ha burned than reference):**
 
@@ -34,38 +34,38 @@ Single ignition in the west, steady 6 m/s wind toward the east (towards a settle
 | Nearest-fire greedy | No intervention | 2070 [1702, 2339] | 95% | 90% | <0.001 | 0.015 |
 | Nearest-front greedy | Nearest-fire greedy | 1 [-0, 3] | 1% | 15% | 0.197 | 1.000 |
 | Nearest-front greedy | No intervention | 2071 [1704, 2341] | 95% | 90% | <0.001 | 0.015 |
-| Nearest-fire greedy + prio | Nearest-fire greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-fire greedy + prio | Nearest-front greedy | -1 [-3, 0] | -1% | 5% | 0.197 | 1.000 |
-| Nearest-fire greedy + prio | No intervention | 2070 [1702, 2339] | 95% | 90% | <0.001 | 0.015 |
-| Nearest-front greedy + prio | Nearest-fire greedy | 1 [-0, 3] | 1% | 15% | 0.197 | 1.000 |
-| Nearest-front greedy + prio | Nearest-front greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-front greedy + prio | No intervention | 2071 [1704, 2341] | 95% | 90% | <0.001 | 0.015 |
+| Nearest-fire greedy + threat prio | Nearest-fire greedy | 0 [0, 0] | 0% | 5% | 1.000 | 1.000 |
+| Nearest-fire greedy + threat prio | Nearest-front greedy | -1 [-2, 0] | -1% | 10% | 0.279 | 1.000 |
+| Nearest-fire greedy + threat prio | No intervention | 2070 [1702, 2340] | 95% | 90% | <0.001 | 0.015 |
+| Nearest-front greedy + threat prio | Nearest-fire greedy | 1 [-0, 3] | 1% | 20% | 0.176 | 1.000 |
+| Nearest-front greedy + threat prio | Nearest-front greedy | 0 [0, 0] | 0% | 5% | 1.000 | 1.000 |
+| Nearest-front greedy + threat prio | No intervention | 2071 [1704, 2341] | 95% | 90% | <0.001 | 0.015 |
 | Risk-prioritised (static map) | Nearest-fire greedy | -35 [-121, 8] | -33% | 60% | 0.862 | 1.000 |
 | Risk-prioritised (static map) | Nearest-front greedy | -36 [-121, 7] | -34% | 55% | 1.000 | 1.000 |
 | Risk-prioritised (static map) | No intervention | 2035 [1679, 2310] | 93% | 90% | <0.001 | 0.015 |
-| Optimised MPC | Nearest-fire greedy | 6 [-12, 19] | 6% | 70% | 0.026 | 0.879 |
+| Optimised MPC | Nearest-fire greedy | 6 [-12, 19] | 6% | 70% | 0.026 | 1.000 |
 | Optimised MPC | Nearest-front greedy | 5 [-13, 19] | 5% | 70% | 0.043 | 1.000 |
 | Optimised MPC | No intervention | 2076 [1704, 2345] | 95% | 90% | <0.001 | 0.015 |
-| MPC + firebreak min-cut | Nearest-fire greedy | 6 [-12, 19] | 6% | 70% | 0.026 | 0.879 |
+| MPC + firebreak min-cut | Nearest-fire greedy | 6 [-12, 19] | 6% | 70% | 0.026 | 1.000 |
 | MPC + firebreak min-cut | Nearest-front greedy | 5 [-13, 19] | 5% | 70% | 0.043 | 1.000 |
 | MPC + firebreak min-cut | No intervention | 2076 [1704, 2345] | 95% | 90% | <0.001 | 0.015 |
-| MPC without ensemble | Nearest-fire greedy | 16 [8, 24] | 15% | 75% | 0.003 | 0.119 |
-| MPC without ensemble | Nearest-front greedy | 15 [7, 23] | 14% | 75% | 0.004 | 0.166 |
+| MPC without ensemble | Nearest-fire greedy | 16 [8, 24] | 15% | 75% | 0.003 | 0.132 |
+| MPC without ensemble | Nearest-front greedy | 15 [7, 23] | 14% | 75% | 0.004 | 0.185 |
 | MPC without ensemble | No intervention | 2086 [1714, 2357] | 96% | 90% | <0.001 | 0.015 |
-| MPC plan-once (stale forecast) | Nearest-fire greedy | -765 [-1142, -390] | -709% | 35% | 0.023 | 0.832 |
-| MPC plan-once (stale forecast) | Nearest-front greedy | -766 [-1143, -390] | -717% | 35% | 0.026 | 0.879 |
+| MPC plan-once (stale forecast) | Nearest-fire greedy | -765 [-1142, -390] | -709% | 35% | 0.023 | 0.968 |
+| MPC plan-once (stale forecast) | Nearest-front greedy | -766 [-1143, -390] | -717% | 35% | 0.026 | 1.000 |
 | MPC plan-once (stale forecast) | No intervention | 1305 [923, 1684] | 60% | 90% | <0.001 | 0.015 |
-| MPC plan-once (live threat) | Nearest-fire greedy | 15 [9, 21] | 14% | 80% | <0.001 | 0.032 |
-| MPC plan-once (live threat) | Nearest-front greedy | 14 [8, 20] | 13% | 80% | 0.001 | 0.046 |
+| MPC plan-once (live threat) | Nearest-fire greedy | 15 [9, 21] | 14% | 80% | <0.001 | 0.035 |
+| MPC plan-once (live threat) | Nearest-front greedy | 14 [8, 20] | 13% | 80% | 0.001 | 0.051 |
 | MPC plan-once (live threat) | No intervention | 2085 [1715, 2355] | 96% | 90% | <0.001 | 0.015 |
-| Counterfactual dispatch (CRN) | Nearest-fire greedy | -904 [-1179, -643] | -838% | 0% | <0.001 | 0.015 |
-| Counterfactual dispatch (CRN) | Nearest-front greedy | -905 [-1181, -644] | -847% | 0% | <0.001 | 0.015 |
-| Counterfactual dispatch (CRN) | No intervention | 1166 [865, 1432] | 54% | 90% | <0.001 | 0.015 |
+| Counterfactual dispatch (CRN) | Nearest-fire greedy | 0 [-6, 8] | 0% | 40% | 0.776 | 1.000 |
+| Counterfactual dispatch (CRN) | Nearest-front greedy | -1 [-7, 8] | -1% | 35% | 0.449 | 1.000 |
+| Counterfactual dispatch (CRN) | No intervention | 2070 [1701, 2342] | 95% | 90% | <0.001 | 0.015 |
 | MPC + firebreak min-cut | Optimised MPC | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
 | MPC without ensemble | Optimised MPC | 9 [-5, 27] | 9% | 50% | 0.586 | 1.000 |
-| MPC plan-once (stale forecast) | Optimised MPC | -772 [-1140, -400] | -761% | 15% | 0.004 | 0.167 |
+| MPC plan-once (stale forecast) | Optimised MPC | -772 [-1140, -400] | -761% | 15% | 0.004 | 0.186 |
 | MPC plan-once (live threat) | Optimised MPC | 9 [-3, 25] | 8% | 45% | 0.554 | 1.000 |
-| Counterfactual dispatch (CRN) | Optimised MPC | -911 [-1176, -651] | -898% | 0% | <0.001 | 0.015 |
+| Counterfactual dispatch (CRN) | Optimised MPC | -6 [-19, 11] | -6% | 25% | 0.081 | 1.000 |
 
 ## Wind shift (`wind_shift`)
 Wind swings from east to south and strengthens at t=20 (3 h 20 min): the flank becomes the head. 5 units. Tests adaptability.
@@ -76,15 +76,15 @@ Wind swings from east to south and strengthens at t=20 (3 h 20 min): the flank b
 | Random static placement | 1140 [916, 1344] | 124 | 40 | 23.0 | 356 | 17 |
 | Nearest-fire greedy | 415 [277, 554] | 66 | 100 | 35.3 | 129 | 82 |
 | Nearest-front greedy | 390 [262, 511] | 63 | 100 | 34.9 | 121 | 82 |
-| Nearest-fire greedy + prio | 415 [277, 554] | 66 | 100 | 35.3 | 129 | 82 |
-| Nearest-front greedy + prio | 390 [262, 511] | 63 | 100 | 34.9 | 121 | 82 |
+| Nearest-fire greedy + threat prio | 415 [277, 554] | 66 | 100 | 35.2 | 129 | 83 |
+| Nearest-front greedy + threat prio | 390 [262, 510] | 63 | 100 | 34.5 | 121 | 82 |
 | Risk-prioritised (static map) | 413 [252, 583] | 62 | 100 | 48.8 | 128 | 97 |
 | Optimised MPC | 171 [104, 256] | 42 | 100 | 26.2 | 53 | 59 |
 | MPC + firebreak min-cut | 171 [104, 256] | 42 | 100 | 26.2 | 53 | 59 |
 | MPC without ensemble | 207 [123, 306] | 44 | 100 | 28.2 | 64 | 65 |
 | MPC plan-once (stale forecast) | 813 [575, 1049] | 106 | 65 | 28.6 | 254 | 42 |
 | MPC plan-once (live threat) | 180 [123, 249] | 44 | 100 | 29.1 | 55 | 64 |
-| Counterfactual dispatch (CRN) | 955 [748, 1153] | 105 | 85 | 20.1 | 297 | 101 |
+| Counterfactual dispatch (CRN) | 431 [257, 616] | 65 | 95 | 36.9 | 134 | 119 |
 
 **Paired comparison on burned area (positive = fewer ha burned than reference):**
 
@@ -95,38 +95,38 @@ Wind swings from east to south and strengthens at t=20 (3 h 20 min): the flank b
 | Nearest-fire greedy | No intervention | 892 [678, 1102] | 68% | 90% | <0.001 | 0.016 |
 | Nearest-front greedy | Nearest-fire greedy | 25 [-0, 58] | 6% | 45% | 0.084 | 1.000 |
 | Nearest-front greedy | No intervention | 917 [701, 1118] | 70% | 90% | <0.001 | 0.016 |
-| Nearest-fire greedy + prio | Nearest-fire greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-fire greedy + prio | Nearest-front greedy | -25 [-58, 0] | -6% | 15% | 0.084 | 1.000 |
-| Nearest-fire greedy + prio | No intervention | 892 [678, 1102] | 68% | 90% | <0.001 | 0.016 |
-| Nearest-front greedy + prio | Nearest-fire greedy | 25 [-0, 58] | 6% | 45% | 0.084 | 1.000 |
-| Nearest-front greedy + prio | Nearest-front greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-front greedy + prio | No intervention | 917 [701, 1118] | 70% | 90% | <0.001 | 0.016 |
+| Nearest-fire greedy + threat prio | Nearest-fire greedy | 0 [0, 1] | 0% | 5% | 1.000 | 1.000 |
+| Nearest-fire greedy + threat prio | Nearest-front greedy | -25 [-58, 0] | -6% | 15% | 0.084 | 1.000 |
+| Nearest-fire greedy + threat prio | No intervention | 892 [678, 1102] | 68% | 90% | <0.001 | 0.016 |
+| Nearest-front greedy + threat prio | Nearest-fire greedy | 25 [0, 58] | 6% | 45% | 0.071 | 1.000 |
+| Nearest-front greedy + threat prio | Nearest-front greedy | 0 [0, 0] | 0% | 5% | 1.000 | 1.000 |
+| Nearest-front greedy + threat prio | No intervention | 917 [701, 1118] | 70% | 90% | <0.001 | 0.016 |
 | Risk-prioritised (static map) | Nearest-fire greedy | 2 [-144, 158] | 0% | 35% | 0.794 | 1.000 |
 | Risk-prioritised (static map) | Nearest-front greedy | -23 [-164, 132] | -6% | 35% | 0.728 | 1.000 |
 | Risk-prioritised (static map) | No intervention | 894 [665, 1134] | 68% | 90% | <0.001 | 0.016 |
-| Optimised MPC | Nearest-fire greedy | 244 [128, 376] | 59% | 75% | 0.001 | 0.046 |
-| Optimised MPC | Nearest-front greedy | 219 [115, 336] | 56% | 75% | 0.002 | 0.065 |
+| Optimised MPC | Nearest-fire greedy | 244 [128, 376] | 59% | 75% | 0.001 | 0.051 |
+| Optimised MPC | Nearest-front greedy | 219 [115, 336] | 56% | 75% | 0.002 | 0.075 |
 | Optimised MPC | No intervention | 1136 [915, 1338] | 87% | 90% | <0.001 | 0.016 |
-| MPC + firebreak min-cut | Nearest-fire greedy | 244 [128, 376] | 59% | 75% | 0.001 | 0.046 |
-| MPC + firebreak min-cut | Nearest-front greedy | 219 [115, 336] | 56% | 75% | 0.002 | 0.065 |
+| MPC + firebreak min-cut | Nearest-fire greedy | 244 [128, 376] | 59% | 75% | 0.001 | 0.051 |
+| MPC + firebreak min-cut | Nearest-front greedy | 219 [115, 336] | 56% | 75% | 0.002 | 0.075 |
 | MPC + firebreak min-cut | No intervention | 1136 [915, 1338] | 87% | 90% | <0.001 | 0.016 |
-| MPC without ensemble | Nearest-fire greedy | 208 [65, 360] | 50% | 65% | 0.014 | 0.428 |
-| MPC without ensemble | Nearest-front greedy | 183 [50, 315] | 47% | 60% | 0.026 | 0.678 |
+| MPC without ensemble | Nearest-fire greedy | 208 [65, 360] | 50% | 65% | 0.014 | 0.497 |
+| MPC without ensemble | Nearest-front greedy | 183 [50, 315] | 47% | 60% | 0.026 | 0.809 |
 | MPC without ensemble | No intervention | 1100 [871, 1310] | 84% | 90% | <0.001 | 0.016 |
-| MPC plan-once (stale forecast) | Nearest-fire greedy | -398 [-574, -233] | -96% | 15% | 0.001 | 0.046 |
-| MPC plan-once (stale forecast) | Nearest-front greedy | -423 [-590, -261] | -109% | 10% | <0.001 | 0.022 |
+| MPC plan-once (stale forecast) | Nearest-fire greedy | -398 [-574, -233] | -96% | 15% | 0.001 | 0.051 |
+| MPC plan-once (stale forecast) | Nearest-front greedy | -423 [-590, -261] | -109% | 10% | <0.001 | 0.024 |
 | MPC plan-once (stale forecast) | No intervention | 494 [313, 701] | 38% | 90% | <0.001 | 0.016 |
-| MPC plan-once (live threat) | Nearest-fire greedy | 235 [91, 388] | 57% | 65% | 0.008 | 0.268 |
-| MPC plan-once (live threat) | Nearest-front greedy | 210 [73, 348] | 54% | 65% | 0.009 | 0.296 |
+| MPC plan-once (live threat) | Nearest-fire greedy | 235 [91, 388] | 57% | 65% | 0.008 | 0.308 |
+| MPC plan-once (live threat) | Nearest-front greedy | 210 [73, 348] | 54% | 65% | 0.009 | 0.341 |
 | MPC plan-once (live threat) | No intervention | 1127 [891, 1344] | 86% | 90% | <0.001 | 0.016 |
-| Counterfactual dispatch (CRN) | Nearest-fire greedy | -540 [-721, -360] | -130% | 10% | <0.001 | 0.020 |
-| Counterfactual dispatch (CRN) | Nearest-front greedy | -565 [-739, -395] | -145% | 5% | <0.001 | 0.016 |
-| Counterfactual dispatch (CRN) | No intervention | 352 [250, 458] | 27% | 90% | <0.001 | 0.016 |
+| Counterfactual dispatch (CRN) | Nearest-fire greedy | -16 [-204, 165] | -4% | 45% | 0.962 | 1.000 |
+| Counterfactual dispatch (CRN) | Nearest-front greedy | -41 [-222, 134] | -11% | 45% | 0.887 | 1.000 |
+| Counterfactual dispatch (CRN) | No intervention | 876 [685, 1067] | 67% | 90% | <0.001 | 0.016 |
 | MPC + firebreak min-cut | Optimised MPC | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
 | MPC without ensemble | Optimised MPC | -36 [-125, 45] | -21% | 35% | 0.492 | 1.000 |
-| MPC plan-once (stale forecast) | Optimised MPC | -642 [-854, -429] | -376% | 10% | <0.001 | 0.020 |
+| MPC plan-once (stale forecast) | Optimised MPC | -642 [-854, -429] | -376% | 10% | <0.001 | 0.021 |
 | MPC plan-once (live threat) | Optimised MPC | -9 [-96, 92] | -5% | 45% | 0.760 | 1.000 |
-| Counterfactual dispatch (CRN) | Optimised MPC | -784 [-960, -608] | -459% | 0% | <0.001 | 0.016 |
+| Counterfactual dispatch (CRN) | Optimised MPC | -260 [-423, -123] | -152% | 10% | 0.003 | 0.112 |
 
 ## Reduced fleet (`reduced_fleet`)
 Same fire, only 3 units (2 engines, 1 crew).
@@ -137,57 +137,57 @@ Same fire, only 3 units (2 engines, 1 crew).
 | Random static placement | 2060 [1705, 2338] | 130 | 10 | 14.4 | 652 | 17 |
 | Nearest-fire greedy | 1301 [930, 1630] | 114 | 30 | 28.2 | 411 | 114 |
 | Nearest-front greedy | 1208 [842, 1565] | 107 | 40 | 27.1 | 383 | 108 |
-| Nearest-fire greedy + prio | 1301 [930, 1630] | 114 | 30 | 28.2 | 411 | 114 |
-| Nearest-front greedy + prio | 1208 [842, 1565] | 107 | 40 | 27.1 | 383 | 108 |
+| Nearest-fire greedy + threat prio | 1301 [930, 1630] | 114 | 30 | 28.2 | 411 | 114 |
+| Nearest-front greedy + threat prio | 1208 [841, 1565] | 107 | 40 | 27.1 | 383 | 108 |
 | Risk-prioritised (static map) | 1022 [600, 1455] | 90 | 55 | 48.8 | 323 | 96 |
 | Optimised MPC | 501 [264, 763] | 71 | 90 | 25.8 | 157 | 94 |
 | MPC + firebreak min-cut | 501 [264, 763] | 71 | 90 | 25.8 | 157 | 94 |
 | MPC without ensemble | 453 [209, 748] | 66 | 85 | 23.3 | 142 | 86 |
 | MPC plan-once (stale forecast) | 1496 [1078, 1882] | 113 | 25 | 17.5 | 474 | 31 |
 | MPC plan-once (live threat) | 486 [218, 808] | 65 | 80 | 24.2 | 152 | 84 |
-| Counterfactual dispatch (CRN) | 1763 [1416, 2078] | 129 | 15 | 18.2 | 558 | 96 |
+| Counterfactual dispatch (CRN) | 538 [303, 818] | 78 | 80 | 28.4 | 168 | 98 |
 
 **Paired comparison on burned area (positive = fewer ha burned than reference):**
 
 | Method | vs | Mean diff ha [95% CI] | Improvement | Win rate | p (raw) | p_adj (Holm) |
 |---|---|---|---|---|---|---|
-| Random static placement | No intervention | 118 [57, 187] | 5% | 75% | <0.001 | 0.036 |
+| Random static placement | No intervention | 118 [57, 187] | 5% | 75% | <0.001 | 0.037 |
 | Nearest-fire greedy | Nearest-front greedy | -93 [-255, 56] | -8% | 40% | 0.816 | 1.000 |
 | Nearest-fire greedy | No intervention | 877 [593, 1188] | 40% | 90% | <0.001 | 0.016 |
 | Nearest-front greedy | Nearest-fire greedy | 93 [-56, 258] | 7% | 40% | 0.816 | 1.000 |
 | Nearest-front greedy | No intervention | 970 [648, 1304] | 45% | 90% | <0.001 | 0.016 |
-| Nearest-fire greedy + prio | Nearest-fire greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-fire greedy + prio | Nearest-front greedy | -93 [-255, 56] | -8% | 40% | 0.816 | 1.000 |
-| Nearest-fire greedy + prio | No intervention | 877 [593, 1188] | 40% | 90% | <0.001 | 0.016 |
-| Nearest-front greedy + prio | Nearest-fire greedy | 93 [-56, 258] | 7% | 40% | 0.816 | 1.000 |
-| Nearest-front greedy + prio | Nearest-front greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-front greedy + prio | No intervention | 970 [648, 1304] | 45% | 90% | <0.001 | 0.016 |
+| Nearest-fire greedy + threat prio | Nearest-fire greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
+| Nearest-fire greedy + threat prio | Nearest-front greedy | -93 [-255, 56] | -8% | 40% | 0.816 | 1.000 |
+| Nearest-fire greedy + threat prio | No intervention | 877 [593, 1188] | 40% | 90% | <0.001 | 0.016 |
+| Nearest-front greedy + threat prio | Nearest-fire greedy | 93 [-56, 258] | 7% | 40% | 0.816 | 1.000 |
+| Nearest-front greedy + threat prio | Nearest-front greedy | 0 [0, 0] | 0% | 5% | 1.000 | 1.000 |
+| Nearest-front greedy + threat prio | No intervention | 970 [648, 1304] | 45% | 90% | <0.001 | 0.016 |
 | Risk-prioritised (static map) | Nearest-fire greedy | 279 [-51, 642] | 21% | 45% | 0.542 | 1.000 |
 | Risk-prioritised (static map) | Nearest-front greedy | 186 [-164, 560] | 15% | 40% | 0.794 | 1.000 |
 | Risk-prioritised (static map) | No intervention | 1156 [772, 1545] | 53% | 90% | <0.001 | 0.016 |
 | Optimised MPC | Nearest-fire greedy | 800 [540, 1048] | 61% | 85% | <0.001 | 0.019 |
-| Optimised MPC | Nearest-front greedy | 707 [425, 980] | 59% | 80% | <0.001 | 0.035 |
+| Optimised MPC | Nearest-front greedy | 707 [425, 980] | 59% | 80% | <0.001 | 0.036 |
 | Optimised MPC | No intervention | 1677 [1335, 1990] | 77% | 90% | <0.001 | 0.016 |
 | MPC + firebreak min-cut | Nearest-fire greedy | 800 [540, 1048] | 61% | 85% | <0.001 | 0.019 |
-| MPC + firebreak min-cut | Nearest-front greedy | 707 [425, 980] | 59% | 80% | <0.001 | 0.035 |
+| MPC + firebreak min-cut | Nearest-front greedy | 707 [425, 980] | 59% | 80% | <0.001 | 0.036 |
 | MPC + firebreak min-cut | No intervention | 1677 [1335, 1990] | 77% | 90% | <0.001 | 0.016 |
 | MPC without ensemble | Nearest-fire greedy | 848 [533, 1158] | 65% | 85% | <0.001 | 0.019 |
-| MPC without ensemble | Nearest-front greedy | 755 [440, 1082] | 63% | 75% | 0.001 | 0.064 |
+| MPC without ensemble | Nearest-front greedy | 755 [440, 1082] | 63% | 75% | 0.001 | 0.065 |
 | MPC without ensemble | No intervention | 1725 [1350, 2045] | 79% | 90% | <0.001 | 0.016 |
 | MPC plan-once (stale forecast) | Nearest-fire greedy | -196 [-410, 32] | -15% | 20% | 0.012 | 0.404 |
 | MPC plan-once (stale forecast) | Nearest-front greedy | -288 [-540, -22] | -24% | 20% | 0.021 | 0.714 |
 | MPC plan-once (stale forecast) | No intervention | 682 [389, 1028] | 31% | 85% | <0.001 | 0.016 |
-| MPC plan-once (live threat) | Nearest-fire greedy | 815 [473, 1138] | 63% | 80% | <0.001 | 0.044 |
+| MPC plan-once (live threat) | Nearest-fire greedy | 815 [473, 1138] | 63% | 80% | <0.001 | 0.046 |
 | MPC plan-once (live threat) | Nearest-front greedy | 722 [362, 1083] | 60% | 70% | 0.007 | 0.263 |
 | MPC plan-once (live threat) | No intervention | 1692 [1334, 2026] | 78% | 90% | <0.001 | 0.016 |
-| Counterfactual dispatch (CRN) | Nearest-fire greedy | -463 [-760, -184] | -36% | 10% | 0.007 | 0.263 |
-| Counterfactual dispatch (CRN) | Nearest-front greedy | -555 [-875, -271] | -46% | 15% | 0.003 | 0.119 |
-| Counterfactual dispatch (CRN) | No intervention | 414 [239, 615] | 19% | 90% | <0.001 | 0.016 |
+| Counterfactual dispatch (CRN) | Nearest-fire greedy | 763 [429, 1083] | 59% | 75% | 0.002 | 0.083 |
+| Counterfactual dispatch (CRN) | Nearest-front greedy | 670 [317, 1010] | 55% | 60% | 0.009 | 0.332 |
+| Counterfactual dispatch (CRN) | No intervention | 1640 [1299, 1954] | 75% | 90% | <0.001 | 0.016 |
 | MPC + firebreak min-cut | Optimised MPC | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
 | MPC without ensemble | Optimised MPC | 48 [-190, 299] | 10% | 45% | 0.948 | 1.000 |
-| MPC plan-once (stale forecast) | Optimised MPC | -995 [-1290, -704] | -199% | 15% | <0.001 | 0.033 |
+| MPC plan-once (stale forecast) | Optimised MPC | -995 [-1290, -704] | -199% | 15% | <0.001 | 0.034 |
 | MPC plan-once (live threat) | Optimised MPC | 15 [-315, 330] | 3% | 50% | 0.828 | 1.000 |
-| Counterfactual dispatch (CRN) | Optimised MPC | -1262 [-1552, -973] | -252% | 0% | <0.001 | 0.016 |
+| Counterfactual dispatch (CRN) | Optimised MPC | -37 [-283, 216] | -7% | 30% | 0.408 | 1.000 |
 
 ## Dry extreme (`dry_extreme`)
 RH 12 %, 38 C, 9 m/s wind, ember spotting enabled.
@@ -198,15 +198,15 @@ RH 12 %, 38 C, 9 m/s wind, ember spotting enabled.
 | Random static placement | 2689 [2366, 2914] | 120 | 80 | 31.3 | 852 | 59 |
 | Nearest-fire greedy | 1899 [1521, 2223] | 108 | 85 | 79.7 | 601 | 213 |
 | Nearest-front greedy | 1781 [1397, 2122] | 106 | 90 | 80.2 | 563 | 220 |
-| Nearest-fire greedy + prio | 1899 [1521, 2223] | 108 | 85 | 79.7 | 601 | 213 |
-| Nearest-front greedy + prio | 1781 [1397, 2122] | 106 | 90 | 80.2 | 563 | 220 |
+| Nearest-fire greedy + threat prio | 1898 [1524, 2222] | 108 | 85 | 79.9 | 601 | 214 |
+| Nearest-front greedy + threat prio | 1782 [1397, 2126] | 107 | 90 | 80.3 | 564 | 219 |
 | Risk-prioritised (static map) | 1696 [1226, 2139] | 97 | 100 | 127.7 | 537 | 206 |
 | Optimised MPC | 896 [524, 1302] | 72 | 100 | 59.7 | 282 | 208 |
 | MPC + firebreak min-cut | 896 [524, 1302] | 72 | 100 | 59.7 | 282 | 208 |
 | MPC without ensemble | 997 [635, 1397] | 79 | 95 | 64.4 | 314 | 236 |
 | MPC plan-once (stale forecast) | 2163 [1725, 2531] | 115 | 70 | 50.4 | 685 | 84 |
 | MPC plan-once (live threat) | 1522 [1061, 1967] | 88 | 100 | 77.9 | 481 | 261 |
-| Counterfactual dispatch (CRN) | 2518 [2206, 2732] | 112 | 100 | 25.9 | 797 | 147 |
+| Counterfactual dispatch (CRN) | 1585 [1161, 1998] | 98 | 95 | 75.7 | 501 | 306 |
 
 **Paired comparison on burned area (positive = fewer ha burned than reference):**
 
@@ -217,38 +217,38 @@ RH 12 %, 38 C, 9 m/s wind, ember spotting enabled.
 | Nearest-fire greedy | No intervention | 934 [628, 1294] | 33% | 95% | <0.001 | 0.011 |
 | Nearest-front greedy | Nearest-fire greedy | 118 [11, 275] | 6% | 55% | 0.145 | 1.000 |
 | Nearest-front greedy | No intervention | 1052 [742, 1412] | 37% | 95% | <0.001 | 0.011 |
-| Nearest-fire greedy + prio | Nearest-fire greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-fire greedy + prio | Nearest-front greedy | -118 [-275, -11] | -7% | 35% | 0.145 | 1.000 |
-| Nearest-fire greedy + prio | No intervention | 934 [628, 1294] | 33% | 95% | <0.001 | 0.011 |
-| Nearest-front greedy + prio | Nearest-fire greedy | 118 [11, 275] | 6% | 55% | 0.145 | 1.000 |
-| Nearest-front greedy + prio | Nearest-front greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-front greedy + prio | No intervention | 1052 [742, 1412] | 37% | 95% | <0.001 | 0.011 |
+| Nearest-fire greedy + threat prio | Nearest-fire greedy | 0 [-1, 2] | 0% | 25% | 0.402 | 1.000 |
+| Nearest-fire greedy + threat prio | Nearest-front greedy | -117 [-274, -11] | -7% | 30% | 0.127 | 1.000 |
+| Nearest-fire greedy + threat prio | No intervention | 934 [629, 1293] | 33% | 95% | <0.001 | 0.011 |
+| Nearest-front greedy + threat prio | Nearest-fire greedy | 117 [11, 273] | 6% | 55% | 0.163 | 1.000 |
+| Nearest-front greedy + threat prio | Nearest-front greedy | -1 [-5, 2] | -0% | 25% | 1.000 | 1.000 |
+| Nearest-front greedy + threat prio | No intervention | 1051 [740, 1411] | 37% | 95% | <0.001 | 0.011 |
 | Risk-prioritised (static map) | Nearest-fire greedy | 203 [-76, 531] | 11% | 50% | 0.601 | 1.000 |
 | Risk-prioritised (static map) | Nearest-front greedy | 85 [-173, 368] | 5% | 50% | 0.811 | 1.000 |
 | Risk-prioritised (static map) | No intervention | 1136 [757, 1584] | 40% | 95% | <0.001 | 0.011 |
-| Optimised MPC | Nearest-fire greedy | 1003 [616, 1361] | 53% | 75% | 0.001 | 0.069 |
-| Optimised MPC | Nearest-front greedy | 885 [528, 1245] | 50% | 75% | 0.001 | 0.062 |
+| Optimised MPC | Nearest-fire greedy | 1003 [616, 1361] | 53% | 75% | 0.001 | 0.073 |
+| Optimised MPC | Nearest-front greedy | 885 [528, 1245] | 50% | 75% | 0.001 | 0.066 |
 | Optimised MPC | No intervention | 1937 [1498, 2365] | 68% | 95% | <0.001 | 0.011 |
-| MPC + firebreak min-cut | Nearest-fire greedy | 1003 [616, 1361] | 53% | 75% | 0.001 | 0.069 |
-| MPC + firebreak min-cut | Nearest-front greedy | 885 [528, 1245] | 50% | 75% | 0.001 | 0.062 |
+| MPC + firebreak min-cut | Nearest-fire greedy | 1003 [616, 1361] | 53% | 75% | 0.001 | 0.073 |
+| MPC + firebreak min-cut | Nearest-front greedy | 885 [528, 1245] | 50% | 75% | 0.001 | 0.066 |
 | MPC + firebreak min-cut | No intervention | 1937 [1498, 2365] | 68% | 95% | <0.001 | 0.011 |
-| MPC without ensemble | Nearest-fire greedy | 902 [530, 1279] | 48% | 85% | <0.001 | 0.037 |
-| MPC without ensemble | Nearest-front greedy | 784 [420, 1161] | 44% | 85% | <0.001 | 0.042 |
+| MPC without ensemble | Nearest-fire greedy | 902 [530, 1279] | 48% | 85% | <0.001 | 0.039 |
+| MPC without ensemble | Nearest-front greedy | 784 [420, 1161] | 44% | 85% | <0.001 | 0.044 |
 | MPC without ensemble | No intervention | 1836 [1382, 2279] | 65% | 95% | <0.001 | 0.011 |
-| MPC plan-once (stale forecast) | Nearest-fire greedy | -264 [-525, 15] | -14% | 15% | 0.017 | 0.583 |
-| MPC plan-once (stale forecast) | Nearest-front greedy | -382 [-661, -96] | -21% | 15% | 0.007 | 0.305 |
+| MPC plan-once (stale forecast) | Nearest-fire greedy | -264 [-525, 15] | -14% | 15% | 0.017 | 0.616 |
+| MPC plan-once (stale forecast) | Nearest-front greedy | -382 [-661, -96] | -21% | 15% | 0.007 | 0.328 |
 | MPC plan-once (stale forecast) | No intervention | 670 [336, 1092] | 24% | 95% | <0.001 | 0.011 |
 | MPC plan-once (live threat) | Nearest-fire greedy | 376 [-113, 852] | 20% | 65% | 0.142 | 1.000 |
 | MPC plan-once (live threat) | Nearest-front greedy | 259 [-198, 688] | 15% | 65% | 0.235 | 1.000 |
 | MPC plan-once (live threat) | No intervention | 1310 [883, 1785] | 46% | 95% | <0.001 | 0.011 |
-| Counterfactual dispatch (CRN) | Nearest-fire greedy | -619 [-926, -336] | -33% | 10% | <0.001 | 0.021 |
-| Counterfactual dispatch (CRN) | Nearest-front greedy | -737 [-1062, -432] | -41% | 10% | <0.001 | 0.016 |
-| Counterfactual dispatch (CRN) | No intervention | 315 [207, 437] | 11% | 95% | <0.001 | 0.011 |
+| Counterfactual dispatch (CRN) | Nearest-fire greedy | 314 [13, 664] | 17% | 50% | 0.235 | 1.000 |
+| Counterfactual dispatch (CRN) | Nearest-front greedy | 196 [-84, 528] | 11% | 50% | 0.409 | 1.000 |
+| Counterfactual dispatch (CRN) | No intervention | 1248 [837, 1724] | 44% | 95% | <0.001 | 0.011 |
 | MPC + firebreak min-cut | Optimised MPC | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
 | MPC without ensemble | Optimised MPC | -101 [-427, 206] | -11% | 50% | 0.717 | 1.000 |
 | MPC plan-once (stale forecast) | Optimised MPC | -1267 [-1676, -879] | -141% | 5% | <0.001 | 0.012 |
 | MPC plan-once (live threat) | Optimised MPC | -627 [-1050, -235] | -70% | 40% | 0.067 | 1.000 |
-| Counterfactual dispatch (CRN) | Optimised MPC | -1622 [-2012, -1220] | -181% | 5% | <0.001 | 0.011 |
+| Counterfactual dispatch (CRN) | Optimised MPC | -689 [-1066, -338] | -77% | 25% | 0.008 | 0.339 |
 
 ## Multi ignition (`multi_ignition`)
 Three simultaneous ignitions along the western edge.
@@ -259,15 +259,15 @@ Three simultaneous ignitions along the western edge.
 | Random static placement | 2541 [2411, 2669] | 144 | 0 | 33.0 | 807 | 54 |
 | Nearest-fire greedy | 1202 [893, 1508] | 105 | 75 | 69.9 | 381 | 217 |
 | Nearest-front greedy | 1072 [773, 1409] | 95 | 90 | 67.2 | 339 | 194 |
-| Nearest-fire greedy + prio | 1202 [893, 1508] | 105 | 75 | 69.9 | 381 | 217 |
-| Nearest-front greedy + prio | 1072 [773, 1409] | 95 | 90 | 67.2 | 339 | 194 |
+| Nearest-fire greedy + threat prio | 1175 [881, 1461] | 105 | 75 | 70.6 | 372 | 216 |
+| Nearest-front greedy + threat prio | 1096 [786, 1436] | 97 | 90 | 67.6 | 347 | 198 |
 | Risk-prioritised (static map) | 1494 [1269, 1713] | 122 | 80 | 184.3 | 474 | 209 |
 | Optimised MPC | 560 [443, 702] | 64 | 100 | 54.1 | 177 | 160 |
 | MPC + firebreak min-cut | 560 [443, 702] | 64 | 100 | 54.1 | 177 | 160 |
 | MPC without ensemble | 550 [441, 679] | 63 | 100 | 54.5 | 173 | 152 |
 | MPC plan-once (stale forecast) | 2278 [2117, 2430] | 144 | 0 | 68.8 | 723 | 105 |
 | MPC plan-once (live threat) | 636 [494, 804] | 67 | 100 | 59.3 | 201 | 164 |
-| Counterfactual dispatch (CRN) | 1952 [1756, 2159] | 132 | 50 | 42.4 | 619 | 224 |
+| Counterfactual dispatch (CRN) | 685 [522, 858] | 71 | 100 | 54.9 | 216 | 174 |
 
 **Paired comparison on burned area (positive = fewer ha burned than reference):**
 
@@ -278,20 +278,20 @@ Three simultaneous ignitions along the western edge.
 | Nearest-fire greedy | No intervention | 1612 [1353, 1867] | 57% | 100% | <0.001 | 0.007 |
 | Nearest-front greedy | Nearest-fire greedy | 131 [-38, 320] | 11% | 55% | 0.401 | 1.000 |
 | Nearest-front greedy | No intervention | 1742 [1476, 2008] | 62% | 100% | <0.001 | 0.007 |
-| Nearest-fire greedy + prio | Nearest-fire greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-fire greedy + prio | Nearest-front greedy | -131 [-320, 38] | -12% | 45% | 0.401 | 1.000 |
-| Nearest-fire greedy + prio | No intervention | 1612 [1353, 1867] | 57% | 100% | <0.001 | 0.007 |
-| Nearest-front greedy + prio | Nearest-fire greedy | 131 [-38, 320] | 11% | 55% | 0.401 | 1.000 |
-| Nearest-front greedy + prio | Nearest-front greedy | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
-| Nearest-front greedy + prio | No intervention | 1742 [1476, 2008] | 62% | 100% | <0.001 | 0.007 |
+| Nearest-fire greedy + threat prio | Nearest-fire greedy | 28 [-2, 86] | 2% | 15% | 0.779 | 1.000 |
+| Nearest-fire greedy + threat prio | Nearest-front greedy | -103 [-285, 52] | -10% | 45% | 0.422 | 1.000 |
+| Nearest-fire greedy + threat prio | No intervention | 1639 [1392, 1879] | 58% | 100% | <0.001 | 0.007 |
+| Nearest-front greedy + threat prio | Nearest-fire greedy | 106 [-53, 293] | 9% | 50% | 0.526 | 1.000 |
+| Nearest-front greedy + threat prio | Nearest-front greedy | -24 [-65, 1] | -2% | 10% | 0.155 | 1.000 |
+| Nearest-front greedy + threat prio | No intervention | 1718 [1436, 1987] | 61% | 100% | <0.001 | 0.007 |
 | Risk-prioritised (static map) | Nearest-fire greedy | -292 [-531, -36] | -24% | 30% | 0.050 | 1.000 |
-| Risk-prioritised (static map) | Nearest-front greedy | -422 [-718, -110] | -39% | 30% | 0.029 | 0.666 |
+| Risk-prioritised (static map) | Nearest-front greedy | -422 [-718, -110] | -39% | 30% | 0.029 | 0.724 |
 | Risk-prioritised (static map) | No intervention | 1320 [1144, 1505] | 47% | 100% | <0.001 | 0.007 |
 | Optimised MPC | Nearest-fire greedy | 643 [431, 867] | 53% | 90% | <0.001 | 0.010 |
-| Optimised MPC | Nearest-front greedy | 512 [260, 767] | 48% | 75% | 0.002 | 0.058 |
+| Optimised MPC | Nearest-front greedy | 512 [260, 767] | 48% | 75% | 0.002 | 0.062 |
 | Optimised MPC | No intervention | 2254 [2132, 2371] | 80% | 100% | <0.001 | 0.007 |
 | MPC + firebreak min-cut | Nearest-fire greedy | 643 [431, 867] | 53% | 90% | <0.001 | 0.010 |
-| MPC + firebreak min-cut | Nearest-front greedy | 512 [260, 767] | 48% | 75% | 0.002 | 0.058 |
+| MPC + firebreak min-cut | Nearest-front greedy | 512 [260, 767] | 48% | 75% | 0.002 | 0.062 |
 | MPC + firebreak min-cut | No intervention | 2254 [2132, 2371] | 80% | 100% | <0.001 | 0.007 |
 | MPC without ensemble | Nearest-fire greedy | 653 [445, 868] | 54% | 100% | <0.001 | 0.007 |
 | MPC without ensemble | Nearest-front greedy | 522 [284, 770] | 49% | 90% | <0.001 | 0.010 |
@@ -299,17 +299,17 @@ Three simultaneous ignitions along the western edge.
 | MPC plan-once (stale forecast) | Nearest-fire greedy | -1076 [-1347, -813] | -89% | 0% | <0.001 | 0.007 |
 | MPC plan-once (stale forecast) | Nearest-front greedy | -1206 [-1510, -915] | -113% | 5% | <0.001 | 0.007 |
 | MPC plan-once (stale forecast) | No intervention | 536 [398, 681] | 19% | 95% | <0.001 | 0.007 |
-| MPC plan-once (live threat) | Nearest-fire greedy | 567 [340, 817] | 47% | 90% | <0.001 | 0.013 |
-| MPC plan-once (live threat) | Nearest-front greedy | 436 [169, 707] | 41% | 85% | 0.002 | 0.063 |
+| MPC plan-once (live threat) | Nearest-fire greedy | 567 [340, 817] | 47% | 90% | <0.001 | 0.014 |
+| MPC plan-once (live threat) | Nearest-front greedy | 436 [169, 707] | 41% | 85% | 0.002 | 0.066 |
 | MPC plan-once (live threat) | No intervention | 2178 [2056, 2300] | 77% | 100% | <0.001 | 0.007 |
-| Counterfactual dispatch (CRN) | Nearest-fire greedy | -749 [-963, -533] | -62% | 5% | <0.001 | 0.008 |
-| Counterfactual dispatch (CRN) | Nearest-front greedy | -880 [-1142, -635] | -82% | 5% | <0.001 | 0.007 |
-| Counterfactual dispatch (CRN) | No intervention | 863 [721, 1006] | 31% | 100% | <0.001 | 0.007 |
+| Counterfactual dispatch (CRN) | Nearest-fire greedy | 517 [295, 733] | 43% | 85% | 0.001 | 0.041 |
+| Counterfactual dispatch (CRN) | Nearest-front greedy | 387 [175, 621] | 36% | 80% | 0.002 | 0.066 |
+| Counterfactual dispatch (CRN) | No intervention | 2129 [1950, 2292] | 76% | 100% | <0.001 | 0.007 |
 | MPC + firebreak min-cut | Optimised MPC | 0 [0, 0] | 0% | 0% | 1.000 | 1.000 |
 | MPC without ensemble | Optimised MPC | 10 [-51, 74] | 2% | 55% | 0.513 | 1.000 |
 | MPC plan-once (stale forecast) | Optimised MPC | -1718 [-1851, -1578] | -307% | 0% | <0.001 | 0.007 |
 | MPC plan-once (live threat) | Optimised MPC | -76 [-193, 40] | -14% | 35% | 0.251 | 1.000 |
-| Counterfactual dispatch (CRN) | Optimised MPC | -1392 [-1527, -1233] | -249% | 0% | <0.001 | 0.007 |
+| Counterfactual dispatch (CRN) | Optimised MPC | -125 [-282, 30] | -22% | 45% | 0.255 | 1.000 |
 
 ## Component-contribution & fairness note
 
@@ -322,49 +322,49 @@ Three simultaneous ignitions along the western edge.
 
 | Terrain seed | `greedy` ha | `front` ha | `mpc` ha | `cf` ha |
 |---|---:|---:|---:|---:|
-| 7 | 118 | 148 | 83 | 654 |
-| 11 | 78 | 70 | 51 | 171 |
-| 21 | 457 | 380 | 97 | 434 |
-| 42 | 73 | 74 | 68 | 111 |
-| 99 | 155 | 213 | 67 | 79 |
+| 7 | 118 | 148 | 83 | 93 |
+| 11 | 78 | 70 | 51 | 53 |
+| 21 | 457 | 380 | 97 | 111 |
+| 42 | 73 | 74 | 68 | 71 |
+| 99 | 155 | 213 | 67 | 75 |
 
 ### Wind shift (`wind_shift`) — pooled MPC vs `front`: 67% (p_adj=0.002)
 
 | Terrain seed | `greedy` ha | `front` ha | `mpc` ha | `cf` ha |
 |---|---:|---:|---:|---:|
-| 7 | 106 | 111 | 83 | 850 |
-| 11 | 432 | 386 | 56 | 360 |
-| 21 | 347 | 526 | 118 | 785 |
-| 42 | 83 | 83 | 71 | 147 |
-| 99 | 351 | 263 | 124 | 628 |
+| 7 | 106 | 111 | 83 | 99 |
+| 11 | 432 | 386 | 56 | 62 |
+| 21 | 347 | 526 | 118 | 142 |
+| 42 | 83 | 83 | 71 | 71 |
+| 99 | 351 | 263 | 124 | 220 |
 
 ### Reduced fleet (`reduced_fleet`) — pooled MPC vs `front`: 61% (p_adj=0.004)
 
 | Terrain seed | `greedy` ha | `front` ha | `mpc` ha | `cf` ha |
 |---|---:|---:|---:|---:|
-| 7 | 1111 | 956 | 430 | 1320 |
-| 11 | 690 | 753 | 85 | 1069 |
-| 21 | 2243 | 1761 | 636 | 1570 |
-| 42 | 89 | 89 | 91 | 102 |
-| 99 | 733 | 803 | 464 | 933 |
+| 7 | 1111 | 956 | 430 | 559 |
+| 11 | 690 | 753 | 85 | 404 |
+| 21 | 2243 | 1761 | 636 | 479 |
+| 42 | 89 | 89 | 91 | 88 |
+| 99 | 733 | 803 | 464 | 812 |
 
 ### Dry extreme (`dry_extreme`) — pooled MPC vs `front`: 41% (p_adj=0.008)
 
 | Terrain seed | `greedy` ha | `front` ha | `mpc` ha | `cf` ha |
 |---|---:|---:|---:|---:|
-| 7 | 2166 | 1992 | 1442 | 2224 |
-| 11 | 1769 | 1616 | 236 | 1925 |
-| 21 | 2345 | 1955 | 1536 | 2304 |
-| 42 | 1723 | 1601 | 882 | 2091 |
-| 99 | 2236 | 1956 | 1270 | 1808 |
+| 7 | 2166 | 1992 | 1442 | 1734 |
+| 11 | 1769 | 1616 | 236 | 1584 |
+| 21 | 2345 | 1955 | 1536 | 1178 |
+| 42 | 1723 | 1601 | 882 | 1123 |
+| 99 | 2236 | 1956 | 1270 | 528 |
 
-### Multi ignition (`multi_ignition`) — pooled MPC vs `front`: 25% (p_adj=0.039)
+### Multi ignition (`multi_ignition`) — pooled MPC vs `front`: 25% (p_adj=0.064)
 
 | Terrain seed | `greedy` ha | `front` ha | `mpc` ha | `cf` ha |
 |---|---:|---:|---:|---:|
-| 7 | 1469 | 1302 | 993 | 2077 |
-| 11 | 1961 | 1771 | 876 | 2015 |
-| 21 | 2297 | 2318 | 1639 | 2778 |
-| 42 | 1056 | 955 | 622 | 1506 |
-| 99 | 1983 | 1878 | 2058 | 2600 |
+| 7 | 1469 | 1302 | 993 | 1191 |
+| 11 | 1961 | 1771 | 876 | 1514 |
+| 21 | 2297 | 2318 | 1639 | 2007 |
+| 42 | 1056 | 955 | 622 | 679 |
+| 99 | 1983 | 1878 | 2058 | 1899 |
 

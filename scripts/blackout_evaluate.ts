@@ -18,6 +18,8 @@ import {
 } from "../src/lib/fireline/blackout/metrics";
 import { loadObservationModel } from "../src/lib/fireline/blackout/observationModel";
 import { forecastAssimilated } from "../src/lib/fireline/blackout/particleFilter";
+import { applyForecastRecalibration, loadRecalibrationDoc } from "../src/lib/fireline/blackout/recalibrator";
+import type { SmoothObsModelDoc } from "../src/lib/fireline/blackout/smoothObsModel";
 import { loadSpreadModel } from "../src/lib/fireline/blackout/spreadLogistic";
 import { loadCal01Truth } from "../src/lib/fireline/blackout/truthLoader";
 import { BLACKOUT_CUTOFFS, type CutoffForecast } from "../src/lib/fireline/blackout/types";
@@ -207,12 +209,16 @@ function main() {
   const particlesArg = args.find((a) => a.startsWith("--particles="));
   const numParticles = particlesArg ? Math.max(20, Number(particlesArg.split("=")[1])) : 300;
   const assimModeArg = args.find((a) => a.startsWith("--assim-mode="))?.split("=")[1];
-  const assimMode = assimModeArg === "local" ? "local" : "global";
-
   const world = loadWorld();
   const spreadModel = loadSpreadModel();
   const obsModel = loadObservationModel();
   const cfg = loadCalibratedBlackoutConfig();
+  const assimMode = assimModeArg === "global" ? "global" : assimModeArg === "local" ? "local" : (cfg.assimMode ?? "local");
+  const locoObsPath = path.join(process.cwd(), "reports", "blackout", "obs_smooth_loco.json");
+  const locoObs = fs.existsSync(locoObsPath)
+    ? (JSON.parse(fs.readFileSync(locoObsPath, "utf-8")) as { folds: Record<string, SmoothObsModelDoc> })
+    : null;
+  const recalDoc = loadRecalibrationDoc();
   const weather = loadWeatherPackets("CAL01");
   const thermal = loadThermalPackets("CAL01");
   const truth = loadCal01Truth();
@@ -232,6 +238,27 @@ function main() {
   };
 
   console.log(`=== CAL01 Evaluation (source=benchmark, particles=${numParticles}, assimMode=${assimMode}, calibrated in-sample) ===`);
+  const hybridCache = new Map<number, CutoffForecast>();
+  const runHybrid = (c: number, windUnc = true, mode: "learned" | "quality_hint" = "learned") => {
+    if (windUnc && mode === "learned" && hybridCache.has(c)) return hybridCache.get(c)!;
+    const out = forecastAssimilated(world, spreadModel, obsModel, weather, thermal, "CAL01", c, cfg, {
+      numParticles,
+      assimMode,
+      hybridGlobalTemp: assimMode === "local" ? (cfg.hybridGlobalTemp ?? 0.05) : undefined,
+      localTempering: assimMode === "local" ? (cfg.localTempering ?? 0.2) : undefined,
+      priorInflation: cfg.priorInflation ?? 0,
+      isolatedInflation: cfg.isolatedInflation ?? 0,
+      coherentSelect: cfg.coherentSelect ?? true,
+      noReignite: cfg.noReignite ?? true,
+      localSourceWeights: cfg.localSourceWeights,
+      smoothObsModel: cfg.useSmoothObs && locoObs ? locoObs.folds[String(c)] : undefined,
+      windUncertainty: windUnc,
+      obsMode: mode,
+    });
+    if (windUnc && mode === "learned") hybridCache.set(c, out);
+    return out;
+  };
+
   const methods: MethodResult[] = [
     run("persistence", "1. Persistence baseline (no physics)", (c) =>
       forecastPersistence(world, thermal, "CAL01", c)),
@@ -239,21 +266,24 @@ function main() {
       forecastThermalOnly(world, thermal, "CAL01", c)),
     run("physics_only", "3. Physics-only ensemble", (c) =>
       forecastPhysicsOnly(world, spreadModel, weather, "CAL01", c, cfg, { ensembleSize: numParticles })),
-    run("assim_full", `4. Full assimilation (${assimMode})`, (c) =>
+    run("assim_legacy_global", "4. Legacy global PF (s=-0.20, 5-bin)", (c) =>
       forecastAssimilated(world, spreadModel, obsModel, weather, thermal, "CAL01", c, cfg, {
         numParticles,
+        assimMode: "global",
+        speedScaleOverride: -0.2,
         windUncertainty: true,
         obsMode: "learned",
       })),
-    run("assim_no_wind_unc", "5. Full assimilation (wind uncertainty OFF)", (c) =>
+    run("assim_hybrid_raw", `5. Hybrid assimilation (${assimMode}, LOCO obs, raw)`, (c) => runHybrid(c, true, "learned")),
+    run("assim_full", `6. Hybrid assimilation + gated recal (${assimMode})`, (c) => {
+      const fc = runHybrid(c, true, "learned");
+      return recalDoc && recalDoc.method !== "none" ? applyForecastRecalibration(world, fc, recalDoc) : fc;
+    }),
+    run("assim_no_wind_unc", "7. Hybrid assimilation (wind uncertainty OFF)", (c) => runHybrid(c, false, "learned")),
+    run("assim_quality_hint", "8. Global PF (quality_hint weighting)", (c) =>
       forecastAssimilated(world, spreadModel, obsModel, weather, thermal, "CAL01", c, cfg, {
         numParticles,
-        windUncertainty: false,
-        obsMode: "learned",
-      })),
-    run("assim_quality_hint", "6. Full assimilation (quality_hint weighting)", (c) =>
-      forecastAssimilated(world, spreadModel, obsModel, weather, thermal, "CAL01", c, cfg, {
-        numParticles,
+        assimMode: "global",
         windUncertainty: true,
         obsMode: "quality_hint",
       })),
@@ -303,9 +333,10 @@ function main() {
     generatedAt: "2026-12-22T00:00:00Z",
     scenario: "CAL01",
     benchmarkNote:
-      "PS 01 The Blackout: Wind Shift (official brief states Synthetic benchmark only). CAL01 is the sole calibration scenario; metrics below are in-sample for calibrated global parameters (LOCO-CV reported separately). Primary denominator for new_affected_3/6 is the candidate set (burnable && !affected_now); pooled all-4,096 metrics are kept as secondary.",
+      "PS 01 The Blackout: Wind Shift (official brief states Synthetic benchmark only). CAL01 is the sole calibration scenario; metrics use LOCO smooth observation folds per cutoff and the Phase D per-horizon gated recalibrator (n6 logit_shrunk, affected_now logit; n3/burning raw). Primary denominator for new_affected_3/6 is the candidate set (burnable && !affected_now, n=12,520 cell-cutoffs); pooled all-4,096 metrics are kept as secondary.",
     numParticles,
     assimMode,
+    recalibrationMethod: recalDoc?.method ?? "none",
     thresholds: THRESHOLDS,
     calibratedConfig: {
       burnDuration: cfg.burnDuration,
@@ -341,7 +372,7 @@ function main() {
     "Data source: `benchmark` - **ORGANISER BENCHMARK (synthetic)** (brief states \"Synthetic benchmark only\").",
     `Particles: ${numParticles}. Assimilation mode: \`${assimMode}\`. Calibrated parameters (in-sample on CAL01): burnDuration=${cfg.burnDuration}, speedScale=${cfg.speedScale}, windUncertaintyScale=${cfg.windUncertaintyScale}, obsTempering=${cfg.obsTempering}.`,
     "",
-    "> Note: CAL01 is the sole scenario with ground truth. Primary forecast metrics use the **candidate set** (`burnable && !affected_now`, pooled n=11,520 cell-cutoffs). Pooled all-4,096 metrics are included below as a secondary table. Volatile timings are omitted from committed JSON.",
+    "> Note: CAL01 is the sole scenario with ground truth. Primary forecast metrics use the **candidate set** (`burnable && !affected_now`, pooled n=12,520 cell-cutoffs). Pooled all-4,096 metrics are included below as a secondary table. Volatile timings are omitted from committed JSON.",
     "",
     "## Primary Table: Candidate-Set Forecast Metrics (`burnable && !affected_now`)",
     "",

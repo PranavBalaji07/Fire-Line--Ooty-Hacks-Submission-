@@ -506,7 +506,8 @@ async function main() {
     }
   }
 
-  console.log("=== CAL01 Candidate-Set Diagnostics (11,520 cell-cutoffs, burnable && !affected_now) ===");
+  const candTotal = rows[0]?.new6.n ?? 12520;
+  console.log(`=== CAL01 Candidate-Set Diagnostics (${candTotal.toLocaleString()} cell-cutoffs, burnable && !affected_now) ===`);
   for (const r of rows) {
     const byCut = BLACKOUT_CUTOFFS.map((c) => `${c}:${r.perCutoff[c].new6.rocAuc.toFixed(3)}`).join(" ");
     console.log(
@@ -528,9 +529,9 @@ async function main() {
   fs.writeFileSync(path.join(outDir, "diagnostics.json"), `${JSON.stringify(doc, null, 2)}\n`, "utf-8");
 
   const md: string[] = [
-    "# PS1 Blackout Diagnostics — Candidate-Set Decomposition (CAL01)",
+    "# PS1 Blackout Diagnostics - Candidate-Set Decomposition (CAL01)",
     "",
-    "Candidate set = cells burnable and unaffected at cutoff (pooled `11,520` cell-cutoffs across `[18, 30, 42, 54, 66]`). All numbers are evaluation-only on `CAL01` (in-sample for calibrated dynamics).",
+    `Candidate set = cells burnable and unaffected at cutoff (pooled \`${candTotal.toLocaleString()}\` cell-cutoffs across \`[18, 30, 42, 54, 66]\`). All numbers are evaluation-only on \`CAL01\` (in-sample for calibrated dynamics).`,
     "",
     "## Experiment Comparison",
     "",

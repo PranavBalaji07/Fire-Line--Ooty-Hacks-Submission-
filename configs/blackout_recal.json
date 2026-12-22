@@ -4,7 +4,7 @@
   "calibratedOn": "CAL01 (single scenario; PS 01 organiser benchmark - synthetic) via LOCO",
   "applyToCurrentState": false,
   "applyToBurning": false,
-  "applyToAffected": true,
+  "applyToAffected": false,
   "applyToNew3": false,
   "applyToNew6": true,
   "new3": {
@@ -35,5 +35,5 @@
     "keepZero": false,
     "threshold": 0.5
   },
-  "note": "Per-horizon LOCO recalibrator (n3:raw, n6:logit_shrunk, burn:raw, aff:logit). Only horizons winning >= 4/5 cutoffs are enabled. Fitted on CAL01 only (single scenario); blind performance may differ. Re-enforces pAffected >= pBurning, pNew6 + pAffected <= 1, pNew6 >= pNew3, and non-burnable = 0."
+  "note": "Per-horizon LOCO recalibrator (n3:raw, n6:logit_shrunk, burn:raw, aff:raw). applyToAffected disabled because upward affected_now shift clips pNew6 via pNew6 <= 1 - pAffectedNow and degraded pNew6 AUC (0.948 -> 0.937). Only new_affected_6 logit_shrunk (won 4/5 cutoffs) is enabled. Fitted on CAL01 only (single scenario); blind performance may differ. Re-enforces all probability axioms."
 }

@@ -7,6 +7,8 @@ import {
 } from "../src/lib/fireline/blackout/dataLoader";
 import { loadObservationModel } from "../src/lib/fireline/blackout/observationModel";
 import { forecastAssimilated } from "../src/lib/fireline/blackout/particleFilter";
+import { applyForecastRecalibration, loadRecalibrationDoc } from "../src/lib/fireline/blackout/recalibrator";
+import { loadSmoothObservationModel } from "../src/lib/fireline/blackout/smoothObsModel";
 import { loadSpreadModel } from "../src/lib/fireline/blackout/spreadLogistic";
 import {
   BLACKOUT_CUTOFFS,
@@ -49,6 +51,9 @@ function main() {
   const spreadModel = loadSpreadModel();
   const obsModel = loadObservationModel();
   const cfg = loadCalibratedBlackoutConfig();
+  const smoothObsModel = cfg.useSmoothObs ? loadSmoothObservationModel() : undefined;
+  const recalDoc = loadRecalibrationDoc();
+  const assimMode = cfg.assimMode ?? "global";
 
   const outDir = path.join(process.cwd(), "submission");
   fs.mkdirSync(outDir, { recursive: true });
@@ -63,11 +68,23 @@ function main() {
 
     for (const cutoff of BLACKOUT_CUTOFFS) {
       // Strictly independent per scenario and cutoff; packet filter enforces available_step <= cutoff
-      const fc = forecastAssimilated(world, spreadModel, obsModel, weather, thermal, scen, cutoff, cfg, {
+      let fc = forecastAssimilated(world, spreadModel, obsModel, weather, thermal, scen, cutoff, cfg, {
         numParticles,
+        assimMode,
+        hybridGlobalTemp: assimMode === "local" ? (cfg.hybridGlobalTemp ?? 0.05) : undefined,
+        localTempering: assimMode === "local" ? (cfg.localTempering ?? 0.2) : undefined,
+        priorInflation: cfg.priorInflation ?? 0,
+        isolatedInflation: cfg.isolatedInflation ?? 0,
+        coherentSelect: cfg.coherentSelect ?? true,
+        noReignite: cfg.noReignite ?? true,
+        localSourceWeights: cfg.localSourceWeights,
+        smoothObsModel,
         windUncertainty: true,
         obsMode: "learned",
       });
+      if (recalDoc && recalDoc.method !== "none") {
+        fc = applyForecastRecalibration(world, fc, recalDoc);
+      }
       const rows = formatForecastRows(fc);
       for (let i = 0; i < rows.length; i++) {
         scenLines.push(rows[i]);
@@ -103,14 +120,22 @@ function main() {
   fs.writeFileSync(
     path.join(process.cwd(), "reports", "blackout", "predict_diagnostics.json"),
     `${JSON.stringify({
-      generatedAt: "2026-12-21T00:00:00Z",
+      generatedAt: "2026-12-22T00:00:00Z",
+      source: "benchmark",
       numParticles,
+      assimMode,
+      useSmoothObs: Boolean(smoothObsModel),
+      recalibrationMethod: recalDoc?.method ?? "none",
       totalRuntimeMs: Math.round(performance.now() - tStart),
       calibratedConfig: {
         burnDuration: cfg.burnDuration,
         speedScale: cfg.speedScale,
         windUncertaintyScale: cfg.windUncertaintyScale,
         obsTempering: cfg.obsTempering,
+        hybridGlobalTemp: cfg.hybridGlobalTemp,
+        localTempering: cfg.localTempering,
+        coherentSelect: cfg.coherentSelect,
+        noReignite: cfg.noReignite,
       },
       cutoffs: diagRows,
     }, null, 2)}\n`,
