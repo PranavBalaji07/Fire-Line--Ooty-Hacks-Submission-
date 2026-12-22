@@ -1,0 +1,318 @@
+{
+  "source": "benchmark",
+  "chosenId": "n3:raw, n6:logit_shrunk, burn:raw, aff:logit",
+  "new3": [
+    {
+      "id": "raw",
+      "label": "Raw (uncalibrated)",
+      "auc": 0.9488,
+      "pr": 0.4957,
+      "brier": 0.0482,
+      "bss": 0.2749,
+      "ll": 0.1485,
+      "exp": 514,
+      "obs": 897,
+      "winsLL": 0,
+      "f1Fixed03": 0.4239,
+      "f1LocoThr": 0.5637,
+      "precLocoThr": 0.4377,
+      "recLocoThr": 0.7915,
+      "meanThr": 0.12,
+      "byC": {
+        "18": 0.0369,
+        "30": 0.0768,
+        "42": 0.1835,
+        "54": 0.2719,
+        "66": 0.4921
+      }
+    },
+    {
+      "id": "logit_kz",
+      "label": "Logit (keepZero=true, l2=0)",
+      "auc": 0.9471,
+      "pr": 0.4819,
+      "brier": 0.0444,
+      "bss": 0.3325,
+      "ll": 0.1368,
+      "exp": 895,
+      "obs": 897,
+      "winsLL": 3,
+      "f1Fixed03": 0.545,
+      "f1LocoThr": 0.5618,
+      "precLocoThr": 0.4414,
+      "recLocoThr": 0.7726,
+      "meanThr": 0.25,
+      "byC": {
+        "18": 0.0374,
+        "30": 0.0782,
+        "42": 0.164,
+        "54": 0.2578,
+        "66": 0.4155
+      }
+    },
+    {
+      "id": "logit_eps",
+      "label": "Logit (eps=1e-4, keepZero=false)",
+      "auc": 0.9467,
+      "pr": 0.4841,
+      "brier": 0.0444,
+      "bss": 0.3331,
+      "ll": 0.1361,
+      "exp": 897,
+      "obs": 897,
+      "winsLL": 3,
+      "f1Fixed03": 0.545,
+      "f1LocoThr": 0.5616,
+      "precLocoThr": 0.4418,
+      "recLocoThr": 0.7703,
+      "meanThr": 0.25,
+      "byC": {
+        "18": 0.0377,
+        "30": 0.0785,
+        "42": 0.16,
+        "54": 0.2577,
+        "66": 0.4155
+      }
+    },
+    {
+      "id": "logit_shrunk",
+      "label": "Shrunken logit (keepZero=true, l2=50)",
+      "auc": 0.9472,
+      "pr": 0.485,
+      "brier": 0.0444,
+      "bss": 0.3328,
+      "ll": 0.1368,
+      "exp": 859,
+      "obs": 897,
+      "winsLL": 3,
+      "f1Fixed03": 0.5452,
+      "f1LocoThr": 0.5486,
+      "precLocoThr": 0.4374,
+      "recLocoThr": 0.7358,
+      "meanThr": 0.26,
+      "byC": {
+        "18": 0.0376,
+        "30": 0.078,
+        "42": 0.1647,
+        "54": 0.2545,
+        "66": 0.419
+      }
+    },
+    {
+      "id": "isotonic",
+      "label": "Isotonic PAV (minBin=60)",
+      "auc": 0.9455,
+      "pr": 0.4564,
+      "brier": 0.045,
+      "bss": 0.3227,
+      "ll": 0.1384,
+      "exp": 894,
+      "obs": 897,
+      "winsLL": 3,
+      "f1Fixed03": 0.5492,
+      "f1LocoThr": 0.5508,
+      "precLocoThr": 0.4362,
+      "recLocoThr": 0.7469,
+      "meanThr": 0.28,
+      "byC": {
+        "18": 0.0373,
+        "30": 0.0783,
+        "42": 0.169,
+        "54": 0.2609,
+        "66": 0.4166
+      }
+    }
+  ],
+  "new6": [
+    {
+      "id": "raw",
+      "label": "Raw (uncalibrated)",
+      "auc": 0.9481,
+      "pr": 0.6699,
+      "brier": 0.0678,
+      "bss": 0.4199,
+      "ll": 0.2047,
+      "exp": 1191,
+      "obs": 1693,
+      "winsLL": 0,
+      "f1Fixed03": 0.6563,
+      "f1LocoThr": 0.6829,
+      "precLocoThr": 0.5839,
+      "recLocoThr": 0.8222,
+      "meanThr": 0.2,
+      "byC": {
+        "18": 0.059,
+        "30": 0.1179,
+        "42": 0.2819,
+        "54": 0.3599,
+        "66": 0.555
+      }
+    },
+    {
+      "id": "logit_kz",
+      "label": "Logit (keepZero=true, l2=0)",
+      "auc": 0.9461,
+      "pr": 0.6583,
+      "brier": 0.0634,
+      "bss": 0.4576,
+      "ll": 0.1935,
+      "exp": 1695,
+      "obs": 1693,
+      "winsLL": 4,
+      "f1Fixed03": 0.6806,
+      "f1LocoThr": 0.6794,
+      "precLocoThr": 0.5791,
+      "recLocoThr": 0.8216,
+      "meanThr": 0.34,
+      "byC": {
+        "18": 0.0586,
+        "30": 0.12,
+        "42": 0.2679,
+        "54": 0.3474,
+        "66": 0.4661
+      }
+    },
+    {
+      "id": "logit_eps",
+      "label": "Logit (eps=1e-4, keepZero=false)",
+      "auc": 0.9454,
+      "pr": 0.6589,
+      "brier": 0.0634,
+      "bss": 0.4576,
+      "ll": 0.1922,
+      "exp": 1699,
+      "obs": 1693,
+      "winsLL": 3,
+      "f1Fixed03": 0.6814,
+      "f1LocoThr": 0.6781,
+      "precLocoThr": 0.5838,
+      "recLocoThr": 0.8086,
+      "meanThr": 0.35,
+      "byC": {
+        "18": 0.0593,
+        "30": 0.1206,
+        "42": 0.2607,
+        "54": 0.3471,
+        "66": 0.466
+      }
+    },
+    {
+      "id": "logit_shrunk",
+      "label": "Shrunken logit (keepZero=true, l2=50)",
+      "auc": 0.9463,
+      "pr": 0.6599,
+      "brier": 0.0633,
+      "bss": 0.4584,
+      "ll": 0.1931,
+      "exp": 1658,
+      "obs": 1693,
+      "winsLL": 4,
+      "f1Fixed03": 0.6847,
+      "f1LocoThr": 0.6813,
+      "precLocoThr": 0.5859,
+      "recLocoThr": 0.8139,
+      "meanThr": 0.34,
+      "byC": {
+        "18": 0.0588,
+        "30": 0.1197,
+        "42": 0.2665,
+        "54": 0.3452,
+        "66": 0.4705
+      }
+    },
+    {
+      "id": "isotonic",
+      "label": "Isotonic PAV (minBin=60)",
+      "auc": 0.9449,
+      "pr": 0.6399,
+      "brier": 0.0639,
+      "bss": 0.4535,
+      "ll": 0.1951,
+      "exp": 1687,
+      "obs": 1693,
+      "winsLL": 4,
+      "f1Fixed03": 0.6764,
+      "f1LocoThr": 0.6825,
+      "precLocoThr": 0.586,
+      "recLocoThr": 0.8169,
+      "meanThr": 0.35,
+      "byC": {
+        "18": 0.0585,
+        "30": 0.1196,
+        "42": 0.2755,
+        "54": 0.3478,
+        "66": 0.4675
+      }
+    }
+  ],
+  "stateChecks": {
+    "burning": {
+      "rawLL": 0.1312,
+      "calLL": 0.1312,
+      "wins": 3,
+      "fullFit": {
+        "a": -0.1106,
+        "b": 0.9671
+      }
+    },
+    "affected": {
+      "rawLL": 0.1126,
+      "calLL": 0.1088,
+      "wins": 5,
+      "fullFit": {
+        "a": 0.4448,
+        "b": 1.0786
+      }
+    }
+  },
+  "nearFrontRows": [
+    {
+      "lc": "forest",
+      "cutoff": 54,
+      "n": 243,
+      "obs": 0.712,
+      "predBefore": 0.355,
+      "predAfter": 0.436
+    },
+    {
+      "lc": "grass",
+      "cutoff": 54,
+      "n": 132,
+      "obs": 0.72,
+      "predBefore": 0.357,
+      "predAfter": 0.44
+    },
+    {
+      "lc": "shrub",
+      "cutoff": 54,
+      "n": 116,
+      "obs": 0.655,
+      "predBefore": 0.352,
+      "predAfter": 0.428
+    },
+    {
+      "lc": "forest",
+      "cutoff": 66,
+      "n": 223,
+      "obs": 0.758,
+      "predBefore": 0.33,
+      "predAfter": 0.4
+    },
+    {
+      "lc": "grass",
+      "cutoff": 66,
+      "n": 123,
+      "obs": 0.732,
+      "predBefore": 0.358,
+      "predAfter": 0.417
+    },
+    {
+      "lc": "shrub",
+      "cutoff": 66,
+      "n": 135,
+      "obs": 0.719,
+      "predBefore": 0.349,
+      "predAfter": 0.418
+    }
+  ]
+}

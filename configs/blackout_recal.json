@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "method": "logit",
+  "calibratedOn": "CAL01 (single scenario; PS 01 organiser benchmark - synthetic) via LOCO",
+  "applyToCurrentState": false,
+  "applyToBurning": false,
+  "applyToAffected": true,
+  "applyToNew3": false,
+  "applyToNew6": true,
+  "new3": {
+    "a": 0.7412,
+    "b": 0.9457,
+    "eps": 0.0001,
+    "keepZero": true,
+    "threshold": 0.24
+  },
+  "new6": {
+    "a": 0.5652,
+    "b": 0.8977,
+    "eps": 0.0001,
+    "keepZero": true,
+    "threshold": 0.32
+  },
+  "burning": {
+    "a": -0.1106,
+    "b": 0.9671,
+    "eps": 0.0001,
+    "keepZero": false,
+    "threshold": 0.5
+  },
+  "affected": {
+    "a": 0.4448,
+    "b": 1.0786,
+    "eps": 0.0001,
+    "keepZero": false,
+    "threshold": 0.5
+  },
+  "note": "Per-horizon LOCO recalibrator (n3:raw, n6:logit_shrunk, burn:raw, aff:logit). Only horizons winning >= 4/5 cutoffs are enabled. Fitted on CAL01 only (single scenario); blind performance may differ. Re-enforces pAffected >= pBurning, pNew6 + pAffected <= 1, pNew6 >= pNew3, and non-burnable = 0."
+}
