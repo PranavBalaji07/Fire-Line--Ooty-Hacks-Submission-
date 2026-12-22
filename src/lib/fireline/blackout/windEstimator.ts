@@ -22,6 +22,10 @@ export interface WindSeriesEstimate {
   driftDirPerStep: number;
   stepStdSpeed: number;
   stepStdDirDeg: number;
+  activeShiftRegime?: boolean;
+  stationSpeedBias?: Record<string, number>;
+  obsStdSpeed?: number;
+  obsStdDirDeg?: number;
 }
 
 function median(vals: number[]): number {
@@ -59,6 +63,18 @@ function gaussian(rng: () => number): number {
   return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
 }
 
+export interface WindEstimatorOptions {
+  fallbackSpeed?: number;
+  fallbackFromDeg?: number;
+  fallbackTemp?: number;
+  fallbackRh?: number;
+  defaultStepStdDirDeg?: number;
+  defaultStepStdSpeed?: number;
+  stationBiasCorrect?: boolean; // Phase E1: shrink & remove persistent per-station speed offset
+  separateObsNoise?: boolean; // Phase E1: subtract within-step station variance from process std
+  regimeSwitching?: boolean; // Phase E1: tighten cone during steady flow, widen only during active shift
+}
+
 /**
  * Robust per-step wind estimator using STRICTLY packets with available_step <= cutoff.
  * Never reads packets with available_step > cutoff.
@@ -67,14 +83,7 @@ function gaussian(rng: () => number): number {
 export function estimateWindUpToCutoff(
   allPackets: readonly WeatherPacket[],
   cutoff: number,
-  opts?: {
-    fallbackSpeed?: number;
-    fallbackFromDeg?: number;
-    fallbackTemp?: number;
-    fallbackRh?: number;
-    defaultStepStdDirDeg?: number;
-    defaultStepStdSpeed?: number;
-  },
+  opts?: WindEstimatorOptions,
 ): WindSeriesEstimate {
   const avail = allPackets.filter((p) => p.available_step <= cutoff && p.event_step <= cutoff);
   const byStep = new Map<number, WeatherPacket[]>();
@@ -87,7 +96,36 @@ export function estimateWindUpToCutoff(
     arr.push(p);
   }
 
+  // Optional Phase E1: estimate persistent per-station speed bias strictly from available packets
+  const stationBias: Record<string, number> = {};
+  if (opts?.stationBiasCorrect) {
+    const rawStepMed = new Map<number, number>();
+    for (const [t, grp] of byStep.entries()) {
+      const spds = grp.map((p) => p.wind_speed_ms).filter((v): v is number => v !== null && Number.isFinite(v));
+      if (spds.length >= 2) rawStepMed.set(t, median(spds));
+    }
+    const resByStation = new Map<string, number[]>();
+    for (const [t, grp] of byStep.entries()) {
+      const med = rawStepMed.get(t);
+      if (med === undefined) continue;
+      for (const p of grp) {
+        if (p.wind_speed_ms === null || !Number.isFinite(p.wind_speed_ms)) continue;
+        const arr = resByStation.get(p.station_id) ?? [];
+        arr.push(p.wind_speed_ms - med);
+        resByStation.set(p.station_id, arr);
+      }
+    }
+    for (const [st, res] of resByStation.entries()) {
+      if (res.length >= 3) {
+        const shrink = res.length / (res.length + 5);
+        stationBias[st] = Number((median(res) * shrink).toFixed(4));
+      }
+    }
+  }
+
   const rawSteps: Array<StepWindEstimate | null> = new Array(cutoff + 1).fill(null);
+  const withinSpdVars: number[] = [];
+  const withinDirVars: number[] = [];
   let lastSpd = opts?.fallbackSpeed ?? 6.8;
   let lastFrom = opts?.fallbackFromDeg ?? 75.0;
   let lastTmp = opts?.fallbackTemp ?? 25.0;
@@ -96,7 +134,9 @@ export function estimateWindUpToCutoff(
   for (let t = 0; t <= cutoff; t++) {
     const grp = byStep.get(t);
     if (!grp || grp.length === 0) continue;
-    const spds = grp.map((p) => p.wind_speed_ms).filter((v): v is number => v !== null && Number.isFinite(v));
+    const spds = grp
+      .filter((p) => p.wind_speed_ms !== null && Number.isFinite(p.wind_speed_ms))
+      .map((p) => Math.max(0.2, (p.wind_speed_ms as number) - (opts?.stationBiasCorrect ? (stationBias[p.station_id] ?? 0) : 0)));
     const dirs = grp.map((p) => p.wind_from_deg).filter((v): v is number => v !== null && Number.isFinite(v));
     const tmps = grp.map((p) => p.temp_c).filter((v): v is number => v !== null && Number.isFinite(v));
     const rhs = grp.map((p) => p.humidity_pct).filter((v): v is number => v !== null && Number.isFinite(v));
@@ -104,6 +144,14 @@ export function estimateWindUpToCutoff(
 
     const spd = spds.length ? median(spds) : lastSpd;
     const cm = dirs.length ? circMeanDeg(dirs) : { mean: lastFrom, dispDeg: 25 };
+    if (spds.length >= 2) {
+      const m = spds.reduce((a, b) => a + b, 0) / spds.length;
+      const v = spds.reduce((a, b) => a + (b - m) ** 2, 0) / (spds.length - 1);
+      withinSpdVars.push(v / spds.length);
+    }
+    if (dirs.length >= 2) {
+      withinDirVars.push((cm.dispDeg * cm.dispDeg) / dirs.length);
+    }
     const tmp = tmps.length ? median(tmps) : lastTmp;
     const rh = rhs.length ? Math.max(0, Math.min(100, median(rhs))) : lastRh;
     lastSpd = spd;
@@ -197,14 +245,43 @@ export function estimateWindUpToCutoff(
   }
   const empDirStd = dDirs.length >= 2 ? median(dDirs) * 1.4826 : 0;
   const empSpdStd = dSpds.length >= 2 ? median(dSpds) * 1.4826 : 0;
+  const obsVarSpd = withinSpdVars.length ? median(withinSpdVars) : 0;
+  const obsVarDir = withinDirVars.length ? median(withinDirVars) : 0;
+
+  let outSpdStd = Math.max(opts?.defaultStepStdSpeed ?? 0.7, Math.min(2.5, empSpdStd || 0.7));
+  let outDirStd = Math.max(opts?.defaultStepStdDirDeg ?? 14.0, Math.min(55.0, empDirStd || 14.0));
+  if (opts?.separateObsNoise && dSpds.length >= 2 && dDirs.length >= 2) {
+    // Subtract 2x per-step mean observation variance to isolate true step-to-step process drift
+    const procSpdVar = Math.max(0.12 * 0.12, empSpdStd * empSpdStd - 2 * obsVarSpd);
+    const procDirVar = Math.max(3.5 * 3.5, empDirStd * empDirStd - 2 * obsVarDir);
+    outSpdStd = Math.min(2.2, Math.sqrt(procSpdVar));
+    outDirStd = Math.min(45.0, Math.sqrt(procDirVar));
+  }
+
+  let activeShiftRegime = false;
+  if (opts?.regimeSwitching) {
+    const rec = wellObs.slice(-4);
+    if (rec.length >= 2) {
+      const span = Math.max(1, rec[rec.length - 1].t - rec[0].t);
+      const velDeg = Math.abs(circDiffDeg(rec[rec.length - 1].fromDeg, rec[0].fromDeg)) / span;
+      activeShiftRegime = velDeg >= 4.0;
+      const mult = activeShiftRegime ? 1.25 : 0.45;
+      outDirStd = Math.max(2.5, Math.min(45.0, outDirStd * mult));
+      outSpdStd = Math.max(0.1, Math.min(2.2, outSpdStd * (activeShiftRegime ? 1.15 : 0.55)));
+    }
+  }
 
   return {
     cutoff,
     steps,
     driftSpeedPerStep: driftSpd,
     driftDirPerStep: driftDir,
-    stepStdSpeed: Math.max(opts?.defaultStepStdSpeed ?? 0.7, Math.min(2.5, empSpdStd || 0.7)),
-    stepStdDirDeg: Math.max(opts?.defaultStepStdDirDeg ?? 14.0, Math.min(55.0, empDirStd || 14.0)),
+    stepStdSpeed: outSpdStd,
+    stepStdDirDeg: outDirStd,
+    activeShiftRegime,
+    stationSpeedBias: opts?.stationBiasCorrect ? stationBias : undefined,
+    obsStdSpeed: Number(Math.sqrt(obsVarSpd).toFixed(3)),
+    obsStdDirDeg: Number(Math.sqrt(obsVarDir).toFixed(3)),
   };
 }
 

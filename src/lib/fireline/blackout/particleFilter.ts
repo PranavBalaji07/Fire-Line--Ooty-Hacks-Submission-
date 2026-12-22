@@ -19,7 +19,7 @@ import type {
   ThermalPacket,
   WeatherPacket,
 } from "./types";
-import { estimateWindUpToCutoff, sampleWindTrajectory } from "./windEstimator";
+import { estimateWindUpToCutoff, sampleWindTrajectory, type WindEstimatorOptions } from "./windEstimator";
 
 export interface ParticleFilterOptions {
   numParticles?: number;
@@ -39,6 +39,7 @@ export interface ParticleFilterOptions {
   hybridGlobalTemp?: number; // optional global PF log-weight tempering combined with local nudging
   localSourceWeights?: Record<string, number>; // optional per-source tempering multiplier
   windBiasWalk?: boolean; // Phase C4: per-particle slowly drifting speed/dir bias
+  windEstimatorOpts?: Pick<WindEstimatorOptions, "stationBiasCorrect" | "separateObsNoise" | "regimeSwitching">;
   speedScaleOverride?: number;
   burnDurationOverride?: number;
   seedSalt?: number;
@@ -187,6 +188,7 @@ export function forecastAssimilated(
   const windEst = estimateWindUpToCutoff(availWeather, cutoff, {
     defaultStepStdDirDeg: cfg.windStepStdDeg,
     defaultStepStdSpeed: cfg.windStepStdSpeed,
+    ...opts?.windEstimatorOpts,
   });
 
   const params = buildLogisticPhysics(spreadModel, cfg, {

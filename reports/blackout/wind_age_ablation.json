@@ -1,0 +1,190 @@
+{
+  "source": "benchmark",
+  "windRows": [
+    {
+      "id": "wind_base",
+      "label": "Baseline wind estimator",
+      "speedRmse6": 0.92,
+      "dirRmse6": 60.81,
+      "n3Auc": 0.9466,
+      "n3Pr": 0.4841,
+      "n3LL": 0.1512,
+      "n6Auc": 0.9475,
+      "n6Pr": 0.6704,
+      "n6LL": 0.2045,
+      "n6Bss": 0.4165,
+      "winsLL": 0,
+      "winsAuc": 0,
+      "accepted": false
+    },
+    {
+      "id": "wind_bias",
+      "label": "+ per-station speed bias removal",
+      "speedRmse6": 0.847,
+      "dirRmse6": 60.81,
+      "n3Auc": 0.9459,
+      "n3Pr": 0.5178,
+      "n3LL": 0.1541,
+      "n6Auc": 0.9448,
+      "n6Pr": 0.6694,
+      "n6LL": 0.216,
+      "n6Bss": 0.4212,
+      "winsLL": 2,
+      "winsAuc": 2,
+      "accepted": false
+    },
+    {
+      "id": "wind_sep",
+      "label": "+ obs/process noise separation",
+      "speedRmse6": 0.92,
+      "dirRmse6": 60.81,
+      "n3Auc": 0.9465,
+      "n3Pr": 0.4835,
+      "n3LL": 0.1514,
+      "n6Auc": 0.9455,
+      "n6Pr": 0.6591,
+      "n6LL": 0.2103,
+      "n6Bss": 0.407,
+      "winsLL": 0,
+      "winsAuc": 2,
+      "accepted": false
+    },
+    {
+      "id": "wind_regime",
+      "label": "+ regime-switching drift cone",
+      "speedRmse6": 0.92,
+      "dirRmse6": 60.81,
+      "n3Auc": 0.9466,
+      "n3Pr": 0.486,
+      "n3LL": 0.1512,
+      "n6Auc": 0.9462,
+      "n6Pr": 0.6653,
+      "n6LL": 0.2076,
+      "n6Bss": 0.4118,
+      "winsLL": 2,
+      "winsAuc": 3,
+      "accepted": false
+    },
+    {
+      "id": "wind_all",
+      "label": "+ all three combined",
+      "speedRmse6": 0.847,
+      "dirRmse6": 60.81,
+      "n3Auc": 0.9458,
+      "n3Pr": 0.5168,
+      "n3LL": 0.1542,
+      "n6Auc": 0.9443,
+      "n6Pr": 0.6654,
+      "n6LL": 0.2177,
+      "n6Bss": 0.4195,
+      "winsLL": 2,
+      "winsAuc": 2,
+      "accepted": false
+    }
+  ],
+  "thermalAge": {
+    "buckets": [
+      {
+        "label": "age [0, 1.5)",
+        "n": 8,
+        "meanThermal": 0.7918,
+        "sdThermal": 0.0922
+      },
+      {
+        "label": "age [1.5, 3.0)",
+        "n": 110,
+        "meanThermal": 0.7583,
+        "sdThermal": 0.2237
+      },
+      {
+        "label": "age [3.0, 4.5)",
+        "n": 43,
+        "meanThermal": 0.7835,
+        "sdThermal": 0.207
+      },
+      {
+        "label": "age [4.5, 6.5]",
+        "n": 0,
+        "meanThermal": 0,
+        "sdThermal": 0
+      }
+    ],
+    "corrR": 0.0291,
+    "r2": 0.0008,
+    "n": 161
+  },
+  "latencyBySource": [
+    {
+      "source": "DRONE_A",
+      "latBucket": "0-1",
+      "n": 220,
+      "rocAuc": 0.865
+    },
+    {
+      "source": "DRONE_A",
+      "latBucket": "2-4",
+      "n": 192,
+      "rocAuc": 0.9264
+    },
+    {
+      "source": "DRONE_A",
+      "latBucket": "5+",
+      "n": 93,
+      "rocAuc": 0.9676
+    },
+    {
+      "source": "DRONE_B",
+      "latBucket": "0-1",
+      "n": 224,
+      "rocAuc": 0.9248
+    },
+    {
+      "source": "DRONE_B",
+      "latBucket": "2-4",
+      "n": 183,
+      "rocAuc": 0.8953
+    },
+    {
+      "source": "DRONE_B",
+      "latBucket": "5+",
+      "n": 95,
+      "rocAuc": 0.9562
+    },
+    {
+      "source": "GROUND_A",
+      "latBucket": "0-1",
+      "n": 153,
+      "rocAuc": 0.9332
+    },
+    {
+      "source": "GROUND_A",
+      "latBucket": "2-4",
+      "n": 148,
+      "rocAuc": 0.9717
+    },
+    {
+      "source": "GROUND_A",
+      "latBucket": "5+",
+      "n": 58,
+      "rocAuc": 0.9375
+    },
+    {
+      "source": "SAT_A",
+      "latBucket": "0-1",
+      "n": 388,
+      "rocAuc": 0.8949
+    },
+    {
+      "source": "SAT_A",
+      "latBucket": "2-4",
+      "n": 279,
+      "rocAuc": 0.9275
+    },
+    {
+      "source": "SAT_A",
+      "latBucket": "5+",
+      "n": 119,
+      "rocAuc": 0.9425
+    }
+  ]
+}
