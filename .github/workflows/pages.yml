@@ -6,11 +6,13 @@ on:
     paths:
       - "android-web/**"
       - "scripts/build_android_web.ts"
+      - "src/app/globals.css"
+      - "src/components/**"
       - "src/lib/fireline/**"
       - "data/export/*.json"
-      - "reports/summary.json"
-      - "reports/blackout/*.json"
+      - "reports/**"
       - "configs/blackout_*.json"
+      - "public/replays/**"
       - "submission/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

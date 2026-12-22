@@ -306,7 +306,7 @@ export default function Dashboard() {
         reduceEffects={reduceEffects || quality === "low"}
         className="pointer-events-none fixed inset-0 h-full w-full"
       />
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080a0f]/82 backdrop-blur-md">
+      <header className="relative z-40 border-b border-white/10 bg-[#080a0f]/82 backdrop-blur-md lg:sticky lg:top-0">
         <div className="mx-auto flex max-w-[1720px] flex-col gap-2.5 px-4 py-2.5 lg:flex-row lg:items-center lg:justify-between lg:px-6">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <button

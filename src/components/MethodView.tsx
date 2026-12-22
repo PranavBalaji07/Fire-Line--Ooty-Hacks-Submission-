@@ -502,7 +502,7 @@ export default function MethodView() {
                       </div>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={`/api/reports/figures/${fig.key}`}
+                        src={`${typeof window !== "undefined" ? ((window as { __FIRELINE_REPORTS_BASE__?: string }).__FIRELINE_REPORTS_BASE__ ?? "/api/reports") : "/api/reports"}/figures/${fig.key}`}
                         alt={fig.label}
                         className="w-full rounded-[6px] bg-white"
                       />

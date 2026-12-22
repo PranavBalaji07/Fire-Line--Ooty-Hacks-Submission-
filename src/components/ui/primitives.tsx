@@ -326,7 +326,7 @@ export function Tabs<T extends string>({
     if (!el || !list) return;
     const lr = list.getBoundingClientRect();
     const er = el.getBoundingClientRect();
-    setPill({ left: er.left - lr.left, width: er.width });
+    setPill({ left: er.left - lr.left + list.scrollLeft, width: er.width });
   }, [targetIdx, items]);
 
   const onKeyDown = (e: React.KeyboardEvent, idx: number) => {
@@ -347,7 +347,7 @@ export function Tabs<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       onMouseLeave={() => setHoverIdx(null)}
-      className={`relative inline-flex flex-wrap gap-1 rounded-[10px] border border-white/10 bg-[#0d1017]/90 p-1 ${className}`}
+      className={`relative inline-flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-[10px] border border-white/10 bg-[#0d1017]/90 p-1 ${className}`}
     >
       {pill.width > 0 && (
         <span
@@ -378,7 +378,7 @@ export function Tabs<T extends string>({
             onBlur={() => setHoverIdx(null)}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => onKeyDown(e, idx)}
-            className={`relative z-10 inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition ${
+            className={`relative z-10 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition ${
               active
                 ? "bg-[#f26a2e] text-[#090b0f] shadow-sm"
                 : "text-[var(--ea-text-muted)] hover:text-[var(--ea-text)]"

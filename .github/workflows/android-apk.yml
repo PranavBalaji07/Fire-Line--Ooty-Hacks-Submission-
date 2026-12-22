@@ -7,8 +7,13 @@ on:
       - "android/**"
       - "android-web/**"
       - "scripts/build_android_web.ts"
+      - "src/app/globals.css"
+      - "src/components/**"
       - "src/lib/fireline/**"
       - "data/export/*.json"
+      - "reports/**"
+      - "configs/blackout_*.json"
+      - "public/replays/**"
       - "submission/**"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
