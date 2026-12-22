@@ -17,7 +17,19 @@ for (let y = 0; y < GRID; y++)
       if (ny >= 0 && nx >= 0 && ny < GRID && nx < GRID) NB[(y * GRID + x) * 8 + k] = ny * GRID + nx;
     }
 
-interface Precomp { spread: Float32Array; dur: Uint8Array; isLogistic: boolean; bWind: number; speedScale: number; flipWind: boolean }
+interface Precomp {
+  spread: Float32Array;
+  dur: Uint8Array;
+  isLogistic: boolean;
+  bWind: number;
+  speedScale: number;
+  flipWind: boolean;
+  neighbourCombine: "noisy_or" | "max" | "damped";
+  neighbourDamp: number;
+  burnDist: "fixed" | "uniform" | "geometric";
+  burnMean: number;
+  moistureScale: number;
+}
 const memo = new WeakMap<World, Map<string, Precomp>>();
 
 function sigmoid(x: number): number {
@@ -33,7 +45,20 @@ function precompute(world: World, p: PhysicsParams): Precomp {
   const lm = p.logisticModel;
   const gamma = p.riskPrior?.gamma ?? 0;
   const key = isLog
-    ? JSON.stringify(["log", lm!.interceptRaw, lm!.coefRaw, lm!.speedScale ?? 0, lm!.burnDuration ?? 0, Boolean(lm!.flipWindOrientation), p.burnMin, p.burnPerLoad])
+    ? JSON.stringify([
+        "log",
+        lm!.interceptRaw,
+        lm!.coefRaw,
+        lm!.speedScale ?? 0,
+        lm!.burnDuration ?? 0,
+        lm!.burnDist ?? "fixed",
+        lm!.neighbourCombine ?? "noisy_or",
+        lm!.neighbourDamp ?? 1,
+        lm!.moistureScale ?? 0,
+        Boolean(lm!.flipWindOrientation),
+        p.burnMin,
+        p.burnPerLoad,
+      ])
     : JSON.stringify([p.pBase, p.kSlope, p.tanClamp, p.burnMin, p.burnPerLoad, gamma]);
   const hit = m.get(key);
   if (hit) return hit;
@@ -65,7 +90,17 @@ function precompute(world: World, p: PhysicsParams): Precomp {
         }
       }
     const out: Precomp = {
-      spread, dur, isLogistic: true, bWind, speedScale: lm.speedScale ?? 0, flipWind: Boolean(lm.flipWindOrientation),
+      spread,
+      dur,
+      isLogistic: true,
+      bWind,
+      speedScale: lm.speedScale ?? 0,
+      flipWind: Boolean(lm.flipWindOrientation),
+      neighbourCombine: lm.neighbourCombine ?? "noisy_or",
+      neighbourDamp: lm.neighbourDamp ?? 1,
+      burnDist: lm.burnDist ?? "fixed",
+      burnMean: fixedDur || 6,
+      moistureScale: lm.moistureScale ?? 0,
     };
     m.set(key, out);
     return out;
@@ -101,7 +136,19 @@ function precompute(world: World, p: PhysicsParams): Precomp {
         spread[i * 8 + k] = rp ? base * rp[j] : base;
       }
     }
-  const out: Precomp = { spread, dur, isLogistic: false, bWind: 0, speedScale: 0, flipWind: false };
+  const out: Precomp = {
+    spread,
+    dur,
+    isLogistic: false,
+    bWind: 0,
+    speedScale: 0,
+    flipWind: false,
+    neighbourCombine: "noisy_or",
+    neighbourDamp: 1,
+    burnDist: "fixed",
+    burnMean: 0,
+    moistureScale: 0,
+  };
   m.set(key, out);
   return out;
 }
@@ -140,7 +187,17 @@ export class Simulator {
   ignite(i: number): boolean {
     if (this.state[i] !== STATE.UNBURNED || this.world.flam[i] <= 0) return false;
     this.state[i] = STATE.BURNING;
-    this.timer[i] = this.pre.dur[i];
+    if (this.pre.burnDist === "uniform") {
+      const m = Math.max(1, this.pre.burnMean);
+      const lo = Math.max(1, m - 2);
+      const hi = m + 2;
+      this.timer[i] = lo + Math.floor(hashU(this.seed ^ 0x4f1bbcdc, this.t, i) * (hi - lo + 1));
+    } else if (this.pre.burnDist === "geometric") {
+      // Represented via sentinel -1000; resolved per step with p = 1/burnMean
+      this.timer[i] = -1000;
+    } else {
+      this.timer[i] = this.pre.dur[i];
+    }
     this.ignitedAt[i] = this.t;
     this.burning++; this.burned++;
     this.burnList.push(i);
@@ -199,7 +256,9 @@ export class Simulator {
     const mf = this.moistureFactor(w);
     const spread = this.pre.spread;
     const isLog = this.pre.isLogistic;
-    const speedScale = this.pre.speedScale;
+    const speedScale = this.pre.speedScale + (isLog && this.pre.moistureScale !== 0 ? this.pre.moistureScale * (0.2 - w.moisture) : 0);
+    const nbMode = this.pre.neighbourCombine;
+    const nbDamp = this.pre.neighbourDamp;
     const bl = this.burnList;
     touched.length = 0;
     for (let a = 0; a < bl.length; a++) {
@@ -213,12 +272,18 @@ export class Simulator {
           : Math.min(1, spread[i * 8 + k] * mf * wf[k]);
         if (p <= 0) continue;
         if (noIgn[j] === 1) touched.push(j);
-        noIgn[j] *= 1 - p;
+        if (nbMode === "max") {
+          const curMax = 1 - noIgn[j];
+          if (p > curMax) noIgn[j] = 1 - p;
+        } else {
+          noIgn[j] *= 1 - p;
+        }
       }
     }
     const newly: number[] = [];
     for (const j of touched) {
-      if (hashU(this.seed, this.t, j) < 1 - noIgn[j]) newly.push(j);
+      const pIgn = nbMode === "damped" ? 1 - Math.pow(Math.max(1e-12, noIgn[j]), nbDamp) : 1 - noIgn[j];
+      if (hashU(this.seed, this.t, j) < pIgn) newly.push(j);
       noIgn[j] = 1;
     }
     if (this.params.spotting && w.speed > 0) {
@@ -238,10 +303,16 @@ export class Simulator {
       }
     }
     const next: number[] = [];
+    const pGeomBurnout = this.pre.burnDist === "geometric" ? 1 / Math.max(1, this.pre.burnMean) : 0;
     for (let a = 0; a < bl.length; a++) {
       const i = bl[a];
       if (state[i] !== STATE.BURNING) continue;
-      if (--timer[i] <= 0) {
+      if (pGeomBurnout > 0) {
+        if (hashU(this.seed ^ 0x6c8e9cf5, this.t, i) < pGeomBurnout) {
+          state[i] = STATE.BURNT; this.burning--;
+          if (this.record) this.changes.push(i, STATE.BURNT);
+        } else next.push(i);
+      } else if (--timer[i] <= 0) {
         state[i] = STATE.BURNT; this.burning--;
         if (this.record) this.changes.push(i, STATE.BURNT);
       } else next.push(i);

@@ -1,0 +1,1420 @@
+{
+  "source": "benchmark",
+  "calibratedOn": "CAL01 (in-sample historical state-initialised transitions; 4 transitions 18->30, 30->42, 42->54, 54->66)",
+  "bestGlobal": {
+    "speedScale": -0.15,
+    "burnDuration": 6,
+    "meanNew12LL": 0.1699,
+    "meanBurnLL": 0.1481,
+    "meanCombinedLL": 0.244
+  },
+  "bestNew12Only": {
+    "speedScale": -0.15,
+    "burnDuration": 8,
+    "meanNew12LL": 0.1688
+  },
+  "locoFolds": [
+    {
+      "transition": "18->30",
+      "chosenSpeed": -0.15,
+      "chosenDur": 6,
+      "trainCombinedLL": 0.2833,
+      "heldOut": {
+        "from": 18,
+        "to": 30,
+        "candNew12LL": 0.0793,
+        "candNew12Auc": 0.9906,
+        "candNew12Pr": 0.9198,
+        "candNew12Brier": 0.0242,
+        "candNew12BSS": 0.7472,
+        "expNew12": 399.5,
+        "obsNew12": 399,
+        "burnLL": 0.0932,
+        "burnAuc": 0.9718,
+        "expBurn": 238.6,
+        "obsBurn": 209,
+        "combinedLL": 0.1259
+      }
+    },
+    {
+      "transition": "30->42",
+      "chosenSpeed": -0.2,
+      "chosenDur": 6,
+      "trainCombinedLL": 0.2516,
+      "heldOut": {
+        "from": 30,
+        "to": 42,
+        "candNew12LL": 0.1464,
+        "candNew12Auc": 0.9807,
+        "candNew12Pr": 0.939,
+        "candNew12Brier": 0.0384,
+        "candNew12BSS": 0.754,
+        "expNew12": 587.7,
+        "obsNew12": 642,
+        "burnLL": 0.1573,
+        "burnAuc": 0.9514,
+        "expBurn": 322.9,
+        "obsBurn": 338,
+        "combinedLL": 0.2251
+      }
+    },
+    {
+      "transition": "42->54",
+      "chosenSpeed": -0.15,
+      "chosenDur": 6,
+      "trainCombinedLL": 0.2364,
+      "heldOut": {
+        "from": 42,
+        "to": 54,
+        "candNew12LL": 0.1812,
+        "candNew12Auc": 0.978,
+        "candNew12Pr": 0.9476,
+        "candNew12Brier": 0.0551,
+        "candNew12BSS": 0.7455,
+        "expNew12": 868.3,
+        "obsNew12": 849,
+        "burnLL": 0.1712,
+        "burnAuc": 0.9472,
+        "expBurn": 464.2,
+        "obsBurn": 404,
+        "combinedLL": 0.2668
+      }
+    },
+    {
+      "transition": "54->66",
+      "chosenSpeed": -0.15,
+      "chosenDur": 6,
+      "trainCombinedLL": 0.2042,
+      "heldOut": {
+        "from": 54,
+        "to": 66,
+        "candNew12LL": 0.2769,
+        "candNew12Auc": 0.9599,
+        "candNew12Pr": 0.95,
+        "candNew12Brier": 0.0793,
+        "candNew12BSS": 0.6815,
+        "expNew12": 852.2,
+        "obsNew12": 860,
+        "burnLL": 0.1727,
+        "burnAuc": 0.9474,
+        "expBurn": 430.4,
+        "obsBurn": 398,
+        "combinedLL": 0.3632
+      }
+    }
+  ],
+  "oldVsNew": {
+    "old": {
+      "speedScale": -0.2,
+      "burnDuration": 6,
+      "transitions": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0824,
+          "candNew12Auc": 0.9899,
+          "candNew12Pr": 0.918,
+          "candNew12Brier": 0.025,
+          "candNew12BSS": 0.7392,
+          "expNew12": 387.7,
+          "obsNew12": 399,
+          "burnLL": 0.0945,
+          "burnAuc": 0.9706,
+          "expBurn": 233.1,
+          "obsBurn": 209,
+          "combinedLL": 0.1296
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.138,
+          "candNew12Auc": 0.9826,
+          "candNew12Pr": 0.9429,
+          "candNew12Brier": 0.0377,
+          "candNew12BSS": 0.7581,
+          "expNew12": 588.6,
+          "obsNew12": 642,
+          "burnLL": 0.1508,
+          "burnAuc": 0.9543,
+          "expBurn": 324.1,
+          "obsBurn": 338,
+          "combinedLL": 0.2134
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.1785,
+          "candNew12Auc": 0.9784,
+          "candNew12Pr": 0.951,
+          "candNew12Brier": 0.0541,
+          "candNew12BSS": 0.7501,
+          "expNew12": 838.4,
+          "obsNew12": 849,
+          "burnLL": 0.1713,
+          "burnAuc": 0.9469,
+          "expBurn": 447.2,
+          "obsBurn": 404,
+          "combinedLL": 0.2641
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.2489,
+          "candNew12Auc": 0.9627,
+          "candNew12Pr": 0.9571,
+          "candNew12Brier": 0.0788,
+          "candNew12BSS": 0.6837,
+          "expNew12": 818.1,
+          "obsNew12": 860,
+          "burnLL": 0.1634,
+          "burnAuc": 0.9498,
+          "expBurn": 414.9,
+          "obsBurn": 398,
+          "combinedLL": 0.3306
+        }
+      ],
+      "sixStep": {
+        "new3": {
+          "auc": 0.982,
+          "pr": 0.8138,
+          "ll": 0.0867,
+          "bss": 0.6112
+        },
+        "new6": {
+          "auc": 0.9834,
+          "pr": 0.8998,
+          "ll": 0.1144,
+          "bss": 0.7038,
+          "exp": 1545.9,
+          "obs": 1693
+        },
+        "byCutoff": {
+          "18": {
+            "n3LL": 0.0296,
+            "n6LL": 0.0467,
+            "n6Auc": 0.9886,
+            "n6Pr": 0.8842,
+            "exp6": 152.3,
+            "obs6": 172
+          },
+          "30": {
+            "n3LL": 0.0467,
+            "n6LL": 0.0645,
+            "n6Auc": 0.9913,
+            "n6Pr": 0.9119,
+            "exp6": 262.4,
+            "obs6": 275
+          },
+          "42": {
+            "n3LL": 0.0986,
+            "n6LL": 0.1345,
+            "n6Auc": 0.979,
+            "n6Pr": 0.8971,
+            "exp6": 392.2,
+            "obs6": 415
+          },
+          "54": {
+            "n3LL": 0.1537,
+            "n6LL": 0.2034,
+            "n6Auc": 0.9665,
+            "n6Pr": 0.8835,
+            "exp6": 402.6,
+            "obs6": 422
+          },
+          "66": {
+            "n3LL": 0.2835,
+            "n6LL": 0.3217,
+            "n6Auc": 0.9535,
+            "n6Pr": 0.9224,
+            "exp6": 336.5,
+            "obs6": 409
+          }
+        }
+      }
+    },
+    "new": {
+      "speedScale": -0.15,
+      "burnDuration": 6,
+      "transitions": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0828,
+          "candNew12Auc": 0.9898,
+          "candNew12Pr": 0.9157,
+          "candNew12Brier": 0.0251,
+          "candNew12BSS": 0.7379,
+          "expNew12": 404.2,
+          "obsNew12": 399,
+          "burnLL": 0.0953,
+          "burnAuc": 0.9707,
+          "expBurn": 242.5,
+          "obsBurn": 209,
+          "combinedLL": 0.1305
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1276,
+          "candNew12Auc": 0.9845,
+          "candNew12Pr": 0.9444,
+          "candNew12Brier": 0.0372,
+          "candNew12BSS": 0.7616,
+          "expNew12": 608.4,
+          "obsNew12": 642,
+          "burnLL": 0.1434,
+          "burnAuc": 0.9581,
+          "expBurn": 335.9,
+          "obsBurn": 338,
+          "combinedLL": 0.1993
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.1789,
+          "candNew12Auc": 0.9787,
+          "candNew12Pr": 0.9498,
+          "candNew12Brier": 0.0542,
+          "candNew12BSS": 0.7498,
+          "expNew12": 868.2,
+          "obsNew12": 849,
+          "burnLL": 0.17,
+          "burnAuc": 0.9478,
+          "expBurn": 463.3,
+          "obsBurn": 404,
+          "combinedLL": 0.2639
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.251,
+          "candNew12Auc": 0.9625,
+          "candNew12Pr": 0.9553,
+          "candNew12Brier": 0.078,
+          "candNew12BSS": 0.6868,
+          "expNew12": 844.3,
+          "obsNew12": 860,
+          "burnLL": 0.1632,
+          "burnAuc": 0.9504,
+          "expBurn": 428,
+          "obsBurn": 398,
+          "combinedLL": 0.3326
+        }
+      ],
+      "sixStep": {
+        "new3": {
+          "auc": 0.9825,
+          "pr": 0.8147,
+          "ll": 0.0852,
+          "bss": 0.6152
+        },
+        "new6": {
+          "auc": 0.9836,
+          "pr": 0.8993,
+          "ll": 0.1127,
+          "bss": 0.7075,
+          "exp": 1601,
+          "obs": 1693
+        },
+        "byCutoff": {
+          "18": {
+            "n3LL": 0.0296,
+            "n6LL": 0.046,
+            "n6Auc": 0.9886,
+            "n6Pr": 0.8862,
+            "exp6": 158.7,
+            "obs6": 172
+          },
+          "30": {
+            "n3LL": 0.0466,
+            "n6LL": 0.0642,
+            "n6Auc": 0.9913,
+            "n6Pr": 0.9127,
+            "exp6": 271.9,
+            "obs6": 275
+          },
+          "42": {
+            "n3LL": 0.0938,
+            "n6LL": 0.13,
+            "n6Auc": 0.98,
+            "n6Pr": 0.8981,
+            "exp6": 405.7,
+            "obs6": 415
+          },
+          "54": {
+            "n3LL": 0.1525,
+            "n6LL": 0.2041,
+            "n6Auc": 0.9662,
+            "n6Pr": 0.8815,
+            "exp6": 418,
+            "obs6": 422
+          },
+          "66": {
+            "n3LL": 0.2802,
+            "n6LL": 0.3143,
+            "n6Auc": 0.9531,
+            "n6Pr": 0.9208,
+            "exp6": 346.7,
+            "obs6": 409
+          }
+        }
+      }
+    },
+    "wins12New": 1,
+    "wins12Combined": 2,
+    "wins6Cutoff": 4
+  },
+  "b2Variants": [
+    {
+      "id": "baseline_noisy_or_fixed",
+      "label": "Baseline: noisy-OR + fixed dur",
+      "meanNew12LL": 0.1601,
+      "meanBurnLL": 0.143,
+      "meanCombinedLL": 0.2316,
+      "wins12NewVsBase": 0,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0852,
+      "trueState6New6LL": 0.1127,
+      "trueState6New6Auc": 0.9836,
+      "trueState6New6Pr": 0.8993,
+      "wins6VsBase": 0,
+      "expNew6": 1601,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0828,
+          "candNew12Auc": 0.9898,
+          "candNew12Pr": 0.9157,
+          "candNew12Brier": 0.0251,
+          "candNew12BSS": 0.7379,
+          "expNew12": 404.2,
+          "obsNew12": 399,
+          "burnLL": 0.0953,
+          "burnAuc": 0.9707,
+          "expBurn": 242.5,
+          "obsBurn": 209,
+          "combinedLL": 0.1305
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1276,
+          "candNew12Auc": 0.9845,
+          "candNew12Pr": 0.9444,
+          "candNew12Brier": 0.0372,
+          "candNew12BSS": 0.7616,
+          "expNew12": 608.4,
+          "obsNew12": 642,
+          "burnLL": 0.1434,
+          "burnAuc": 0.9581,
+          "expBurn": 335.9,
+          "obsBurn": 338,
+          "combinedLL": 0.1993
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.1789,
+          "candNew12Auc": 0.9787,
+          "candNew12Pr": 0.9498,
+          "candNew12Brier": 0.0542,
+          "candNew12BSS": 0.7498,
+          "expNew12": 868.2,
+          "obsNew12": 849,
+          "burnLL": 0.17,
+          "burnAuc": 0.9478,
+          "expBurn": 463.3,
+          "obsBurn": 404,
+          "combinedLL": 0.2639
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.251,
+          "candNew12Auc": 0.9625,
+          "candNew12Pr": 0.9553,
+          "candNew12Brier": 0.078,
+          "candNew12BSS": 0.6868,
+          "expNew12": 844.3,
+          "obsNew12": 860,
+          "burnLL": 0.1632,
+          "burnAuc": 0.9504,
+          "expBurn": 428,
+          "obsBurn": 398,
+          "combinedLL": 0.3326
+        }
+      ]
+    },
+    {
+      "id": "nb_max",
+      "label": "Neighbour rule: max",
+      "meanNew12LL": 0.2092,
+      "meanBurnLL": 0.1579,
+      "meanCombinedLL": 0.2882,
+      "wins12NewVsBase": 0,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0961,
+      "trueState6New6LL": 0.1343,
+      "trueState6New6Auc": 0.982,
+      "trueState6New6Pr": 0.8909,
+      "wins6VsBase": 0,
+      "expNew6": 1223.6,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.1005,
+          "candNew12Auc": 0.9873,
+          "candNew12Pr": 0.9133,
+          "candNew12Brier": 0.0303,
+          "candNew12BSS": 0.6835,
+          "expNew12": 297,
+          "obsNew12": 399,
+          "burnLL": 0.1031,
+          "burnAuc": 0.9626,
+          "expBurn": 177.9,
+          "obsBurn": 209,
+          "combinedLL": 0.1521
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1727,
+          "candNew12Auc": 0.9812,
+          "candNew12Pr": 0.9408,
+          "candNew12Brier": 0.0475,
+          "candNew12BSS": 0.6955,
+          "expNew12": 474.5,
+          "obsNew12": 642,
+          "burnLL": 0.1655,
+          "burnAuc": 0.9472,
+          "expBurn": 264.5,
+          "obsBurn": 338,
+          "combinedLL": 0.2555
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.2215,
+          "candNew12Auc": 0.9764,
+          "candNew12Pr": 0.9464,
+          "candNew12Brier": 0.0681,
+          "candNew12BSS": 0.6855,
+          "expNew12": 674.9,
+          "obsNew12": 849,
+          "burnLL": 0.1793,
+          "burnAuc": 0.94,
+          "expBurn": 360.5,
+          "obsBurn": 404,
+          "combinedLL": 0.3111
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.3422,
+          "candNew12Auc": 0.9592,
+          "candNew12Pr": 0.9532,
+          "candNew12Brier": 0.1029,
+          "candNew12BSS": 0.5871,
+          "expNew12": 655.1,
+          "obsNew12": 860,
+          "burnLL": 0.1837,
+          "burnAuc": 0.9382,
+          "expBurn": 339.1,
+          "obsBurn": 398,
+          "combinedLL": 0.434
+        }
+      ]
+    },
+    {
+      "id": "nb_damped_085",
+      "label": "Neighbour rule: damped (0.85)",
+      "meanNew12LL": 0.1776,
+      "meanBurnLL": 0.1512,
+      "meanCombinedLL": 0.2532,
+      "wins12NewVsBase": 0,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0894,
+      "trueState6New6LL": 0.1191,
+      "trueState6New6Auc": 0.9836,
+      "trueState6New6Pr": 0.9015,
+      "wins6VsBase": 0,
+      "expNew6": 1412.8,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0903,
+          "candNew12Auc": 0.9881,
+          "candNew12Pr": 0.9187,
+          "candNew12Brier": 0.0257,
+          "candNew12BSS": 0.732,
+          "expNew12": 344.7,
+          "obsNew12": 399,
+          "burnLL": 0.0989,
+          "burnAuc": 0.966,
+          "expBurn": 207.4,
+          "obsBurn": 209,
+          "combinedLL": 0.1398
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1513,
+          "candNew12Auc": 0.9821,
+          "candNew12Pr": 0.9436,
+          "candNew12Brier": 0.0409,
+          "candNew12BSS": 0.7379,
+          "expNew12": 535,
+          "obsNew12": 642,
+          "burnLL": 0.1586,
+          "burnAuc": 0.9511,
+          "expBurn": 293.6,
+          "obsBurn": 338,
+          "combinedLL": 0.2306
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.184,
+          "candNew12Auc": 0.9784,
+          "candNew12Pr": 0.9523,
+          "candNew12Brier": 0.0571,
+          "candNew12BSS": 0.7363,
+          "expNew12": 762.6,
+          "obsNew12": 849,
+          "burnLL": 0.1724,
+          "burnAuc": 0.9452,
+          "expBurn": 405.8,
+          "obsBurn": 404,
+          "combinedLL": 0.2702
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.2849,
+          "candNew12Auc": 0.9623,
+          "candNew12Pr": 0.9575,
+          "candNew12Brier": 0.0839,
+          "candNew12BSS": 0.663,
+          "expNew12": 747.7,
+          "obsNew12": 860,
+          "burnLL": 0.1749,
+          "burnAuc": 0.9444,
+          "expBurn": 381.5,
+          "obsBurn": 398,
+          "combinedLL": 0.3723
+        }
+      ]
+    },
+    {
+      "id": "nb_damped_070",
+      "label": "Neighbour rule: damped (0.70)",
+      "meanNew12LL": 0.2425,
+      "meanBurnLL": 0.1836,
+      "meanCombinedLL": 0.3343,
+      "wins12NewVsBase": 0,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0958,
+      "trueState6New6LL": 0.1363,
+      "trueState6New6Auc": 0.9825,
+      "trueState6New6Pr": 0.9046,
+      "wins6VsBase": 0,
+      "expNew6": 1204.7,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.1272,
+          "candNew12Auc": 0.9781,
+          "candNew12Pr": 0.9124,
+          "candNew12Brier": 0.031,
+          "candNew12BSS": 0.6759,
+          "expNew12": 279.3,
+          "obsNew12": 399,
+          "burnLL": 0.128,
+          "burnAuc": 0.9441,
+          "expBurn": 166.5,
+          "obsBurn": 209,
+          "combinedLL": 0.1912
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.2171,
+          "candNew12Auc": 0.9749,
+          "candNew12Pr": 0.9368,
+          "candNew12Brier": 0.0509,
+          "candNew12BSS": 0.6738,
+          "expNew12": 448.5,
+          "obsNew12": 642,
+          "burnLL": 0.2056,
+          "burnAuc": 0.9315,
+          "expBurn": 241.3,
+          "obsBurn": 338,
+          "combinedLL": 0.3199
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.2362,
+          "candNew12Auc": 0.9777,
+          "candNew12Pr": 0.9531,
+          "candNew12Brier": 0.0712,
+          "candNew12BSS": 0.6712,
+          "expNew12": 635.2,
+          "obsNew12": 849,
+          "burnLL": 0.1915,
+          "burnAuc": 0.9356,
+          "expBurn": 331.5,
+          "obsBurn": 404,
+          "combinedLL": 0.3319
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.3897,
+          "candNew12Auc": 0.9605,
+          "candNew12Pr": 0.9567,
+          "candNew12Brier": 0.1052,
+          "candNew12BSS": 0.5778,
+          "expNew12": 635.2,
+          "obsNew12": 860,
+          "burnLL": 0.2092,
+          "burnAuc": 0.929,
+          "expBurn": 323.1,
+          "obsBurn": 398,
+          "combinedLL": 0.4943
+        }
+      ]
+    },
+    {
+      "id": "burn_uniform_4_8",
+      "label": "Burn dist: uniform [d-2, d+2]",
+      "meanNew12LL": 0.1594,
+      "meanBurnLL": 0.1409,
+      "meanCombinedLL": 0.2298,
+      "wins12NewVsBase": 1,
+      "wins12CombVsBase": 3,
+      "trueState6New3LL": 0.0852,
+      "trueState6New6LL": 0.1128,
+      "trueState6New6Auc": 0.9836,
+      "trueState6New6Pr": 0.8991,
+      "wins6VsBase": 0,
+      "expNew6": 1598.4,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0831,
+          "candNew12Auc": 0.9897,
+          "candNew12Pr": 0.9147,
+          "candNew12Brier": 0.0252,
+          "candNew12BSS": 0.7369,
+          "expNew12": 401.5,
+          "obsNew12": 399,
+          "burnLL": 0.0952,
+          "burnAuc": 0.9701,
+          "expBurn": 237.2,
+          "obsBurn": 209,
+          "combinedLL": 0.1307
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1278,
+          "candNew12Auc": 0.9845,
+          "candNew12Pr": 0.9442,
+          "candNew12Brier": 0.0373,
+          "candNew12BSS": 0.7611,
+          "expNew12": 604.7,
+          "obsNew12": 642,
+          "burnLL": 0.1421,
+          "burnAuc": 0.9577,
+          "expBurn": 330.8,
+          "obsBurn": 338,
+          "combinedLL": 0.1988
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.1793,
+          "candNew12Auc": 0.9786,
+          "candNew12Pr": 0.9495,
+          "candNew12Brier": 0.0544,
+          "candNew12BSS": 0.7488,
+          "expNew12": 861.9,
+          "obsNew12": 849,
+          "burnLL": 0.1641,
+          "burnAuc": 0.9498,
+          "expBurn": 454,
+          "obsBurn": 404,
+          "combinedLL": 0.2613
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.2473,
+          "candNew12Auc": 0.9624,
+          "candNew12Pr": 0.956,
+          "candNew12Brier": 0.0783,
+          "candNew12BSS": 0.6859,
+          "expNew12": 839.3,
+          "obsNew12": 860,
+          "burnLL": 0.1623,
+          "burnAuc": 0.9496,
+          "expBurn": 422.5,
+          "obsBurn": 398,
+          "combinedLL": 0.3285
+        }
+      ]
+    },
+    {
+      "id": "burn_geometric",
+      "label": "Burn dist: geometric (mean d)",
+      "meanNew12LL": 0.1759,
+      "meanBurnLL": 0.1707,
+      "meanCombinedLL": 0.2612,
+      "wins12NewVsBase": 0,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0863,
+      "trueState6New6LL": 0.1156,
+      "trueState6New6Auc": 0.9831,
+      "trueState6New6Pr": 0.8987,
+      "wins6VsBase": 0,
+      "expNew6": 1513.5,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0926,
+          "candNew12Auc": 0.9857,
+          "candNew12Pr": 0.9083,
+          "candNew12Brier": 0.027,
+          "candNew12BSS": 0.7182,
+          "expNew12": 355.8,
+          "obsNew12": 399,
+          "burnLL": 0.1122,
+          "burnAuc": 0.9544,
+          "expBurn": 182.6,
+          "obsBurn": 209,
+          "combinedLL": 0.1487
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1421,
+          "candNew12Auc": 0.9831,
+          "candNew12Pr": 0.9411,
+          "candNew12Brier": 0.0411,
+          "candNew12BSS": 0.7367,
+          "expNew12": 548.9,
+          "obsNew12": 642,
+          "burnLL": 0.1722,
+          "burnAuc": 0.9373,
+          "expBurn": 277.8,
+          "obsBurn": 338,
+          "combinedLL": 0.2282
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.191,
+          "candNew12Auc": 0.9768,
+          "candNew12Pr": 0.9467,
+          "candNew12Brier": 0.0579,
+          "candNew12BSS": 0.7323,
+          "expNew12": 779.3,
+          "obsNew12": 849,
+          "burnLL": 0.198,
+          "burnAuc": 0.9267,
+          "expBurn": 387.1,
+          "obsBurn": 404,
+          "combinedLL": 0.29
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.2779,
+          "candNew12Auc": 0.9593,
+          "candNew12Pr": 0.9528,
+          "candNew12Brier": 0.0867,
+          "candNew12BSS": 0.6521,
+          "expNew12": 757.9,
+          "obsNew12": 860,
+          "burnLL": 0.2003,
+          "burnAuc": 0.9216,
+          "expBurn": 370.7,
+          "obsBurn": 398,
+          "combinedLL": 0.378
+        }
+      ]
+    },
+    {
+      "id": "moist_scale_pos1",
+      "label": "Dynamic moisture +1.0 (unvalidated by transitions)",
+      "meanNew12LL": 0.1655,
+      "meanBurnLL": 0.1485,
+      "meanCombinedLL": 0.2398,
+      "wins12NewVsBase": 1,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0876,
+      "trueState6New6LL": 0.1136,
+      "trueState6New6Auc": 0.9836,
+      "trueState6New6Pr": 0.8966,
+      "wins6VsBase": 1,
+      "expNew6": 1680,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0852,
+          "candNew12Auc": 0.9896,
+          "candNew12Pr": 0.9123,
+          "candNew12Brier": 0.0258,
+          "candNew12BSS": 0.7306,
+          "expNew12": 426.6,
+          "obsNew12": 399,
+          "burnLL": 0.0983,
+          "burnAuc": 0.9703,
+          "expBurn": 257.3,
+          "obsBurn": 209,
+          "combinedLL": 0.1343
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1264,
+          "candNew12Auc": 0.9845,
+          "candNew12Pr": 0.944,
+          "candNew12Brier": 0.0367,
+          "candNew12BSS": 0.7646,
+          "expNew12": 643.6,
+          "obsNew12": 642,
+          "burnLL": 0.1469,
+          "burnAuc": 0.9579,
+          "expBurn": 355.9,
+          "obsBurn": 338,
+          "combinedLL": 0.1999
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.192,
+          "candNew12Auc": 0.9773,
+          "candNew12Pr": 0.9453,
+          "candNew12Brier": 0.0573,
+          "candNew12BSS": 0.7354,
+          "expNew12": 914,
+          "obsNew12": 849,
+          "burnLL": 0.1791,
+          "burnAuc": 0.9439,
+          "expBurn": 487.9,
+          "obsBurn": 404,
+          "combinedLL": 0.2816
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.2584,
+          "candNew12Auc": 0.9615,
+          "candNew12Pr": 0.9531,
+          "candNew12Brier": 0.079,
+          "candNew12BSS": 0.6827,
+          "expNew12": 882.5,
+          "obsNew12": 860,
+          "burnLL": 0.1698,
+          "burnAuc": 0.9492,
+          "expBurn": 444.3,
+          "obsBurn": 398,
+          "combinedLL": 0.3433
+        }
+      ]
+    },
+    {
+      "id": "moist_scale_pos2",
+      "label": "Dynamic moisture +2.0 (unvalidated by transitions)",
+      "meanNew12LL": 0.1731,
+      "meanBurnLL": 0.1536,
+      "meanCombinedLL": 0.2499,
+      "wins12NewVsBase": 1,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0884,
+      "trueState6New6LL": 0.1152,
+      "trueState6New6Auc": 0.9838,
+      "trueState6New6Pr": 0.8939,
+      "wins6VsBase": 2,
+      "expNew6": 1760.8,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0881,
+          "candNew12Auc": 0.9898,
+          "candNew12Pr": 0.913,
+          "candNew12Brier": 0.0266,
+          "candNew12BSS": 0.7224,
+          "expNew12": 449.5,
+          "obsNew12": 399,
+          "burnLL": 0.1017,
+          "burnAuc": 0.9698,
+          "expBurn": 271.3,
+          "obsBurn": 209,
+          "combinedLL": 0.1389
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1262,
+          "candNew12Auc": 0.9857,
+          "candNew12Pr": 0.9426,
+          "candNew12Brier": 0.0376,
+          "candNew12BSS": 0.759,
+          "expNew12": 678.7,
+          "obsNew12": 642,
+          "burnLL": 0.1504,
+          "burnAuc": 0.957,
+          "expBurn": 376.3,
+          "obsBurn": 338,
+          "combinedLL": 0.2014
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.2049,
+          "candNew12Auc": 0.9767,
+          "candNew12Pr": 0.9441,
+          "candNew12Brier": 0.0613,
+          "candNew12BSS": 0.7169,
+          "expNew12": 960.6,
+          "obsNew12": 849,
+          "burnLL": 0.1873,
+          "burnAuc": 0.9409,
+          "expBurn": 511.5,
+          "obsBurn": 404,
+          "combinedLL": 0.2985
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.273,
+          "candNew12Auc": 0.9606,
+          "candNew12Pr": 0.9508,
+          "candNew12Brier": 0.0817,
+          "candNew12BSS": 0.6721,
+          "expNew12": 921.7,
+          "obsNew12": 860,
+          "burnLL": 0.1751,
+          "burnAuc": 0.9476,
+          "expBurn": 463.3,
+          "obsBurn": 398,
+          "combinedLL": 0.3606
+        }
+      ]
+    },
+    {
+      "id": "moist_scale_neg1",
+      "label": "Dynamic moisture -1.0 (unvalidated by transitions)",
+      "meanNew12LL": 0.1649,
+      "meanBurnLL": 0.1467,
+      "meanCombinedLL": 0.2383,
+      "wins12NewVsBase": 0,
+      "wins12CombVsBase": 0,
+      "trueState6New3LL": 0.0871,
+      "trueState6New6LL": 0.1151,
+      "trueState6New6Auc": 0.9834,
+      "trueState6New6Pr": 0.8999,
+      "wins6VsBase": 1,
+      "expNew6": 1521.9,
+      "obsNew6": 1693,
+      "accepted": false,
+      "scores12": [
+        {
+          "from": 18,
+          "to": 30,
+          "candNew12LL": 0.0873,
+          "candNew12Auc": 0.9877,
+          "candNew12Pr": 0.917,
+          "candNew12Brier": 0.0249,
+          "candNew12BSS": 0.7401,
+          "expNew12": 380.1,
+          "obsNew12": 399,
+          "burnLL": 0.0986,
+          "burnAuc": 0.9666,
+          "expBurn": 228.3,
+          "obsBurn": 209,
+          "combinedLL": 0.1366
+        },
+        {
+          "from": 30,
+          "to": 42,
+          "candNew12LL": 0.1424,
+          "candNew12Auc": 0.982,
+          "candNew12Pr": 0.943,
+          "candNew12Brier": 0.0382,
+          "candNew12BSS": 0.7549,
+          "expNew12": 575.5,
+          "obsNew12": 642,
+          "burnLL": 0.1538,
+          "burnAuc": 0.9529,
+          "expBurn": 316.9,
+          "obsBurn": 338,
+          "combinedLL": 0.2193
+        },
+        {
+          "from": 42,
+          "to": 54,
+          "candNew12LL": 0.179,
+          "candNew12Auc": 0.9785,
+          "candNew12Pr": 0.9514,
+          "candNew12Brier": 0.0542,
+          "candNew12BSS": 0.7496,
+          "expNew12": 823.1,
+          "obsNew12": 849,
+          "burnLL": 0.1708,
+          "burnAuc": 0.9469,
+          "expBurn": 438.4,
+          "obsBurn": 404,
+          "combinedLL": 0.2644
+        },
+        {
+          "from": 54,
+          "to": 66,
+          "candNew12LL": 0.251,
+          "candNew12Auc": 0.9629,
+          "candNew12Pr": 0.9574,
+          "candNew12Brier": 0.0793,
+          "candNew12BSS": 0.6816,
+          "expNew12": 805.1,
+          "obsNew12": 860,
+          "burnLL": 0.1634,
+          "burnAuc": 0.9495,
+          "expBurn": 408.7,
+          "obsBurn": 398,
+          "combinedLL": 0.3327
+        }
+      ]
+    }
+  ],
+  "b2RefitCheck": [
+    {
+      "label": "max (re-fit speed)",
+      "speedScale": 0.15,
+      "meanNew12LL": 0.1663,
+      "meanBurnLL": 0.1422,
+      "meanCombinedLL": 0.2374,
+      "wins12CombVsBase": 2,
+      "trueState6New6LL": 0.1205,
+      "wins6VsBase": 0
+    },
+    {
+      "label": "damped 0.85 (re-fit speed)",
+      "speedScale": 0.05,
+      "meanNew12LL": 0.1609,
+      "meanBurnLL": 0.1444,
+      "meanCombinedLL": 0.2331,
+      "wins12CombVsBase": 2,
+      "trueState6New6LL": 0.1113,
+      "wins6VsBase": 5
+    }
+  ],
+  "gridSummary": [
+    {
+      "speedScale": -0.25,
+      "burnDuration": 4,
+      "meanNew12LL": 0.1971,
+      "meanBurnLL": 0.181,
+      "meanCombinedLL": 0.2875
+    },
+    {
+      "speedScale": -0.2,
+      "burnDuration": 4,
+      "meanNew12LL": 0.1861,
+      "meanBurnLL": 0.1761,
+      "meanCombinedLL": 0.2741
+    },
+    {
+      "speedScale": -0.15,
+      "burnDuration": 4,
+      "meanNew12LL": 0.1818,
+      "meanBurnLL": 0.1782,
+      "meanCombinedLL": 0.2709
+    },
+    {
+      "speedScale": -0.1,
+      "burnDuration": 4,
+      "meanNew12LL": 0.1776,
+      "meanBurnLL": 0.1808,
+      "meanCombinedLL": 0.268
+    },
+    {
+      "speedScale": -0.05,
+      "burnDuration": 4,
+      "meanNew12LL": 0.1805,
+      "meanBurnLL": 0.1858,
+      "meanCombinedLL": 0.2735
+    },
+    {
+      "speedScale": 0,
+      "burnDuration": 4,
+      "meanNew12LL": 0.1852,
+      "meanBurnLL": 0.1964,
+      "meanCombinedLL": 0.2834
+    },
+    {
+      "speedScale": 0.05,
+      "burnDuration": 4,
+      "meanNew12LL": 0.1923,
+      "meanBurnLL": 0.2075,
+      "meanCombinedLL": 0.296
+    },
+    {
+      "speedScale": 0.1,
+      "burnDuration": 4,
+      "meanNew12LL": 0.2023,
+      "meanBurnLL": 0.2166,
+      "meanCombinedLL": 0.3106
+    },
+    {
+      "speedScale": -0.25,
+      "burnDuration": 5,
+      "meanNew12LL": 0.183,
+      "meanBurnLL": 0.1591,
+      "meanCombinedLL": 0.2626
+    },
+    {
+      "speedScale": -0.2,
+      "burnDuration": 5,
+      "meanNew12LL": 0.1738,
+      "meanBurnLL": 0.1549,
+      "meanCombinedLL": 0.2512
+    },
+    {
+      "speedScale": -0.15,
+      "burnDuration": 5,
+      "meanNew12LL": 0.1714,
+      "meanBurnLL": 0.1556,
+      "meanCombinedLL": 0.2491
+    },
+    {
+      "speedScale": -0.1,
+      "burnDuration": 5,
+      "meanNew12LL": 0.1729,
+      "meanBurnLL": 0.1589,
+      "meanCombinedLL": 0.2523
+    },
+    {
+      "speedScale": -0.05,
+      "burnDuration": 5,
+      "meanNew12LL": 0.1793,
+      "meanBurnLL": 0.1622,
+      "meanCombinedLL": 0.2604
+    },
+    {
+      "speedScale": 0,
+      "burnDuration": 5,
+      "meanNew12LL": 0.1837,
+      "meanBurnLL": 0.1676,
+      "meanCombinedLL": 0.2675
+    },
+    {
+      "speedScale": 0.05,
+      "burnDuration": 5,
+      "meanNew12LL": 0.1945,
+      "meanBurnLL": 0.1753,
+      "meanCombinedLL": 0.2822
+    },
+    {
+      "speedScale": 0.1,
+      "burnDuration": 5,
+      "meanNew12LL": 0.2079,
+      "meanBurnLL": 0.1822,
+      "meanCombinedLL": 0.299
+    },
+    {
+      "speedScale": -0.25,
+      "burnDuration": 6,
+      "meanNew12LL": 0.1794,
+      "meanBurnLL": 0.1544,
+      "meanCombinedLL": 0.2566
+    },
+    {
+      "speedScale": -0.2,
+      "burnDuration": 6,
+      "meanNew12LL": 0.1701,
+      "meanBurnLL": 0.1497,
+      "meanCombinedLL": 0.245
+    },
+    {
+      "speedScale": -0.15,
+      "burnDuration": 6,
+      "meanNew12LL": 0.1699,
+      "meanBurnLL": 0.1481,
+      "meanCombinedLL": 0.244
+    },
+    {
+      "speedScale": -0.1,
+      "burnDuration": 6,
+      "meanNew12LL": 0.1726,
+      "meanBurnLL": 0.1509,
+      "meanCombinedLL": 0.248
+    },
+    {
+      "speedScale": -0.05,
+      "burnDuration": 6,
+      "meanNew12LL": 0.18,
+      "meanBurnLL": 0.1527,
+      "meanCombinedLL": 0.2564
+    },
+    {
+      "speedScale": 0,
+      "burnDuration": 6,
+      "meanNew12LL": 0.1871,
+      "meanBurnLL": 0.1578,
+      "meanCombinedLL": 0.266
+    },
+    {
+      "speedScale": 0.05,
+      "burnDuration": 6,
+      "meanNew12LL": 0.1979,
+      "meanBurnLL": 0.1648,
+      "meanCombinedLL": 0.2804
+    },
+    {
+      "speedScale": 0.1,
+      "burnDuration": 6,
+      "meanNew12LL": 0.2117,
+      "meanBurnLL": 0.1717,
+      "meanCombinedLL": 0.2976
+    },
+    {
+      "speedScale": -0.25,
+      "burnDuration": 7,
+      "meanNew12LL": 0.1762,
+      "meanBurnLL": 0.1649,
+      "meanCombinedLL": 0.2587
+    },
+    {
+      "speedScale": -0.2,
+      "burnDuration": 7,
+      "meanNew12LL": 0.17,
+      "meanBurnLL": 0.1602,
+      "meanCombinedLL": 0.25
+    },
+    {
+      "speedScale": -0.15,
+      "burnDuration": 7,
+      "meanNew12LL": 0.1694,
+      "meanBurnLL": 0.1597,
+      "meanCombinedLL": 0.2492
+    },
+    {
+      "speedScale": -0.1,
+      "burnDuration": 7,
+      "meanNew12LL": 0.1726,
+      "meanBurnLL": 0.1637,
+      "meanCombinedLL": 0.2545
+    },
+    {
+      "speedScale": -0.05,
+      "burnDuration": 7,
+      "meanNew12LL": 0.1819,
+      "meanBurnLL": 0.1669,
+      "meanCombinedLL": 0.2654
+    },
+    {
+      "speedScale": 0,
+      "burnDuration": 7,
+      "meanNew12LL": 0.1902,
+      "meanBurnLL": 0.1735,
+      "meanCombinedLL": 0.277
+    },
+    {
+      "speedScale": 0.05,
+      "burnDuration": 7,
+      "meanNew12LL": 0.2002,
+      "meanBurnLL": 0.1798,
+      "meanCombinedLL": 0.2901
+    },
+    {
+      "speedScale": 0.1,
+      "burnDuration": 7,
+      "meanNew12LL": 0.215,
+      "meanBurnLL": 0.1873,
+      "meanCombinedLL": 0.3086
+    },
+    {
+      "speedScale": -0.25,
+      "burnDuration": 8,
+      "meanNew12LL": 0.172,
+      "meanBurnLL": 0.1943,
+      "meanCombinedLL": 0.2692
+    },
+    {
+      "speedScale": -0.2,
+      "burnDuration": 8,
+      "meanNew12LL": 0.1689,
+      "meanBurnLL": 0.193,
+      "meanCombinedLL": 0.2654
+    },
+    {
+      "speedScale": -0.15,
+      "burnDuration": 8,
+      "meanNew12LL": 0.1688,
+      "meanBurnLL": 0.1942,
+      "meanCombinedLL": 0.2659
+    },
+    {
+      "speedScale": -0.1,
+      "burnDuration": 8,
+      "meanNew12LL": 0.1729,
+      "meanBurnLL": 0.2011,
+      "meanCombinedLL": 0.2734
+    },
+    {
+      "speedScale": -0.05,
+      "burnDuration": 8,
+      "meanNew12LL": 0.1833,
+      "meanBurnLL": 0.2072,
+      "meanCombinedLL": 0.2868
+    },
+    {
+      "speedScale": 0,
+      "burnDuration": 8,
+      "meanNew12LL": 0.1928,
+      "meanBurnLL": 0.2166,
+      "meanCombinedLL": 0.3011
+    },
+    {
+      "speedScale": 0.05,
+      "burnDuration": 8,
+      "meanNew12LL": 0.2045,
+      "meanBurnLL": 0.2236,
+      "meanCombinedLL": 0.3163
+    },
+    {
+      "speedScale": 0.1,
+      "burnDuration": 8,
+      "meanNew12LL": 0.22,
+      "meanBurnLL": 0.2318,
+      "meanCombinedLL": 0.3359
+    }
+  ]
+}

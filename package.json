@@ -15,6 +15,7 @@
     "calibrate": "tsx scripts/calibrate.ts",
     "blackout:orient": "tsx scripts/blackout_orientation_check.ts",
     "blackout:calibrate": "tsx scripts/blackout_calibrate.ts",
+    "blackout:calibrate:dynamics": "tsx scripts/blackout_calibrate_dynamics.ts",
     "blackout:obs": "tsx scripts/blackout_fit_obs.ts",
     "blackout:predict": "tsx scripts/blackout_predict.ts",
     "blackout:evaluate": "tsx scripts/blackout_evaluate.ts",

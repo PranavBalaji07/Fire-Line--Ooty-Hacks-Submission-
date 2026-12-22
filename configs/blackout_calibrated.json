@@ -1,12 +1,14 @@
 {
   "burnDuration": 6,
-  "speedScale": -0.2,
+  "speedScale": -0.15,
+  "previousSpeedScaleFromIgnition": -0.2,
+  "calibrationMethod": "state_initialised_12step_loco (Phase B)",
   "windUncertaintyScale": 1,
   "obsTempering": 0.05,
   "windStepStdDeg": 18.436,
   "windStepStdSpeed": 0.275,
-  "calibratedOn": "CAL01 (single scenario; PS 01 synthetic benchmark)",
-  "note": "Parameters tuned on CAL01 only (1 scenario, 5 cutoffs). This is a small calibration set; LOCO-CV scores are reported separately from in-sample scores. obsTempering is provisional in bo-5 and tuned against the particle filter in bo-6.",
+  "calibratedOn": "CAL01 (single scenario; PS 01 organiser benchmark - synthetic)",
+  "note": "Phase B re-calibrated speedScale (-0.20 -> -0.15) and burnDuration (6) on 4 state-initialised 12-step CAL01 transitions with LOCO (3/4 folds selected -0.15, d=6; 6-step true-state n6 LL improved 0.1144 -> 0.1127, winning 4/5 cutoffs). Neighbour rules (max, damped) and burn distributions (uniform, geometric) were tested and rejected under the combined LOCO gate. Legacy from-ignition scores remain below for traceability until Phase C/F updates them.",
   "inSampleScore": {
     "meanLogLoss": 0.1638,
     "meanBrier": 0.0466,

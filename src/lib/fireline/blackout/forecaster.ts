@@ -30,7 +30,15 @@ export function scenarioSeed(scenarioId: BlackoutScenarioId, tag = 1): number {
 export function buildLogisticPhysics(
   model: SpreadModelDoc,
   cfg: Pick<BlackoutCalibratedConfig, "burnDuration" | "speedScale">,
-  opts?: { flipWindOrientation?: boolean; speedScaleOverride?: number; burnDurationOverride?: number },
+  opts?: {
+    flipWindOrientation?: boolean;
+    speedScaleOverride?: number;
+    burnDurationOverride?: number;
+    burnDist?: "fixed" | "uniform" | "geometric";
+    neighbourCombine?: "noisy_or" | "max" | "damped";
+    neighbourDamp?: number;
+    moistureScale?: number;
+  },
 ): PhysicsParams {
   return {
     ...DEFAULT_PHYSICS,
@@ -42,6 +50,10 @@ export function buildLogisticPhysics(
       coefRaw: model.coef_raw as [number, number, number, number, number],
       speedScale: opts?.speedScaleOverride ?? cfg.speedScale,
       burnDuration: opts?.burnDurationOverride ?? cfg.burnDuration,
+      burnDist: opts?.burnDist,
+      neighbourCombine: opts?.neighbourCombine,
+      neighbourDamp: opts?.neighbourDamp,
+      moistureScale: opts?.moistureScale,
       flipWindOrientation: Boolean(opts?.flipWindOrientation),
     },
   };

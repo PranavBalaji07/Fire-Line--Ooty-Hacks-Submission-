@@ -62,6 +62,10 @@ export interface PhysicsParams {
     coefRaw: [number, number, number, number, number]; // [fuel, moisture, slope_deg, wind_toward_ms, distance_m]
     speedScale?: number; // additive logit offset calibrated on CAL01
     burnDuration?: number; // optional fixed burn duration (steps)
+    burnDist?: "fixed" | "uniform" | "geometric"; // optional burn-duration distribution (default "fixed")
+    neighbourCombine?: "noisy_or" | "max" | "damped"; // optional multi-neighbour rule (default "noisy_or")
+    neighbourDamp?: number; // damping exponent for "damped" noisy-OR: 1 - (prod(1-p))^damp
+    moistureScale?: number; // optional sensitivity to step humidity/temp moisture anomaly (default 0)
     flipWindOrientation?: boolean; // ONLY for orientation-convention regression test
   };
 }
