@@ -1,0 +1,689 @@
+{
+  "folds": {
+    "18": {
+      "schemaVersion": 2,
+      "modelType": "contaminated_gaussian_mixture",
+      "calibratedOn": "CAL01 LOCO fold (held out 18)",
+      "llrClamp": 4,
+      "sources": {
+        "DRONE_A": {
+          "id": "DRONE_A",
+          "mix": {
+            "muU": 0.1292,
+            "sdU": 0.1008,
+            "muB": 0.8164,
+            "sdB": 0.1082,
+            "muX": 0.2478,
+            "sdX": 0.1077,
+            "eps": 0.188,
+            "zNormU": 0.900011,
+            "zNormB": 0.955195,
+            "zNormX": 0.989302,
+            "nU": 123,
+            "nB": 46,
+            "nX": 263
+          },
+          "logB0": -1.6241,
+          "logB1": 3.4084,
+          "exactRocAuc": 0.9001,
+          "exactN": 432,
+          "exactBurning": 46
+        },
+        "DRONE_B": {
+          "id": "DRONE_B",
+          "mix": {
+            "muU": 0.2436,
+            "sdU": 0.1999,
+            "muB": 0.8605,
+            "sdB": 0.1474,
+            "muX": 0.2519,
+            "sdX": 0.1566,
+            "eps": 0.22,
+            "zNormU": 0.888529,
+            "zNormB": 0.828075,
+            "zNormX": 0.946111,
+            "nU": 153,
+            "nB": 35,
+            "nX": 198
+          },
+          "logB0": -1.8174,
+          "logB1": 3.3391,
+          "exactRocAuc": 0.9131,
+          "exactN": 386,
+          "exactBurning": 35
+        },
+        "GROUND_A": {
+          "id": "GROUND_A",
+          "mix": {
+            "muU": 0.1154,
+            "sdU": 0.0963,
+            "muB": 0.7911,
+            "sdB": 0.1383,
+            "muX": 0.1762,
+            "sdX": 0.133,
+            "eps": 0.152,
+            "zNormU": 0.884704,
+            "zNormB": 0.934569,
+            "zNormX": 0.90744,
+            "nU": 162,
+            "nB": 23,
+            "nX": 102
+          },
+          "logB0": -1.5369,
+          "logB1": 3.3078,
+          "exactRocAuc": 0.9427,
+          "exactN": 287,
+          "exactBurning": 23
+        },
+        "SAT_A": {
+          "id": "SAT_A",
+          "mix": {
+            "muU": 0.1254,
+            "sdU": 0.1227,
+            "muB": 0.7888,
+            "sdB": 0.1465,
+            "muX": 0.2434,
+            "sdX": 0.1639,
+            "eps": 0.22,
+            "zNormU": 0.846631,
+            "zNormB": 0.925337,
+            "zNormX": 0.93128,
+            "nU": 321,
+            "nB": 52,
+            "nX": 235
+          },
+          "logB0": -1.4949,
+          "logB1": 3.2645,
+          "exactRocAuc": 0.898,
+          "exactN": 608,
+          "exactBurning": 52
+        }
+      },
+      "pooled": {
+        "id": "POOLED",
+        "mix": {
+          "muU": 0.1274,
+          "sdU": 0.1151,
+          "muB": 0.8138,
+          "sdB": 0.1368,
+          "muX": 0.2351,
+          "sdX": 0.1382,
+          "eps": 0.22,
+          "zNormU": 0.865941,
+          "zNormB": 0.913309,
+          "zNormX": 0.955585,
+          "nU": 759,
+          "nB": 156,
+          "nX": 798
+        },
+        "logB0": -1.5885,
+        "logB1": 3.3272,
+        "exactRocAuc": 0.9109,
+        "exactN": 1713,
+        "exactBurning": 156
+      },
+      "note": "Smooth per-source likelihood model fitted on CAL01 exact cutoff observations (event_step == cutoff_step). Contaminated truncated-Gaussian mixture models both post-burnout residual heat (BURNT) and ~5% spike/dropout noise without hard bin discontinuities."
+    },
+    "30": {
+      "schemaVersion": 2,
+      "modelType": "contaminated_gaussian_mixture",
+      "calibratedOn": "CAL01 LOCO fold (held out 30)",
+      "llrClamp": 4,
+      "sources": {
+        "DRONE_A": {
+          "id": "DRONE_A",
+          "mix": {
+            "muU": 0.1237,
+            "sdU": 0.1083,
+            "muB": 0.8202,
+            "sdB": 0.1138,
+            "muX": 0.2476,
+            "sdX": 0.1074,
+            "eps": 0.1985,
+            "zNormU": 0.873205,
+            "zNormB": 0.943001,
+            "zNormX": 0.989464,
+            "nU": 134,
+            "nB": 40,
+            "nX": 260
+          },
+          "logB0": -1.5755,
+          "logB1": 3.3837,
+          "exactRocAuc": 0.8976,
+          "exactN": 434,
+          "exactBurning": 40
+        },
+        "DRONE_B": {
+          "id": "DRONE_B",
+          "mix": {
+            "muU": 0.1452,
+            "sdU": 0.1259,
+            "muB": 0.8521,
+            "sdB": 0.1278,
+            "muX": 0.2557,
+            "sdX": 0.1496,
+            "eps": 0.22,
+            "zNormU": 0.875715,
+            "zNormB": 0.876583,
+            "zNormX": 0.9563,
+            "nU": 177,
+            "nB": 29,
+            "nX": 173
+          },
+          "logB0": -1.6948,
+          "logB1": 3.4466,
+          "exactRocAuc": 0.9557,
+          "exactN": 379,
+          "exactBurning": 29
+        },
+        "GROUND_A": {
+          "id": "GROUND_A",
+          "mix": {
+            "muU": 0.1193,
+            "sdU": 0.0991,
+            "muB": 0.768,
+            "sdB": 0.1326,
+            "muX": 0.1714,
+            "sdX": 0.134,
+            "eps": 0.1288,
+            "zNormU": 0.885802,
+            "zNormB": 0.959972,
+            "zNormX": 0.899733,
+            "nU": 167,
+            "nB": 19,
+            "nX": 97
+          },
+          "logB0": -1.4393,
+          "logB1": 3.3286,
+          "exactRocAuc": 0.9498,
+          "exactN": 283,
+          "exactBurning": 19
+        },
+        "SAT_A": {
+          "id": "SAT_A",
+          "mix": {
+            "muU": 0.1367,
+            "sdU": 0.1321,
+            "muB": 0.7972,
+            "sdB": 0.1404,
+            "muX": 0.2407,
+            "sdX": 0.1637,
+            "eps": 0.22,
+            "zNormU": 0.849796,
+            "zNormB": 0.925736,
+            "zNormX": 0.929293,
+            "nU": 446,
+            "nB": 53,
+            "nX": 232
+          },
+          "logB0": -1.5049,
+          "logB1": 3.2628,
+          "exactRocAuc": 0.9101,
+          "exactN": 731,
+          "exactBurning": 53
+        }
+      },
+      "pooled": {
+        "id": "POOLED",
+        "mix": {
+          "muU": 0.1295,
+          "sdU": 0.1186,
+          "muB": 0.8103,
+          "sdB": 0.1316,
+          "muX": 0.235,
+          "sdX": 0.1369,
+          "eps": 0.22,
+          "zNormU": 0.862719,
+          "zNormB": 0.925326,
+          "zNormX": 0.956926,
+          "nU": 924,
+          "nB": 141,
+          "nX": 762
+        },
+        "logB0": -1.5303,
+        "logB1": 3.3508,
+        "exactRocAuc": 0.9232,
+        "exactN": 1827,
+        "exactBurning": 141
+      },
+      "note": "Smooth per-source likelihood model fitted on CAL01 exact cutoff observations (event_step == cutoff_step). Contaminated truncated-Gaussian mixture models both post-burnout residual heat (BURNT) and ~5% spike/dropout noise without hard bin discontinuities."
+    },
+    "42": {
+      "schemaVersion": 2,
+      "modelType": "contaminated_gaussian_mixture",
+      "calibratedOn": "CAL01 LOCO fold (held out 42)",
+      "llrClamp": 4,
+      "sources": {
+        "DRONE_A": {
+          "id": "DRONE_A",
+          "mix": {
+            "muU": 0.1287,
+            "sdU": 0.1059,
+            "muB": 0.83,
+            "sdB": 0.0946,
+            "muX": 0.2514,
+            "sdX": 0.1119,
+            "eps": 0.2038,
+            "zNormU": 0.887877,
+            "zNormB": 0.963979,
+            "zNormX": 0.987656,
+            "nU": 155,
+            "nB": 27,
+            "nX": 207
+          },
+          "logB0": -1.4999,
+          "logB1": 3.2347,
+          "exactRocAuc": 0.8701,
+          "exactN": 389,
+          "exactBurning": 27
+        },
+        "DRONE_B": {
+          "id": "DRONE_B",
+          "mix": {
+            "muU": 0.1433,
+            "sdU": 0.1303,
+            "muB": 0.8114,
+            "sdB": 0.1441,
+            "muX": 0.245,
+            "sdX": 0.1515,
+            "eps": 0.22,
+            "zNormU": 0.864473,
+            "zNormB": 0.904746,
+            "zNormX": 0.94712,
+            "nU": 223,
+            "nB": 35,
+            "nX": 179
+          },
+          "logB0": -1.5444,
+          "logB1": 3.2918,
+          "exactRocAuc": 0.9076,
+          "exactN": 437,
+          "exactBurning": 35
+        },
+        "GROUND_A": {
+          "id": "GROUND_A",
+          "mix": {
+            "muU": 0.134,
+            "sdU": 0.1006,
+            "muB": 0.8368,
+            "sdB": 0.1179,
+            "muX": 0.1806,
+            "sdX": 0.1334,
+            "eps": 0.1491,
+            "zNormU": 0.908767,
+            "zNormB": 0.916815,
+            "zNormX": 0.912068,
+            "nU": 185,
+            "nB": 18,
+            "nX": 86
+          },
+          "logB0": -1.6802,
+          "logB1": 3.2779,
+          "exactRocAuc": 0.9518,
+          "exactN": 289,
+          "exactBurning": 18
+        },
+        "SAT_A": {
+          "id": "SAT_A",
+          "mix": {
+            "muU": 0.1437,
+            "sdU": 0.1361,
+            "muB": 0.7962,
+            "sdB": 0.1488,
+            "muX": 0.2422,
+            "sdX": 0.1635,
+            "eps": 0.22,
+            "zNormU": 0.854592,
+            "zNormB": 0.914638,
+            "zNormX": 0.930831,
+            "nU": 352,
+            "nB": 43,
+            "nX": 204
+          },
+          "logB0": -1.4955,
+          "logB1": 3.3348,
+          "exactRocAuc": 0.9241,
+          "exactN": 599,
+          "exactBurning": 43
+        }
+      },
+      "pooled": {
+        "id": "POOLED",
+        "mix": {
+          "muU": 0.1348,
+          "sdU": 0.1188,
+          "muB": 0.8185,
+          "sdB": 0.1304,
+          "muX": 0.2354,
+          "sdX": 0.1399,
+          "eps": 0.22,
+          "zNormU": 0.87179,
+          "zNormB": 0.918071,
+          "zNormX": 0.953871,
+          "nU": 915,
+          "nB": 123,
+          "nX": 676
+        },
+        "logB0": -1.5328,
+        "logB1": 3.2962,
+        "exactRocAuc": 0.9145,
+        "exactN": 1714,
+        "exactBurning": 123
+      },
+      "note": "Smooth per-source likelihood model fitted on CAL01 exact cutoff observations (event_step == cutoff_step). Contaminated truncated-Gaussian mixture models both post-burnout residual heat (BURNT) and ~5% spike/dropout noise without hard bin discontinuities."
+    },
+    "54": {
+      "schemaVersion": 2,
+      "modelType": "contaminated_gaussian_mixture",
+      "calibratedOn": "CAL01 LOCO fold (held out 54)",
+      "llrClamp": 4,
+      "sources": {
+        "DRONE_A": {
+          "id": "DRONE_A",
+          "mix": {
+            "muU": 0.1344,
+            "sdU": 0.1113,
+            "muB": 0.8104,
+            "sdB": 0.1071,
+            "muX": 0.2435,
+            "sdX": 0.1082,
+            "eps": 0.1683,
+            "zNormU": 0.88643,
+            "zNormB": 0.961716,
+            "zNormX": 0.987786,
+            "nU": 178,
+            "nB": 31,
+            "nX": 173
+          },
+          "logB0": -1.5911,
+          "logB1": 3.4096,
+          "exactRocAuc": 0.935,
+          "exactN": 382,
+          "exactBurning": 31
+        },
+        "DRONE_B": {
+          "id": "DRONE_B",
+          "mix": {
+            "muU": 0.1662,
+            "sdU": 0.1491,
+            "muB": 0.8696,
+            "sdB": 0.1421,
+            "muX": 0.2424,
+            "sdX": 0.1584,
+            "eps": 0.22,
+            "zNormU": 0.867631,
+            "zNormB": 0.820622,
+            "zNormX": 0.93704,
+            "nU": 236,
+            "nB": 29,
+            "nX": 165
+          },
+          "logB0": -1.6587,
+          "logB1": 3.2047,
+          "exactRocAuc": 0.8947,
+          "exactN": 430,
+          "exactBurning": 29
+        },
+        "GROUND_A": {
+          "id": "GROUND_A",
+          "mix": {
+            "muU": 0.1254,
+            "sdU": 0.0998,
+            "muB": 0.7957,
+            "sdB": 0.133,
+            "muX": 0.2193,
+            "sdX": 0.1321,
+            "eps": 0.1313,
+            "zNormU": 0.895635,
+            "zNormB": 0.937833,
+            "zNormX": 0.951582,
+            "nU": 200,
+            "nB": 19,
+            "nX": 65
+          },
+          "logB0": -1.5423,
+          "logB1": 3.2692,
+          "exactRocAuc": 0.9519,
+          "exactN": 284,
+          "exactBurning": 19
+        },
+        "SAT_A": {
+          "id": "SAT_A",
+          "mix": {
+            "muU": 0.1352,
+            "sdU": 0.1307,
+            "muB": 0.7968,
+            "sdB": 0.1409,
+            "muX": 0.2309,
+            "sdX": 0.1624,
+            "eps": 0.22,
+            "zNormU": 0.849526,
+            "zNormB": 0.925414,
+            "zNormX": 0.922552,
+            "nU": 407,
+            "nB": 36,
+            "nX": 157
+          },
+          "logB0": -1.5542,
+          "logB1": 3.1285,
+          "exactRocAuc": 0.8923,
+          "exactN": 600,
+          "exactBurning": 36
+        }
+      },
+      "pooled": {
+        "id": "POOLED",
+        "mix": {
+          "muU": 0.1314,
+          "sdU": 0.1174,
+          "muB": 0.8179,
+          "sdB": 0.1329,
+          "muX": 0.2339,
+          "sdX": 0.1377,
+          "eps": 0.22,
+          "zNormU": 0.86864,
+          "zNormB": 0.914739,
+          "zNormX": 0.955417,
+          "nU": 1021,
+          "nB": 115,
+          "nX": 560
+        },
+        "logB0": -1.5675,
+        "logB1": 3.2401,
+        "exactRocAuc": 0.9156,
+        "exactN": 1696,
+        "exactBurning": 115
+      },
+      "note": "Smooth per-source likelihood model fitted on CAL01 exact cutoff observations (event_step == cutoff_step). Contaminated truncated-Gaussian mixture models both post-burnout residual heat (BURNT) and ~5% spike/dropout noise without hard bin discontinuities."
+    },
+    "66": {
+      "schemaVersion": 2,
+      "modelType": "contaminated_gaussian_mixture",
+      "calibratedOn": "CAL01 LOCO fold (held out 66)",
+      "llrClamp": 4,
+      "sources": {
+        "DRONE_A": {
+          "id": "DRONE_A",
+          "mix": {
+            "muU": 0.1298,
+            "sdU": 0.107,
+            "muB": 0.8085,
+            "sdB": 0.1128,
+            "muX": 0.2482,
+            "sdX": 0.1012,
+            "eps": 0.1907,
+            "zNormU": 0.887417,
+            "zNormB": 0.95527,
+            "zNormX": 0.992947,
+            "nU": 194,
+            "nB": 40,
+            "nX": 149
+          },
+          "logB0": -1.5655,
+          "logB1": 3.3501,
+          "exactRocAuc": 0.9101,
+          "exactN": 383,
+          "exactBurning": 40
+        },
+        "DRONE_B": {
+          "id": "DRONE_B",
+          "mix": {
+            "muU": 0.163,
+            "sdU": 0.1491,
+            "muB": 0.8617,
+            "sdB": 0.1401,
+            "muX": 0.2868,
+            "sdX": 0.1752,
+            "eps": 0.22,
+            "zNormU": 0.862949,
+            "zNormB": 0.838267,
+            "zNormX": 0.949186,
+            "nU": 251,
+            "nB": 40,
+            "nX": 85
+          },
+          "logB0": -1.6749,
+          "logB1": 3.3021,
+          "exactRocAuc": 0.9127,
+          "exactN": 376,
+          "exactBurning": 40
+        },
+        "GROUND_A": {
+          "id": "GROUND_A",
+          "mix": {
+            "muU": 0.1199,
+            "sdU": 0.0997,
+            "muB": 0.785,
+            "sdB": 0.1453,
+            "muX": 0.1346,
+            "sdX": 0.1203,
+            "eps": 0.1234,
+            "zNormU": 0.885416,
+            "zNormB": 0.930577,
+            "zNormX": 0.868306,
+            "nU": 218,
+            "nB": 17,
+            "nX": 58
+          },
+          "logB0": -1.6115,
+          "logB1": 3.1611,
+          "exactRocAuc": 0.9542,
+          "exactN": 293,
+          "exactBurning": 17
+        },
+        "SAT_A": {
+          "id": "SAT_A",
+          "mix": {
+            "muU": 0.1365,
+            "sdU": 0.132,
+            "muB": 0.7627,
+            "sdB": 0.1439,
+            "muX": 0.2442,
+            "sdX": 0.1627,
+            "eps": 0.2046,
+            "zNormU": 0.849387,
+            "zNormB": 0.950466,
+            "zNormX": 0.933331,
+            "nU": 442,
+            "nB": 40,
+            "nX": 124
+          },
+          "logB0": -1.5326,
+          "logB1": 3.204,
+          "exactRocAuc": 0.9325,
+          "exactN": 606,
+          "exactBurning": 40
+        }
+      },
+      "pooled": {
+        "id": "POOLED",
+        "mix": {
+          "muU": 0.1293,
+          "sdU": 0.1174,
+          "muB": 0.8061,
+          "sdB": 0.1394,
+          "muX": 0.2322,
+          "sdX": 0.1382,
+          "eps": 0.22,
+          "zNormU": 0.864527,
+          "zNormB": 0.917927,
+          "zNormX": 0.953556,
+          "nU": 1105,
+          "nB": 137,
+          "nX": 416
+        },
+        "logB0": -1.5567,
+        "logB1": 3.2748,
+        "exactRocAuc": 0.926,
+        "exactN": 1658,
+        "exactBurning": 137
+      },
+      "note": "Smooth per-source likelihood model fitted on CAL01 exact cutoff observations (event_step == cutoff_step). Contaminated truncated-Gaussian mixture models both post-burnout residual heat (BURNT) and ~5% spike/dropout noise without hard bin discontinuities."
+    }
+  },
+  "foldRows": [
+    {
+      "cutoff": 18,
+      "n": 439,
+      "bin5LL": 0.7644,
+      "logisticLL": 0.7918,
+      "mixtureLL": 0.752
+    },
+    {
+      "cutoff": 30,
+      "n": 325,
+      "bin5LL": 0.7531,
+      "logisticLL": 0.7767,
+      "mixtureLL": 0.7405
+    },
+    {
+      "cutoff": 42,
+      "n": 438,
+      "bin5LL": 0.7391,
+      "logisticLL": 0.815,
+      "mixtureLL": 0.7309
+    },
+    {
+      "cutoff": 54,
+      "n": 456,
+      "bin5LL": 0.8822,
+      "logisticLL": 0.9711,
+      "mixtureLL": 0.8717
+    },
+    {
+      "cutoff": 66,
+      "n": 494,
+      "bin5LL": 1.1681,
+      "logisticLL": 1.2329,
+      "mixtureLL": 1.1968
+    }
+  ],
+  "summary": {
+    "bin5LL": 0.8614,
+    "logisticLL": 0.9175,
+    "mixtureLL": 0.8584,
+    "bin5WinsVsLog": 5,
+    "mixtureWinsVsBin5": 4,
+    "mixtureWinsVsLog": 5
+  },
+  "latencyDiagnostic": [
+    {
+      "bucket": "0-1 steps",
+      "n": 985,
+      "rocAucBurn": 0.9014,
+      "maeVsBurning": 0.2506
+    },
+    {
+      "bucket": "2-4 steps",
+      "n": 802,
+      "rocAucBurn": 0.9285,
+      "maeVsBurning": 0.2343
+    },
+    {
+      "bucket": "5+ steps",
+      "n": 365,
+      "rocAucBurn": 0.9499,
+      "maeVsBurning": 0.2271
+    }
+  ]
+}

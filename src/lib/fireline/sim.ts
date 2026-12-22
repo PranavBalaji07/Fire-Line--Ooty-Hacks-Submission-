@@ -328,6 +328,29 @@ export class Simulator {
     return c;
   }
 
+  /**
+   * Synchronise cached burnList/burning/burned after data-assimilation state nudging.
+   * Strictly for state-estimation filters; agents must only mutate fire state via applyActions().
+   */
+  syncFromState(): void {
+    const next: number[] = [];
+    let burning = 0;
+    let burned = 0;
+    for (let i = 0; i < N; i++) {
+      const s = this.state[i];
+      if (s === STATE.BURNING) {
+        next.push(i);
+        burning++;
+        burned++;
+      } else if (s === STATE.BURNT || s === STATE.SUPPRESSED) {
+        burned++;
+      }
+    }
+    this.burnList = next;
+    this.burning = burning;
+    this.burned = burned;
+  }
+
   /** Independent copy with a different RNG seed (used by the ensemble forecaster). Does not record deltas. */
   clone(seed: number): Simulator {
     const s = new Simulator(this.world, this.params, seed, this.weather);

@@ -64,6 +64,15 @@ export interface BlackoutCalibratedConfig {
   obsTempering: number;
   windStepStdDeg: number;
   windStepStdSpeed: number;
+  assimMode?: "global" | "local";
+  hybridGlobalTemp?: number;
+  localTempering?: number;
+  priorInflation?: number;
+  isolatedInflation?: number;
+  coherentSelect?: boolean;
+  noReignite?: boolean;
+  useSmoothObs?: boolean;
+  localSourceWeights?: Record<string, number>;
   calibratedOn: string;
   note: string;
   inSampleScore?: Record<string, unknown>;
